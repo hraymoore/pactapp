@@ -1,0 +1,60 @@
+[
+  {
+    "id": "hire-a-contractor",
+    "name": "Hire a Contractor",
+    "description": "Everything to bring on an independent contractor: the agreement, their tax ID form, payment terms, and a reminder for 1099 season.",
+    "items": [
+      { "id": "agreement", "type": "template", "ref": "Independent Contractor Agreement", "label": "Independent Contractor Agreement", "required": true },
+      { "id": "tax-id-form", "type": "form", "ref": "w9", "label": "Collect a W-9", "hint": "If the contractor is a foreign individual or business, collect a W-8BEN or W-8BEN-E instead — see the Forms directory.", "required": true },
+      { "id": "payment-terms", "type": "note", "label": "Set payment terms on the contract", "hint": "Open the contract's Attachments/Payment panel in your dashboard and set up payment terms with this contractor.", "required": true },
+      { "id": "tax-reminder", "type": "form", "ref": "1099-nec", "label": "1099-NEC filing reminder", "hint": "If you pay this contractor $2,000 or more in 2026, file a 1099-NEC by January 31 of the following year.", "required": false }
+    ]
+  },
+  {
+    "id": "hire-an-employee",
+    "name": "Hire an Employee",
+    "description": "The paperwork for a new hire: offer letter, I-9, W-4, state withholding if your state has one, direct deposit, handbook acknowledgment, and a new-hire reporting reminder.",
+    "items": [
+      { "id": "offer-letter", "type": "template", "ref": "Employment Offer Letter", "label": "Employment Offer Letter", "required": true },
+      { "id": "i9", "type": "form", "ref": "i9", "label": "Form I-9 (link to USCIS)", "required": true },
+      { "id": "w4", "type": "form", "ref": "w4", "label": "Form W-4", "required": true },
+      { "id": "state-withholding", "type": "form", "refByState": { "AR": "ar-withholding-ar4ec" }, "label": "State withholding certificate", "hint": "Arkansas: AR4EC. Texas has no state income tax, so there's no state withholding form — this item won't apply.", "required": false },
+      { "id": "direct-deposit", "type": "template", "ref": "Direct Deposit Authorization", "label": "Direct Deposit Authorization", "required": false },
+      { "id": "handbook-ack", "type": "template", "ref": "Employee Handbook Acknowledgment", "label": "Employee Handbook Acknowledgment", "required": false },
+      { "id": "new-hire-reporting", "type": "form", "refByState": { "AR": "ar-new-hire-reporting", "TX": "tx-new-hire-reporting" }, "label": "New-hire reporting", "hint": "Report this new hire to your state within the required window (Arkansas: 20 days; Texas: as soon as hired).", "required": true }
+    ]
+  },
+  {
+    "id": "rent-a-property",
+    "name": "Rent a Property",
+    "description": "A lease, the lead-paint disclosure for pre-1978 housing, a move-in checklist, and any addenda you need.",
+    "items": [
+      { "id": "lease", "type": "template", "ref": "Residential Lease Agreement", "refByState": { "AR": "Arkansas Residential Lease Agreement", "TX": "Texas Residential Lease Agreement" }, "label": "Residential Lease Agreement", "required": true },
+      { "id": "lead-paint-rule", "type": "form", "ref": "lead-paint-disclosure-rule", "label": "Lead-Based Paint Disclosure Rule", "hint": "Only required for housing built before 1978.", "required": false },
+      { "id": "lead-paint-pamphlet", "type": "form", "ref": "lead-pamphlet-protect-your-family", "label": "\"Protect Your Family From Lead\" pamphlet", "hint": "Give this to the tenant alongside the disclosure above, for pre-1978 housing.", "required": false },
+      { "id": "move-in-checklist", "type": "template", "ref": "Move-In / Move-Out Checklist", "label": "Move-In / Move-Out Checklist", "required": true },
+      { "id": "addenda", "type": "template", "ref": "Lease Addendum (Pet / Parking / Smoke-Free / Guest)", "label": "Lease Addendum", "hint": "Keep only the pet/parking/smoke-free/guest module(s) you actually need.", "required": false }
+    ]
+  },
+  {
+    "id": "start-a-business",
+    "name": "Start a Business",
+    "description": "An operating agreement, your EIN application, a link to your state's business filing, and an optional S-corp election.",
+    "items": [
+      { "id": "operating-agreement", "type": "template", "ref": "LLC Operating Agreement", "label": "LLC Operating Agreement", "required": true },
+      { "id": "ein-application", "type": "form", "ref": "ss4", "label": "Form SS-4 (EIN application)", "required": true },
+      { "id": "state-filing", "type": "note", "label": "State business formation filing", "hint": "File your formation documents (e.g., Articles of Organization/Incorporation) with your state's Secretary of State. See their site for the current form and fee.", "required": true },
+      { "id": "s-corp-election", "type": "form", "ref": "2553", "label": "Form 2553 (S-corp election)", "hint": "Optional — only if you're electing S-corp tax treatment.", "required": false }
+    ]
+  },
+  {
+    "id": "creator",
+    "name": "Creator",
+    "description": "A collaboration agreement, a split sheet for shared credit, and a copyright registration reminder.",
+    "items": [
+      { "id": "collaboration-agreement", "type": "template", "ref": "Collaboration / Feature Agreement", "label": "Collaboration / Feature Agreement", "required": true },
+      { "id": "split-sheet", "type": "template", "ref": "Songwriter Split Sheet Agreement", "label": "Songwriter Split Sheet Agreement", "hint": "For music specifically — skip this if your collaboration isn't a song.", "required": false },
+      { "id": "copyright-registration", "type": "form", "ref": "copyright-registration", "label": "U.S. Copyright Registration", "required": false }
+    ]
+  }
+]

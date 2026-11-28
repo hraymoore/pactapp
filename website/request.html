@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Document Request — Pact</title>
+<meta name="description" content="Someone has asked you to complete or upload a document through Pact.">
+<link rel="canonical" href="https://www.pactappstore.com/request.html">
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Pact">
+<meta property="og:title" content="Document Request — Pact">
+<meta property="og:description" content="Someone has asked you to complete or upload a document through Pact.">
+<meta property="og:url" content="https://www.pactappstore.com/request.html">
+<meta property="og:image" content="https://www.pactappstore.com/static/brand/pact-og-card.png?v=2">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://www.pactappstore.com/static/brand/pact-og-card.png?v=2">
+<meta name="theme-color" content="#0b0c0f">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="/static/brand/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="/static/brand/favicon.ico?v=2" sizes="any">
+<link rel="icon" href="/static/brand/favicon-32.png?v=2" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/static/brand/apple-touch-icon.png?v=2">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="wrap">
+    <a href="index.html" class="brand"><img src="/static/brand/pact-logo.svg?v=2" alt="Pact" width="34" height="34"> Pact</a>
+    <div class="nav-links"></div>
+    <div class="nav-actions">
+      <a href="index.html" class="btn btn-ghost-dark btn-sm">What is Pact?</a>
+    </div>
+  </div>
+</nav>
+
+<div class="auth-shell" style="align-items:flex-start;padding-top:60px;">
+  <div class="auth-card" style="max-width:640px;" id="requestCard">
+    <div class="eyebrow" style="justify-content:center;display:flex;">Document request</div>
+    <h2 class="center" id="requestTitle">Loading request&hellip;</h2>
+    <p class="center" id="fromLine" style="font-size:0.9rem;"></p>
+
+    <div id="loadError" class="alert alert-ruby"></div>
+    <div id="statusNotice" class="alert alert-ruby"></div>
+
+    <div id="requestBody" style="display:none;">
+      <p id="messageText" style="display:none;"></p>
+      <p style="font-size:0.78rem;text-align:center;color:var(--silver);margin:14px 0;">Pact links to official forms for convenience. This is not tax or legal advice. Confirm which forms apply to you with a tax professional or attorney.</p>
+
+      <div id="doneNotice" class="alert alert-emerald">You've already responded to this request. The sender has been notified.</div>
+
+      <form id="fieldsForm" style="display:none;">
+        <div id="fieldInputs"></div>
+        <div id="fieldsAlert" class="alert alert-ruby"></div>
+        <button type="submit" class="btn btn-gold btn-block">Submit</button>
+      </form>
+
+      <div id="uploadSection" style="display:none;">
+        <div class="alert alert-ruby show" style="margin-bottom:18px;">
+          Before you upload: if this file contains a Social Security Number, bank account/routing number, or date of birth, make sure it's redacted or that you're comfortable sharing it with the sender. Pact encrypts the file at rest, but can't tell what's inside it.
+        </div>
+
+        <div class="field">
+          <label for="fileInput">Choose a file</label>
+          <input id="fileInput" type="file" accept=".pdf,.png,.jpg,.jpeg,.tif,.tiff,.docx">
+        </div>
+
+        <div id="imageRedactTool" style="display:none;margin:14px 0;">
+          <p style="font-size:0.85rem;">This is an image. You can draw black boxes over any sensitive numbers before uploading — click and drag on the image below.</p>
+          <canvas id="redactCanvas" style="max-width:100%;border:1px solid var(--border-dark);border-radius:var(--radius-s);cursor:crosshair;"></canvas>
+          <div style="display:flex;gap:10px;margin-top:8px;">
+            <button type="button" class="btn btn-ghost-dark btn-sm" id="undoRedactBtn">Undo last box</button>
+            <button type="button" class="btn btn-ghost-dark btn-sm" id="clearRedactBtn">Clear all boxes</button>
+          </div>
+        </div>
+
+        <div id="pdfRedactNote" style="display:none;margin:14px 0;" class="alert alert-ruby show">
+          Pact can't safely redact PDF files automatically — simply drawing over a PDF wouldn't remove the underlying text underneath, which would be misleading to call "redacted." If this PDF contains an SSN or other sensitive number, please redact it yourself first (e.g. in Adobe Acrobat or Preview's markup tools) before uploading.
+        </div>
+
+        <div id="uploadAlert" class="alert alert-ruby"></div>
+        <button type="button" class="btn btn-gold btn-block" id="uploadBtn" disabled>Choose a file to continue</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+<script>
+  const token = new URLSearchParams(window.location.search).get("token");
+  const errorBox = document.getElementById("loadError");
+  const statusNotice = document.getElementById("statusNotice");
+
+  let redactBoxes = [];
+  let sourceImage = null;
+
+  function showStatusNotice(status, text) {
+    document.getElementById("requestBody").style.display = "none";
+    statusNotice.textContent = text;
+    statusNotice.classList.add("show");
+    if (status === "received") statusNotice.className = "alert alert-emerald show";
+  }
+
+  function renderFieldsForm(fields) {
+    document.getElementById("fieldsForm").style.display = "";
+    document.getElementById("fieldInputs").innerHTML = fields.map((f) => `
+      <div class="field">
+        <label for="field_${f.key}">${f.label}${f.sensitive ? ' <span class="mini-tag">Sensitive — encrypted</span>' : ""}</label>
+        <input id="field_${f.key}" data-field-key="${f.key}" type="text" ${f.sensitive ? 'autocomplete="off"' : ""}>
+        ${f.sensitive ? `<p style="font-size:0.75rem;color:var(--silver);margin:4px 0 0;">This value is encrypted and only shown to the sender when they choose to reveal it. It is never logged or put in a URL.</p>` : ""}
+      </div>`).join("");
+  }
+
+  function redrawCanvas() {
+    const canvas = document.getElementById("redactCanvas");
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(sourceImage, 0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "#000";
+    redactBoxes.forEach((b) => ctx.fillRect(b.x, b.y, b.w, b.h));
+  }
+
+  function wireRedactCanvas() {
+    const canvas = document.getElementById("redactCanvas");
+    let drawing = false;
+    let startX = 0, startY = 0;
+
+    function pointerPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return { x: (clientX - rect.left) * (canvas.width / rect.width), y: (clientY - rect.top) * (canvas.height / rect.height) };
+    }
+
+    function start(e) {
+      const p = pointerPos(e);
+      drawing = true; startX = p.x; startY = p.y;
+    }
+    function move(e) {
+      if (!drawing) return;
+      const p = pointerPos(e);
+      redrawCanvas();
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#000";
+      ctx.fillRect(Math.min(startX, p.x), Math.min(startY, p.y), Math.abs(p.x - startX), Math.abs(p.y - startY));
+    }
+    function end(e) {
+      if (!drawing) return;
+      drawing = false;
+      const p = pointerPos(e);
+      const box = { x: Math.min(startX, p.x), y: Math.min(startY, p.y), w: Math.abs(p.x - startX), h: Math.abs(p.y - startY) };
+      if (box.w > 2 && box.h > 2) redactBoxes.push(box);
+      redrawCanvas();
+    }
+
+    canvas.addEventListener("mousedown", start);
+    canvas.addEventListener("mousemove", move);
+    canvas.addEventListener("mouseup", end);
+    canvas.addEventListener("touchstart", start);
+    canvas.addEventListener("touchmove", move);
+    canvas.addEventListener("touchend", end);
+
+    document.getElementById("undoRedactBtn").addEventListener("click", () => { redactBoxes.pop(); redrawCanvas(); });
+    document.getElementById("clearRedactBtn").addEventListener("click", () => { redactBoxes = []; redrawCanvas(); });
+  }
+
+  function loadImageIntoCanvas(file) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        sourceImage = img;
+        redactBoxes = [];
+        const canvas = document.getElementById("redactCanvas");
+        const maxWidth = 560;
+        const scale = Math.min(1, maxWidth / img.width);
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        redrawCanvas();
+        resolve();
+      };
+      img.src = URL.createObjectURL(file);
+    });
+  }
+
+  function canvasToBlob() {
+    return new Promise((resolve) => {
+      document.getElementById("redactCanvas").toBlob((blob) => resolve(blob), "image/png");
+    });
+  }
+
+  if (!token) {
+    document.getElementById("requestTitle").textContent = "Missing link";
+    errorBox.textContent = "This link is missing its request token. Ask the sender to resend it.";
+    errorBox.classList.add("show");
+  } else {
+    (async () => {
+      try {
+        const r = await fetch(`/api/document-requests/by-token/${token}`);
+        const data = await r.json();
+        if (!r.ok) throw new Error(data.error || "Unable to load this request.");
+        const req = data.request;
+
+        document.getElementById("requestTitle").textContent = req.title;
+        document.getElementById("fromLine").textContent = `Requested by ${req.senderName}`;
+        document.getElementById("requestBody").style.display = "";
+        if (req.message) {
+          const msgEl = document.getElementById("messageText");
+          msgEl.textContent = req.message;
+          msgEl.style.display = "";
+        }
+
+        if (req.status === "revoked") { showStatusNotice("revoked", "This request has been revoked by the sender and can no longer be completed."); return; }
+        if (req.status === "expired") { showStatusNotice("expired", "This link has expired. Ask the sender to send a new one."); return; }
+        if (req.status === "received") { document.getElementById("doneNotice").classList.add("show"); return; }
+
+        if (req.kind === "fields") {
+          renderFieldsForm(req.fields);
+        } else {
+          document.getElementById("uploadSection").style.display = "";
+          wireRedactCanvas();
+
+          document.getElementById("fileInput").addEventListener("change", async (e) => {
+            const file = e.target.files[0];
+            const uploadBtn = document.getElementById("uploadBtn");
+            document.getElementById("imageRedactTool").style.display = "none";
+            document.getElementById("pdfRedactNote").style.display = "none";
+            if (!file) { uploadBtn.disabled = true; uploadBtn.textContent = "Choose a file to continue"; return; }
+            uploadBtn.disabled = false;
+            uploadBtn.textContent = "Upload File";
+            if (/^image\//.test(file.type)) {
+              document.getElementById("imageRedactTool").style.display = "";
+              await loadImageIntoCanvas(file);
+            } else if (file.type === "application/pdf") {
+              document.getElementById("pdfRedactNote").style.display = "";
+            }
+          });
+
+          document.getElementById("uploadBtn").addEventListener("click", async () => {
+            const fileInput = document.getElementById("fileInput");
+            const file = fileInput.files[0];
+            const alertBox = document.getElementById("uploadAlert");
+            alertBox.classList.remove("show");
+            if (!file) return;
+            const btn = document.getElementById("uploadBtn");
+            btn.disabled = true;
+            btn.textContent = "Uploading…";
+            try {
+              const formData = new FormData();
+              if (/^image\//.test(file.type) && redactBoxes.length > 0) {
+                const blob = await canvasToBlob();
+                formData.append("file", blob, file.name.replace(/\.\w+$/, "") + "-redacted.png");
+              } else {
+                formData.append("file", file);
+              }
+              const r = await fetch(`/api/document-requests/by-token/${token}/upload`, { method: "POST", body: formData });
+              const data = await r.json();
+              if (!r.ok) throw new Error(data.error || "Upload failed.");
+              document.getElementById("uploadSection").style.display = "none";
+              document.getElementById("doneNotice").classList.add("show");
+            } catch (err) {
+              alertBox.textContent = err.message;
+              alertBox.classList.add("show");
+              btn.disabled = false;
+              btn.textContent = "Upload File";
+            }
+          });
+        }
+      } catch (err) {
+        document.getElementById("requestTitle").textContent = "Can't load this request";
+        errorBox.textContent = err.message;
+        errorBox.classList.add("show");
+      }
+    })();
+
+    document.getElementById("fieldsForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const alertBox = document.getElementById("fieldsAlert");
+      alertBox.classList.remove("show");
+      const values = {};
+      document.querySelectorAll("[data-field-key]").forEach((input) => { values[input.dataset.fieldKey] = input.value; });
+      const submitBtn = e.target.querySelector("button[type=submit]");
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Submitting…";
+      try {
+        const r = await fetch(`/api/document-requests/by-token/${token}/submit`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ values }),
+        });
+        const data = await r.json();
+        if (!r.ok) throw new Error(data.error || "Submission failed.");
+        document.getElementById("fieldsForm").style.display = "none";
+        document.getElementById("doneNotice").classList.add("show");
+      } catch (err) {
+        alertBox.textContent = err.message;
+        alertBox.classList.add("show");
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Submit";
+      }
+    });
+  }
+</script>
+</body>
+</html>

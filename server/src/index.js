@@ -30,6 +30,7 @@ app.use("/api/auth", require("./routes/auth"));
 app.use("/api/templates", require("./routes/templates"));
 app.use("/api/reference-forms", require("./routes/reference-forms"));
 app.use("/api/packets", require("./routes/packets"));
+app.use("/api/document-requests", require("./routes/document-requests"));
 app.use("/api/template-requests", require("./routes/template-requests"));
 app.use("/api/contracts", require("./routes/contracts"));
 app.use("/api/sign", require("./routes/sign"));

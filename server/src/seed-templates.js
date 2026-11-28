@@ -186,6 +186,90 @@ const TEMPLATE_SEED = [
   },
   { name: "Employee Non-Compete Agreement", genre: "HR & Employment", tier: "everyday", desc: "Restricts post-employment competition within defined scope and duration.", keywords: "noncompete restrictive covenant" },
   { name: "Severance Agreement", genre: "HR & Employment", tier: "everyday", desc: "Separation terms, release of claims and final compensation.", keywords: "layoff termination separation" },
+  {
+    name: "Direct Deposit Authorization",
+    genre: "HR & Employment",
+    tier: "starter",
+    desc: "Employee authorization to pay wages by direct deposit instead of a paper check, with bank account details and a revocation process.",
+    keywords: "direct deposit ach bank account payroll routing",
+    body: [
+      "DIRECT DEPOSIT AUTHORIZATION",
+      "",
+      "This authorization is given by [EMPLOYEE NAME] (\"Employee\") to [EMPLOYER NAME] (\"Employer\") to pay " +
+        "Employee's wages by direct deposit (ACH) instead of a paper check.",
+      "",
+      "1. ACCOUNT INFORMATION",
+      "Employee authorizes Employer to deposit net pay into the following account:",
+      "Bank name: [BANK NAME]",
+      "Account type: [CHECKING / SAVINGS]",
+      "Routing number: [ROUTING NUMBER]",
+      "Account number: [ACCOUNT NUMBER]",
+      "Employee should attach a voided check or a bank-issued direct deposit form confirming these numbers.",
+      "",
+      "2. SPLIT DEPOSITS (OPTIONAL)",
+      "To split pay across more than one account, list each account and the amount or percentage for each: " +
+        "[ADDITIONAL ACCOUNTS / SPLIT INSTRUCTIONS].",
+      "",
+      "3. EFFECTIVE DATE",
+      "This authorization takes effect on [DATE] or as soon as administratively possible, and applies to each " +
+        "pay period until changed or revoked.",
+      "",
+      "4. CHANGES AND REVOCATION",
+      "Employee may change or cancel this authorization at any time by submitting a new signed form to " +
+        "Employer. Employer will act on a change within a reasonable time, typically before the next full pay " +
+        "cycle.",
+      "",
+      "5. ERRORS",
+      "If a deposit goes to the wrong account because of incorrect information Employee provided, Employee is " +
+        "responsible for recovering those funds; Employer will assist in good faith but does not guarantee " +
+        "recovery.",
+      "",
+      "6. SIGNATURES",
+      "By signing below (or electronically consenting), Employee authorizes Employer to make deposits as " +
+        "described above.",
+      "",
+      "[This form collects a bank routing and account number — sensitive financial information. Limit access " +
+        "to payroll staff and store it the same way you would any other financial record.]",
+    ].join("\n"),
+  },
+  {
+    name: "Employee Handbook Acknowledgment",
+    genre: "HR & Employment",
+    tier: "starter",
+    desc: "Employee confirmation of receiving the handbook, that it isn't a contract, and that at-will employment and policy changes still apply.",
+    keywords: "handbook acknowledgment policy at-will employee receipt",
+    body: [
+      "EMPLOYEE HANDBOOK ACKNOWLEDGMENT",
+      "",
+      "I, [EMPLOYEE NAME], acknowledge that I have received a copy of [COMPANY NAME]'s Employee Handbook, dated " +
+        "[HANDBOOK DATE / VERSION].",
+      "",
+      "1. REVIEW",
+      "I understand it is my responsibility to read the Handbook and to ask [HR CONTACT / MANAGER NAME] about " +
+        "anything I don't understand.",
+      "",
+      "2. NOT A CONTRACT",
+      "I understand the Handbook is a set of guidelines, not an employment contract, and does not guarantee " +
+        "employment for any specific length of time. Unless a separate written agreement says otherwise, my " +
+        "employment is at-will: either I or [COMPANY NAME] may end it at any time, for any lawful reason.",
+      "",
+      "3. CHANGES",
+      "I understand [COMPANY NAME] may change, add to, or discontinue any policy in the Handbook at any time, " +
+        "with or without notice, except where a change would violate a specific written agreement I have with " +
+        "[COMPANY NAME] or applicable law.",
+      "",
+      "4. RELATED POLICIES",
+      "I understand the Handbook may reference other policies (such as a code of conduct, safety rules, or " +
+        "benefits summaries) that I am also responsible for following.",
+      "",
+      "5. SIGNATURE",
+      "By signing below (or electronically consenting), I confirm I received the Handbook described above and " +
+        "understand the terms of this Acknowledgment.",
+      "",
+      "[This is a starting-point draft. If your handbook includes state-specific policies (e.g., sick leave, " +
+        "meal/rest breaks), have counsel confirm this acknowledgment fits your state's requirements before use.]",
+    ].join("\n"),
+  },
 
   // ---- Business Formation ----
   { name: "Business Partnership Agreement", genre: "Business Formation", tier: "everyday", desc: "Equity split, roles, profit distribution and exit terms for co-founders.", keywords: "cofounder partner startup" },
@@ -1112,6 +1196,8 @@ const TEMPLATE_CONTENT_ADDITIONS = [
   "Model Release Agreement",
   "Equipment Rental Agreement",
   "Letter of Inducement",
+  "Direct Deposit Authorization",
+  "Employee Handbook Acknowledgment",
 ];
 
 function applyTemplateContentUpdates(db) {

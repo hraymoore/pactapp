@@ -86,7 +86,7 @@ seeded (72 templates) automatically on first boot via Node's built-in
   it's invoked via `POST /api/internal/run-expiration-reminders` (`routes/internal.js`, guarded by
   `INTERNAL_JOB_SECRET`). The Render Cron Job that's actually scheduled runs `npm run reminders`,
   which just pings that endpoint (`scripts/ping-expiration-reminders.js`).
-- **Annual passes** — a one-time, non-subscription payment ($219 Professional / $899 Enterprise)
+- **Annual passes** — a one-time, non-subscription payment ($279 Professional / $1,299 Enterprise)
   that grants that tier's full feature set for 365 days (`POST /api/billing/checkout-annual`,
   `users.tier_expires_at`). Same shape as the reminders above: the real logic is
   `scripts/send-annual-pass-reminders.js` (`run()`), reachable locally via

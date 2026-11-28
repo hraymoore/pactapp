@@ -175,10 +175,10 @@ swapped in without touching the routes above it.
 
 | Tier | Price | Core value |
 |---|---|---|
-| Starter | $7.99/mo | Core templates, view/download/send, capped e-signatures |
-| Everyday | $11.99/mo | Full editor, unlimited e-signature, time-stamped change history |
-| Professional | $20.99/mo | Everything in Everyday + Pact AI drafting, clause suggestions, risk flagging |
-| Enterprise | $89.99/mo | Everything in Professional + portfolio-wide AI review, API access, SLA, white-label |
+| Starter | $9.99/mo | Core templates, view/download/send, capped e-signatures |
+| Everyday | $15.99/mo | Full editor, unlimited e-signature, time-stamped change history |
+| Professional | $27.99/mo | Everything in Everyday + Pact AI drafting, clause suggestions, risk flagging |
+| Enterprise | $129.99/mo | Everything in Professional + portfolio-wide AI review, API access, SLA, white-label |
 
 Template access and Pact AI are both gated by tier in the backend
 (`TIER_ORDER` checks in `routes/contracts.js` and `middleware/auth.js`'s

@@ -2015,6 +2015,461 @@ Sincerely,
 
 [This is a starting-point draft, not legal advice. If there is any risk of a legal claim arising from this termination, or if severance is being offered in exchange for a release of claims, have counsel review this letter and any related severance agreement before it's sent.]`,
   },
+
+  // ---- Real Estate (B4 expansion of the existing Real Estate genre) ----
+  {
+    name: "Lease Amendment", genre: "Real Estate", tier: "starter", reviewNeeded: false,
+    desc: "Changes specific terms of an existing residential or commercial lease while everything else stays in force.",
+    keywords: "lease amendment modify rent change terms landlord tenant",
+    body: `LEASE AMENDMENT
+
+This document changes one or more specific terms of a lease you've already signed — like rent, dates, or who's allowed to live there — without redoing the whole lease. Only the terms you list below change; everything else in the original lease stays exactly as written.
+
+WHEN TO USE THIS: Use this when a landlord and tenant agree to change specific lease terms (rent, end date, occupants, pet policy, etc.) partway through a tenancy. WHEN NOT TO USE THIS: If you're ending the lease early instead of changing it, use a Lease Termination Agreement instead; if you're just converting to month-to-month at the natural end of the term, use a Month-to-Month Conversion Agreement.
+
+This Lease Amendment is entered into as of [DATE] by and between [LANDLORD NAME] ("Landlord") and [TENANT NAME] ("Tenant"), amending the lease for the property at [PROPERTY ADDRESS] dated [ORIGINAL LEASE DATE] (the "Lease").
+
+1. BACKGROUND
+Landlord and Tenant entered into the Lease on the date above. The parties now wish to amend certain terms of the Lease as set out below.
+
+2. CHANGES
+The following term(s) of the Lease are amended as follows:
+[DESCRIBE EACH CHANGE — e.g., "Monthly rent is changed from $[OLD AMOUNT] to $[NEW AMOUNT], effective [DATE]." or "The lease term is extended through [NEW END DATE]."]
+
+3. EFFECT ON REMAINING TERMS
+Except as expressly amended by this document, all other terms of the Lease remain in full force and effect.
+
+4. EFFECTIVE DATE
+This Amendment takes effect on [EFFECTIVE DATE].
+
+5. [OPTIONAL] ADDITIONAL DEPOSIT OR FEE
+(Include this section only if the change requires an added deposit or fee — e.g., an added occupant or pet.) In connection with this Amendment, Tenant will pay Landlord an additional [DEPOSIT/FEE] of $[AMOUNT] by [DATE].
+
+6. SIGNATURES
+By signing below (or electronically consenting), both parties agree to be bound by the terms of this Amendment, which forms part of the Lease.
+
+[This is a starting-point draft, not legal advice. Some states limit how and when rent or other lease terms can be changed mid-term — confirm your state's rules, and have counsel review before amending a high-value lease.]`,
+  },
+  {
+    name: "Lease Termination Agreement", genre: "Real Estate", tier: "everyday", reviewNeeded: false,
+    desc: "Lets a landlord and tenant mutually agree to end a lease early, with move-out, deposit, and release terms.",
+    keywords: "lease termination early move out deposit landlord tenant",
+    body: `LEASE TERMINATION AGREEMENT
+
+This document lets a landlord and tenant agree together to end a lease before its scheduled end date — rather than one side simply breaking it. It covers the move-out date, what happens to the security deposit, and confirms neither side owes the other anything further once it's complete.
+
+WHEN TO USE THIS: Use this when both landlord and tenant agree to end the tenancy early and want the terms (move-out date, deposit handling, any fee) clearly documented. WHEN NOT TO USE THIS: If the tenant is simply converting to month-to-month at the natural end of the lease term, use a Month-to-Month Conversion Agreement instead; if only one side wants to end the lease and the other doesn't agree, this mutual document doesn't apply — follow the Lease's own default/termination provisions instead.
+
+This Lease Termination Agreement is entered into as of [DATE] by and between [LANDLORD NAME] ("Landlord") and [TENANT NAME] ("Tenant"), terminating the lease for the property at [PROPERTY ADDRESS] dated [ORIGINAL LEASE DATE] (the "Lease"), which is currently scheduled to end on [ORIGINAL END DATE].
+
+1. EARLY TERMINATION
+The Lease is terminated early by mutual agreement, effective [TERMINATION DATE] (the "Termination Date"), instead of its original end date above.
+
+2. MOVE-OUT
+Tenant will fully vacate the property, remove all personal property, and return all keys/access devices to Landlord by the Termination Date.
+
+3. RENT THROUGH TERMINATION DATE
+Tenant will pay all rent due through the Termination Date. [CHOOSE ONE: No further rent is owed after the Termination Date. / Tenant will also pay an early-termination fee of $[AMOUNT].]
+
+4. SECURITY DEPOSIT
+Landlord will handle Tenant's security deposit per the Lease's terms and applicable law, following a move-out inspection, within the time period required by law.
+
+5. [OPTIONAL] CONDITION OF PROPERTY
+(Include this section only if the parties want to document the property's expected condition at move-out, beyond normal wear and tear.) Tenant will leave the property in the following condition: [DESCRIBE — e.g., professionally cleaned, specific repairs completed].
+
+6. MUTUAL RELEASE
+Once Tenant has vacated per Section 2 and paid any amount due under Section 3, each party releases the other from further obligations under the Lease, except for obligations (such as deposit handling) that by their nature continue after move-out.
+
+7. SIGNATURES
+By signing below (or electronically consenting), both parties agree to be bound by the terms of this Lease Termination Agreement.
+
+[This is a starting-point draft, not legal advice. Security deposit return timelines and allowed deductions are set by state law — confirm your state's requirements before relying on Section 4, and have counsel review for a high-value lease.]`,
+  },
+  {
+    name: "Month-to-Month Conversion Agreement", genre: "Real Estate", tier: "everyday", reviewNeeded: false,
+    desc: "Converts a fixed-term lease into a month-to-month tenancy, with updated notice terms going forward.",
+    keywords: "month to month conversion tenancy renewal notice lease",
+    body: `MONTH-TO-MONTH CONVERSION AGREEMENT
+
+This document turns a lease with a fixed end date into an ongoing month-to-month tenancy — so instead of the lease simply expiring, it continues on a rolling basis until either side gives proper notice to end it.
+
+WHEN TO USE THIS: Use this when a fixed-term lease is ending (or the parties want to end it early) and both landlord and tenant want to continue the tenancy month-to-month instead of signing a brand-new fixed-term lease. WHEN NOT TO USE THIS: If you're renewing for another fixed term (not going month-to-month), use an Extension/Renewal Agreement instead.
+
+This Month-to-Month Conversion Agreement is entered into as of [DATE] by and between [LANDLORD NAME] ("Landlord") and [TENANT NAME] ("Tenant"), converting the lease for the property at [PROPERTY ADDRESS] dated [ORIGINAL LEASE DATE] (the "Lease") to a month-to-month tenancy.
+
+1. CONVERSION
+Effective [CONVERSION DATE], the Lease converts from a fixed term to a month-to-month tenancy on the same terms, except as changed below.
+
+2. RENT
+Monthly rent remains $[AMOUNT] [OR: changes to $[NEW AMOUNT]], due on the same day of each month as under the Lease.
+
+3. NOTICE TO END TENANCY
+Either party may end the month-to-month tenancy by giving the other [NUMBER] days' written notice (or the minimum notice period required by law, if longer).
+
+4. [OPTIONAL] UPDATED TERMS
+(Include this section only if any other term is changing as part of this conversion.) The following additional term(s) of the Lease are also updated: [DESCRIBE].
+
+5. CONTINUITY
+Except as stated above, the Lease continues to govern the tenancy without interruption.
+
+6. SIGNATURES
+By signing below (or electronically consenting), both parties agree to be bound by the terms of this Month-to-Month Conversion Agreement.
+
+[This is a starting-point draft, not legal advice. Minimum notice periods for ending a month-to-month tenancy are set by state (and sometimes local) law — confirm the correct period for your property's location before relying on Section 3.]`,
+  },
+  {
+    name: "Sublease Agreement", genre: "Real Estate", tier: "everyday", reviewNeeded: true,
+    desc: "Lets a tenant rent all or part of their unit to a new occupant, while the original tenant stays responsible to the landlord.",
+    keywords: "sublease subtenant sublessor sublessee rent landlord consent",
+    body: `SUBLEASE AGREEMENT
+
+This document lets a current tenant (the "sublessor") rent their unit — or part of it — to someone else (the "sublessee") for some or all of the remaining lease term. Unlike an assignment, the original tenant doesn't disappear from the picture: they stay responsible to the landlord for the lease, and simply collect rent from (and answer for) the sublessee in turn.
+
+WHEN TO USE THIS: Use this when a tenant wants to rent out their unit (or a room within it) to someone else for a period of time, while remaining the landlord's tenant of record. WHEN NOT TO USE THIS: If the original tenant is leaving for good and a new tenant is taking over the lease entirely, use a Lease Assignment Agreement instead; and don't use this at all without first checking whether the master lease allows subleasing or requires landlord consent — many leases do.
+
+This Sublease Agreement is entered into as of [DATE] by and between [SUBLESSOR NAME] ("Sublessor") and [SUBLESSEE NAME] ("Sublessee"), regarding the property (or portion of it) at [PROPERTY ADDRESS] (the "Premises"), which Sublessor leases from [LANDLORD NAME] ("Landlord") under a lease dated [ORIGINAL LEASE DATE] (the "Master Lease").
+
+1. LANDLORD CONSENT
+[CHOOSE ONE: Landlord's written consent to this sublease is attached as Exhibit A. / Sublessor confirms the Master Lease does not require Landlord's consent to sublease.] Sublessor is responsible for obtaining any consent the Master Lease requires before this Sublease takes effect.
+
+2. PREMISES AND TERM
+Sublessee will occupy [THE ENTIRE PREMISES / DESCRIBE THE SPECIFIC PORTION] from [START DATE] through [END DATE], which may not extend beyond the end of the Master Lease.
+
+3. RENT
+Sublessee will pay Sublessor $[AMOUNT] per [MONTH/WEEK], due on [DATE], [CHOOSE: which may differ from the rent Sublessor pays Landlord under the Master Lease].
+
+4. SUBLESSOR REMAINS RESPONSIBLE TO LANDLORD
+Sublessor remains fully responsible to Landlord under the Master Lease. If Sublessee fails to pay rent or otherwise causes a problem under the Master Lease, Sublessor — not Landlord — must resolve it with Sublessee, without excusing Sublessor's own obligations to Landlord.
+
+5. SUBLESSEE'S OBLIGATIONS
+Sublessee agrees to follow all terms of the Master Lease that apply to occupancy of the Premises (such as rules on noise, guests, and property condition), a copy of which Sublessor has provided to Sublessee.
+
+6. [OPTIONAL] SECURITY DEPOSIT
+(Include this section only if Sublessee is paying a separate deposit to Sublessor.) Sublessee will pay Sublessor a security deposit of $[AMOUNT], handled on the same terms as a standard residential security deposit under applicable law.
+
+7. END OF SUBLEASE
+Sublessee will vacate the Premises by the end date above (or earlier if the Master Lease ends sooner), and return it in the condition required under the Master Lease.
+
+8. SIGNATURES
+By signing below (or electronically consenting), Sublessor and Sublessee agree to be bound by the terms of this Sublease Agreement.
+
+[This is a starting-point draft, not legal advice. Whether subleasing is allowed, and what landlord consent is required, depends on the Master Lease and on state/local law — confirm both before signing, and have counsel review before subleasing a high-value tenancy.]`,
+  },
+  {
+    name: "Lease Assignment Agreement", genre: "Real Estate", tier: "everyday", reviewNeeded: true,
+    desc: "Transfers a tenant's entire lease and tenancy to a new tenant, who fully takes over the original tenant's role.",
+    keywords: "lease assignment transfer new tenant landlord consent",
+    body: `LEASE ASSIGNMENT AGREEMENT
+
+This document fully transfers a tenant's lease to a new tenant, who takes over as the tenant of record going forward. Unlike a sublease, the original tenant steps out of the relationship entirely (assuming the landlord agrees) instead of staying on the hook.
+
+WHEN TO USE THIS: Use this when the current tenant is leaving for good and wants a new tenant to take over the lease completely, with the landlord's agreement. WHEN NOT TO USE THIS: If the original tenant plans to keep some involvement or come back before the lease ends, use a Sublease Agreement instead — an assignment is meant to be a clean handoff.
+
+This Lease Assignment Agreement is entered into as of [DATE] by and among [ASSIGNOR NAME] ("Assignor," the current tenant), [ASSIGNEE NAME] ("Assignee," the new tenant), and [LANDLORD NAME] ("Landlord"), regarding the property at [PROPERTY ADDRESS] (the "Premises"), leased under a lease dated [ORIGINAL LEASE DATE] (the "Lease") between Assignor and Landlord.
+
+1. ASSIGNMENT
+Assignor assigns to Assignee all of Assignor's rights and obligations as tenant under the Lease, effective as of [EFFECTIVE DATE] (the "Effective Date").
+
+2. ASSUMPTION
+Assignee accepts the assignment and assumes all of Assignor's obligations under the Lease arising from and after the Effective Date, including rent and compliance with the Lease's terms.
+
+3. LANDLORD CONSENT AND RELEASE OF ASSIGNOR
+Landlord consents to this assignment and, effective as of the Effective Date, releases Assignor from further obligations under the Lease arising after that date. Landlord will look solely to Assignee going forward.
+
+4. SECURITY DEPOSIT
+[CHOOSE ONE: Assignor's existing security deposit with Landlord transfers to Assignee's credit, and Assignee will reimburse Assignor $[AMOUNT] for it directly. / Assignee will pay Landlord a new security deposit of $[AMOUNT], and Landlord will return Assignor's original deposit per the Lease's standard move-out process.]
+
+5. [OPTIONAL] CONDITION ACKNOWLEDGMENT
+(Include this section only if the parties want to document the Premises' condition at the time of assignment.) Assignee acknowledges receiving the Premises in the condition described in [EXHIBIT / ATTACHED CHECKLIST].
+
+6. REMAINING LEASE TERMS
+Except for the change in tenant described above, all other terms of the Lease remain unchanged and binding on Assignee.
+
+7. SIGNATURES
+By signing below (or electronically consenting), Assignor, Assignee, and Landlord each agree to be bound by the terms of this Lease Assignment Agreement.
+
+[This is a starting-point draft, not legal advice. Most leases require landlord consent to assign, and some state laws add further requirements — confirm both before relying on this document, and have counsel review for a high-value tenancy.]`,
+  },
+  {
+    name: "Option to Purchase Agreement", genre: "Real Estate", tier: "everyday", reviewNeeded: true,
+    desc: "Gives a tenant or other party the right, but not the obligation, to buy a property on agreed terms within a set period.",
+    keywords: "option to purchase lease option real estate right to buy",
+    body: `OPTION TO PURCHASE AGREEMENT
+
+This document gives someone — often a current tenant — the right to buy a specific property on agreed terms within a set window of time, without obligating them to actually go through with the purchase. If they don't exercise the option in time, it simply expires.
+
+WHEN TO USE THIS: Use this when a property owner wants to give someone the right (not the obligation) to purchase a property later, at pre-agreed terms — commonly paired with an existing lease (a "lease-option"). WHEN NOT TO USE THIS: If both sides are already committed to the sale happening, use a Property Sale Agreement instead — an option is for when the purchase is still optional on the buyer's side.
+
+This Option to Purchase Agreement is entered into as of [DATE] by and between [OWNER NAME] ("Owner") and [OPTION HOLDER NAME] ("Option Holder"), regarding the property at [PROPERTY ADDRESS] (the "Property").
+
+1. GRANT OF OPTION
+In exchange for the option fee described in Section 3, Owner grants Option Holder the exclusive right to purchase the Property on the terms below, exercisable at any time from [START DATE] through [EXPIRATION DATE] (the "Option Period").
+
+2. PURCHASE PRICE AND TERMS
+If exercised, the purchase price will be $[AMOUNT], on the following key terms: [DESCRIBE — e.g., financing contingency, closing timeline]. A full purchase agreement will be signed at the time the option is exercised, consistent with the terms stated here.
+
+3. OPTION FEE
+Option Holder will pay Owner a non-refundable option fee of $[AMOUNT] upon signing this Agreement, in exchange for Owner holding this option open. [CHOOSE ONE: This fee is separate from the purchase price. / This fee will be credited toward the purchase price if the option is exercised.]
+
+4. [OPTIONAL] RENT CREDIT (LEASE-OPTION)
+(Include this section only if this option is paired with a lease and rent payments will count toward the purchase price.) If Option Holder is also leasing the Property from Owner, $[AMOUNT] of each month's rent will be credited toward the purchase price if the option is exercised.
+
+5. EXERCISING THE OPTION
+To exercise this option, Option Holder must give Owner written notice before the Option Period ends. If no notice is given in time, this option expires automatically and Option Holder has no further right to purchase under this Agreement.
+
+6. EXPIRATION
+If the option is not exercised during the Option Period, this Agreement ends, Owner keeps the option fee described in Section 3, and Owner is free to sell the Property to anyone else.
+
+7. SIGNATURES
+By signing below (or electronically consenting), both parties agree to be bound by the terms of this Option to Purchase Agreement.
+
+[This is a starting-point draft, not legal advice. Option-to-purchase and lease-option arrangements are regulated differently from state to state, and some states treat certain lease-options as installment land contracts with extra required protections — have counsel review before signing.]`,
+  },
+  {
+    name: "Short-Term Rental Agreement", genre: "Real Estate", tier: "everyday", reviewNeeded: true,
+    desc: "Covers a vacation or short-term stay, with nightly rate, house rules, and check-in/check-out terms.",
+    keywords: "short term rental vacation airbnb guest nightly stay",
+    body: `SHORT-TERM RENTAL AGREEMENT
+
+This document covers a short stay at a property — a vacation rental, a few nights, or a short booking — rather than an ongoing residential tenancy. It sets the rate, house rules, and check-in/check-out details for the stay.
+
+WHEN TO USE THIS: Use this for a short, defined stay (days or weeks, not an ongoing tenancy) at a property you own or manage. WHEN NOT TO USE THIS: If the guest is actually moving in for an extended period and the stay starts looking like a regular tenancy, use a Residential Lease Agreement instead — some areas treat a long enough "short-term" stay as creating tenant rights regardless of what you call the document.
+
+This Short-Term Rental Agreement is entered into as of [DATE] by and between [HOST NAME] ("Host") and [GUEST NAME] ("Guest"), for a stay at [PROPERTY ADDRESS] (the "Property").
+
+1. STAY DATES
+Guest's stay runs from check-in on [CHECK-IN DATE] at [CHECK-IN TIME] through check-out on [CHECK-OUT DATE] at [CHECK-OUT TIME].
+
+2. RATE AND PAYMENT
+Guest will pay $[RATE] per night for [NUMBER] nights, totaling $[TOTAL AMOUNT], due [PAYMENT SCHEDULE — e.g., in full at booking].
+
+3. DAMAGE DEPOSIT
+(If applicable) Guest will pay a refundable damage deposit of $[AMOUNT], returned within [NUMBER] days after check-out, less any deduction for damage beyond normal wear.
+
+4. OCCUPANCY LIMIT
+No more than [NUMBER] guests may stay at the Property, and Guest may not sublet or allow others to stay without Host's prior approval.
+
+5. HOUSE RULES
+Guest agrees to follow the house rules provided by Host, which may include [DESCRIBE KEY RULES — e.g., no smoking, quiet hours, pet policy].
+
+6. [OPTIONAL] LOCAL TAXES AND PERMITS
+(Include this section only if local occupancy/lodging tax or a permit applies.) This rate [INCLUDES / DOES NOT INCLUDE] applicable local occupancy tax of [RATE/AMOUNT]. Host confirms the Property is permitted/registered for short-term rental use as required by [CITY/COUNTY/STATE], if applicable.
+
+7. CANCELLATION
+[DESCRIBE CANCELLATION AND REFUND POLICY — e.g., full refund if canceled more than NUMBER days before check-in].
+
+8. HOST'S RIGHT OF ENTRY AND RULE VIOLATIONS
+Host may enter the Property to address an emergency or an urgent rule violation. Host may end the stay early, without refund, for a serious violation of the house rules.
+
+9. SIGNATURES
+By signing below (or electronically consenting), both parties agree to be bound by the terms of this Short-Term Rental Agreement.
+
+[This is a starting-point draft, not legal advice. Short-term rental regulation (permits, occupancy tax, outright bans in some areas) varies enormously by city and county — confirm your local rules before listing or booking a stay, and have counsel review for a high-value rental.]`,
+  },
+  {
+    name: "Parking / Storage Space Rental Agreement", genre: "Real Estate", tier: "starter", reviewNeeded: false,
+    desc: "A simple agreement to rent a parking spot or storage space, on its own or alongside a residential lease.",
+    keywords: "parking storage space rental spot unit rent",
+    body: `PARKING / STORAGE SPACE RENTAL AGREEMENT
+
+This document covers renting a parking spot or storage space — something simpler than a full residential lease, whether it stands alone or goes alongside one.
+
+WHEN TO USE THIS: Use this for a straightforward rental of a parking spot or storage unit/space, with or without an existing residential lease. WHEN NOT TO USE THIS: If you're renting living space, use a Residential Lease Agreement (or a Lease Addendum if this space is simply an add-on to an existing lease).
+
+This Parking / Storage Space Rental Agreement is entered into as of [DATE] by and between [OWNER/MANAGER NAME] ("Owner") and [RENTER NAME] ("Renter"), for [PARKING SPOT NUMBER / STORAGE UNIT NUMBER] located at [PROPERTY ADDRESS] (the "Space").
+
+1. USE OF SPACE
+Renter may use the Space only for [PARKING ONE VEHICLE — DESCRIBE — / STORING PERSONAL PROPERTY, EXCLUDING ANYTHING ILLEGAL, HAZARDOUS, OR PERISHABLE].
+
+2. TERM AND RENT
+This rental runs [MONTH-TO-MONTH / FROM (START DATE) TO (END DATE)], at a rate of $[AMOUNT] per month, due on [DAY] of each month.
+
+3. ACCESS
+Renter may access the Space during [HOURS/ACCESS TERMS], using [KEY/CODE/FOB PROVIDED].
+
+4. [OPTIONAL] INSURANCE AND LIABILITY FOR STORED ITEMS
+(Include this section only for a storage space.) Owner is not responsible for loss or damage to items Renter stores in the Space, except for Owner's own gross negligence or intentional misconduct. Renter is responsible for insuring stored items if desired.
+
+5. ENDING THE RENTAL
+Either party may end this rental with [NOTICE PERIOD] written notice. Renter must remove all property from the Space by the end date.
+
+6. SIGNATURES
+By signing below (or electronically consenting), both parties agree to be bound by the terms of this Agreement.
+
+[This is a starting-point draft, not legal advice. If this Space is tied to a residential lease, make sure this document doesn't conflict with the lease's own terms, and have counsel review for a high-value arrangement.]`,
+  },
+  {
+    name: "Hunting Lease Agreement", genre: "Real Estate", tier: "everyday", reviewNeeded: false,
+    desc: "Lets a landowner lease hunting access on their land to a hunter or hunting club for a season, with liability protections.",
+    keywords: "hunting lease land access landowner liability season club",
+    body: `HUNTING LEASE AGREEMENT
+
+This document lets a landowner lease hunting access on their land to a hunter or hunting club for a set period — covering what's allowed, where, and who's responsible if someone gets hurt.
+
+WHEN TO USE THIS: Use this when a landowner wants to lease hunting rights or access on their property to an individual or group for a season or defined period. WHEN NOT TO USE THIS: If you're leasing the land itself for farming or grazing rather than hunting access, use a Farm and Ranch Lease Agreement instead.
+
+This Hunting Lease Agreement is entered into as of [DATE] by and between [LANDOWNER NAME] ("Landowner") and [HUNTER/CLUB NAME] ("Lessee"), for hunting access on the property at [PROPERTY DESCRIPTION/ADDRESS/ACREAGE] (the "Property").
+
+1. GRANT OF ACCESS
+Landowner grants Lessee the right to hunt on the Property from [START DATE] through [END DATE] (the "Lease Period"), limited to [SPECIFY GAME — e.g., deer, turkey, waterfowl] and consistent with all applicable state hunting laws and seasons.
+
+2. PAYMENT
+Lessee will pay Landowner $[AMOUNT] for the Lease Period, due [SCHEDULE — e.g., in full before the Lease Period begins].
+
+3. PERMITTED ACTIVITIES AND LIMITS
+Lessee may: [DESCRIBE PERMITTED ACTIVITIES — e.g., hunt, access by vehicle on existing roads, build/use a tree stand]. Lessee may NOT: [DESCRIBE PROHIBITED ACTIVITIES — e.g., cut trees, use off-road vehicles off existing roads, bring unauthorized guests].
+
+4. NUMBER OF HUNTERS
+No more than [NUMBER] individuals may hunt under this Lease at one time, and Lessee is responsible for the conduct of anyone it brings onto the Property.
+
+5. COMPLIANCE WITH LAW
+Lessee is solely responsible for holding any required hunting license and for complying with all state and local hunting laws, season dates, and bag limits.
+
+6. ASSUMPTION OF RISK AND RELEASE
+Lessee understands hunting carries inherent risks. To the fullest extent allowed by law, Lessee releases Landowner from liability for injury or loss arising from Lessee's hunting activities on the Property, except for Landowner's gross negligence or intentional misconduct.
+
+7. [OPTIONAL] IMPROVEMENTS
+(Include this section only if Lessee wants to add stands, feeders, or similar improvements.) Lessee may install [DESCRIBE IMPROVEMENTS] on the Property, which [REMAIN LESSEE'S PROPERTY TO REMOVE / BECOME LANDOWNER'S PROPERTY] at the end of the Lease Period.
+
+8. TERMINATION FOR VIOLATION
+Landowner may terminate this Lease immediately, without refund, if Lessee violates this Agreement or applicable hunting law.
+
+9. SIGNATURES
+By signing below (or electronically consenting), both parties agree to be bound by the terms of this Hunting Lease Agreement.
+
+[This is a starting-point draft, not legal advice. Liability-waiver enforceability for recreational land use (sometimes aided by a state's recreational-use statute) varies by state — have counsel review Section 6 before relying on it, and confirm current hunting regulations for the Property's location.]`,
+  },
+  {
+    name: "Farm and Ranch Lease Agreement", genre: "Real Estate", tier: "everyday", reviewNeeded: true,
+    desc: "Leases agricultural or ranch land for farming or grazing use, covering permitted use, livestock/crops, and maintenance.",
+    keywords: "farm ranch lease agricultural grazing land crop livestock",
+    body: `FARM AND RANCH LEASE AGREEMENT
+
+This document leases agricultural or ranch land for farming or grazing use — covering what the land can be used for, who maintains what, and any arrangement involving livestock, crops, or water rights.
+
+WHEN TO USE THIS: Use this when leasing land specifically for farming, ranching, or grazing use, rather than for a residence or hunting access. WHEN NOT TO USE THIS: If the lease is really for hunting access rather than agricultural use of the land, use a Hunting Lease Agreement instead.
+
+This Farm and Ranch Lease Agreement is entered into as of [DATE] by and between [LANDOWNER NAME] ("Landowner") and [TENANT NAME] ("Tenant"), for the land at [PROPERTY DESCRIPTION/ACREAGE/ADDRESS] (the "Property").
+
+1. PERMITTED USE
+Tenant may use the Property only for: [DESCRIBE — e.g., grazing up to NUMBER head of cattle, growing SPECIFIED CROPS]. Any other use requires Landowner's prior written consent.
+
+2. TERM AND RENT
+This Lease runs from [START DATE] to [END DATE], at a rent of $[AMOUNT], payable [SCHEDULE — e.g., annually, or as a share of crop/livestock proceeds — DESCRIBE IF A SHARE ARRANGEMENT].
+
+3. MAINTENANCE AND IMPROVEMENTS
+[DESCRIBE WHO MAINTAINS FENCES, ROADS, IRRIGATION, ETC., AND WHETHER TENANT MAY MAKE IMPROVEMENTS AND UNDER WHAT TERMS].
+
+4. [OPTIONAL] WATER RIGHTS
+(Include this section only if water rights or irrigation are part of this lease.) Tenant's use of water on the Property is limited to: [DESCRIBE WATER SOURCE, RIGHTS, AND LIMITS], consistent with applicable state water law.
+
+5. LIVESTOCK AND CROP RESPONSIBILITY
+Tenant is solely responsible for its own livestock and crops, including their care, any required brands/registrations, and compliance with applicable agricultural law.
+
+6. TAXES AND INSURANCE
+[DESCRIBE WHO PAYS PROPERTY TAXES AND CARRIES INSURANCE, AND ANY REQUIRED LIABILITY COVERAGE].
+
+7. CONDITION AT END OF LEASE
+Tenant will return the Property in the condition required by this Lease, removing Tenant's livestock, equipment, and (unless otherwise agreed) any crop, by the end date above.
+
+8. SIGNATURES
+By signing below (or electronically consenting), both parties agree to be bound by the terms of this Farm and Ranch Lease Agreement.
+
+[This is a starting-point draft, not legal advice. Agricultural leases often involve state-specific statutory provisions (water rights, crop-share arrangements, landlord's liens for rent) that vary significantly by state — have counsel review before signing, especially for a multi-year or high-value lease.]`,
+  },
+  {
+    name: "Move-In / Move-Out Checklist", genre: "Real Estate", tier: "starter", reviewNeeded: false,
+    desc: "A structured room-by-room checklist documenting a rental unit's condition at move-in and move-out, to support deposit decisions.",
+    keywords: "move in move out checklist condition inspection deposit",
+    body: `MOVE-IN / MOVE-OUT CHECKLIST
+
+This is a structured checklist — not a narrative contract — for documenting a rental unit's condition at move-in and again at move-out, so both landlord and tenant have a clear, dated record to rely on for security deposit decisions.
+
+WHEN TO USE THIS: Use this at move-in (and again at move-out) to record the unit's condition, item by item, with both parties present if possible. WHEN NOT TO USE THIS: This checklist doesn't replace the lease itself — use it alongside a Residential Lease Agreement, not instead of one.
+
+Property Address: [PROPERTY ADDRESS]      Unit: [UNIT NUMBER, IF ANY]
+Landlord: [LANDLORD NAME]      Tenant: [TENANT NAME]
+Inspection Type: [ ] MOVE-IN      [ ] MOVE-OUT          Date: [DATE]
+
+1. GENERAL CONDITION — RATE EACH AS GOOD / FAIR / POOR AND NOTE ANY DAMAGE
+Walls/Paint: [RATING / NOTES]
+Flooring/Carpet: [RATING / NOTES]
+Ceilings: [RATING / NOTES]
+Windows/Screens: [RATING / NOTES]
+Doors/Locks: [RATING / NOTES]
+
+2. KITCHEN
+Appliances (list each): [RATING / NOTES]
+Cabinets/Counters: [RATING / NOTES]
+Sink/Plumbing: [RATING / NOTES]
+
+3. BATHROOM(S)
+Toilet: [RATING / NOTES]
+Tub/Shower: [RATING / NOTES]
+Sink/Plumbing: [RATING / NOTES]
+
+4. BEDROOM(S) / LIVING AREAS
+[LIST EACH ROOM]: [RATING / NOTES]
+
+5. UTILITIES AND SYSTEMS
+HVAC/Heating/Cooling: [RATING / NOTES]
+Smoke/CO Detectors (present and working): [YES/NO / NOTES]
+Light Fixtures/Outlets: [RATING / NOTES]
+
+6. [OPTIONAL] EXTERIOR / OUTDOOR AREAS
+(Include this section only if the unit has a yard, balcony, garage, or similar.) [DESCRIBE AREA]: [RATING / NOTES]
+
+7. KEYS AND ACCESS DEVICES
+Number of keys/fobs provided: [NUMBER] — Number returned at move-out: [NUMBER]
+
+8. PHOTOS
+[ ] Photos were taken and are attached/stored separately, dated [DATE].
+
+9. ACKNOWLEDGMENT
+By signing below (or electronically consenting), Landlord and Tenant confirm this checklist accurately reflects the unit's condition as of the date above.
+
+Tenant Signature: ______________________      Date: __________
+Landlord Signature: ______________________      Date: __________
+
+[This is a starting-point draft, not legal advice. Completing this checklist together, with photos, at both move-in and move-out is one of the best ways to avoid a security deposit dispute — but state law still governs what can actually be deducted from a deposit, so confirm your state's rules.]`,
+  },
+  {
+    name: "Lease Addendum (Pet / Parking / Smoke-Free / Guest)", genre: "Real Estate", tier: "starter", reviewNeeded: false,
+    desc: "One flexible addendum covering pet, parking, smoke-free, and extended-guest policies — keep only the module(s) you need.",
+    keywords: "lease addendum pet parking smoke free guest policy",
+    body: `LEASE ADDENDUM (PET / PARKING / SMOKE-FREE / GUEST)
+
+This is a flexible addendum covering four common lease add-on topics: pets, parking, smoke-free policy, and extended guests. It's built as four separate modules — keep only the ones that actually apply to your lease and delete the rest.
+
+WHEN TO USE THIS: Use this to add one or more of these specific policies to an existing lease, without rewriting the whole lease. WHEN NOT TO USE THIS: If you need to change an unrelated lease term (not one of these four topics), use a Lease Amendment instead.
+
+This Lease Addendum is entered into as of [DATE] by and between [LANDLORD NAME] ("Landlord") and [TENANT NAME] ("Tenant"), and is made part of the lease for the property at [PROPERTY ADDRESS] dated [ORIGINAL LEASE DATE] (the "Lease"). This Addendum includes the module(s) checked below:
+
+[ ] PET POLICY MODULE
+[ ] PARKING MODULE
+[ ] SMOKE-FREE POLICY MODULE
+[ ] EXTENDED-GUEST POLICY MODULE
+
+1. [OPTIONAL] PET POLICY MODULE — keep only the module(s) you need
+(Include this module only if pets are being allowed under the Lease.) Tenant may keep the following pet(s) at the property: [DESCRIBE — SPECIES/BREED/NUMBER]. Tenant will pay a pet deposit/fee of $[AMOUNT], and is responsible for any damage the pet(s) cause and for cleaning up after them on the property.
+
+2. [OPTIONAL] PARKING MODULE — keep only the module(s) you need
+(Include this module only if a specific parking assignment is being added.) Tenant is assigned parking space(s) [SPACE NUMBER(S)] for [NUMBER] vehicle(s). Vehicles must be registered, operable, and parked only in assigned/designated areas.
+
+3. [OPTIONAL] SMOKE-FREE POLICY MODULE — keep only the module(s) you need
+(Include this module only if the property is being designated smoke-free.) Smoking of any kind (including vaping) is prohibited inside the unit and in [COMMON AREAS / WITHIN A SPECIFIED DISTANCE OF ENTRANCES]. Violation may result in [DESCRIBE CONSEQUENCE — e.g., a cleaning fee, lease termination per the Lease's violation terms].
+
+4. [OPTIONAL] EXTENDED-GUEST POLICY MODULE — keep only the module(s) you need
+(Include this module only if extended guest stays are being addressed.) A guest staying more than [NUMBER] consecutive days, or more than [NUMBER] days total in a [MONTH/YEAR], must be approved by Landlord in advance and may require [AN APPLICATION / AN ADDED OCCUPANT FEE / A LEASE AMENDMENT ADDING THEM AS A TENANT].
+
+5. EFFECT ON LEASE
+Except for the module(s) checked and completed above, all other terms of the Lease remain unchanged and in full force.
+
+6. SIGNATURES
+By signing below (or electronically consenting), both parties agree to be bound by the module(s) of this Addendum that are checked and completed above, which form part of the Lease.
+
+[This is a starting-point draft, not legal advice. Delete any module you don't need before using this document. Pet, smoking, and guest policies can interact with fair housing, disability (service/support animal), and local law — have counsel review before relying on this Addendum, especially for the Pet Policy Module.]`,
+  },
 ];
 
 function buildBody(t) {
@@ -2133,6 +2588,18 @@ const TEMPLATE_CONTENT_ADDITIONS = [
   "Volunteer Agreement",
   "Employee Invention Assignment Agreement",
   "Termination Letter",
+  "Lease Amendment",
+  "Lease Termination Agreement",
+  "Month-to-Month Conversion Agreement",
+  "Sublease Agreement",
+  "Lease Assignment Agreement",
+  "Option to Purchase Agreement",
+  "Short-Term Rental Agreement",
+  "Parking / Storage Space Rental Agreement",
+  "Hunting Lease Agreement",
+  "Farm and Ranch Lease Agreement",
+  "Move-In / Move-Out Checklist",
+  "Lease Addendum (Pet / Parking / Smoke-Free / Guest)",
 ];
 
 function applyTemplateContentUpdates(db) {

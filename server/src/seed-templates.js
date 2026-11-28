@@ -2715,6 +2715,547 @@ This is a request rather than a new agreement to sign, but recording acknowledgm
 
 [This is a starting-point draft, not legal advice. Insurance requirements and additional-insured language should match what your actual contract and risk tolerance require — have your insurance advisor and counsel review the specific limits and endorsements for a high-value project.]`,
   },
+
+  // ---- Commercial Agreements (new genre, B4) ----
+  {
+    name: "Unilateral Non-Disclosure Agreement", genre: "Commercial Agreements", tier: "starter", reviewNeeded: false,
+    desc: "One-way confidentiality protection when only one party is sharing sensitive information with the other.",
+    keywords: "unilateral nda one-way confidentiality disclosure secrecy",
+    body: `UNILATERAL NON-DISCLOSURE AGREEMENT
+
+This Agreement is entered into as of [DATE] by and between [DISCLOSING PARTY NAME] ("Disclosing Party") and [RECEIVING PARTY NAME] ("Receiving Party") in connection with [DESCRIBE PURPOSE — e.g., a potential business relationship, a job interview, or a vendor evaluation] (the "Purpose").
+
+This document protects confidential information flowing in one direction only — from Disclosing Party to Receiving Party. Only Receiving Party takes on confidentiality obligations here.
+
+WHEN TO USE THIS: Use this when only one side is sharing sensitive information with the other — for example, a company sharing business plans with a prospective vendor who isn't sharing anything confidential back. WHEN NOT TO USE THIS: If both sides will be sharing confidential information with each other, use Pact's Non-Disclosure Agreement (Mutual) instead — using a one-way NDA when information flows both ways leaves the other party's disclosures unprotected.
+
+1. CONFIDENTIAL INFORMATION
+"Confidential Information" means any non-public information Disclosing Party shares, in any form, that is identified as confidential or that a reasonable person would understand to be confidential, including business plans, financials, product designs, and customer or technical information.
+
+2. EXCLUSIONS
+Confidential Information does not include information that: (a) is or becomes publicly available through no fault of Receiving Party; (b) was already known to Receiving Party before disclosure; (c) is independently developed without use of Disclosing Party's Confidential Information; or (d) is required to be disclosed by law or court order, provided notice is given where legally permitted.
+
+3. OBLIGATIONS
+Receiving Party agrees to: (a) use Disclosing Party's Confidential Information only for the Purpose; (b) not disclose it to any third party without prior written consent, except to employees or advisors who need to know it for the Purpose and are bound by confidentiality obligations at least as strict as these; and (c) protect it with the same degree of care used for its own confidential information, and no less than reasonable care.
+
+4. NO LICENSE
+Nothing in this Agreement grants Receiving Party any license or rights to Disclosing Party's Confidential Information beyond what is needed for the Purpose.
+
+5. TERM
+This Agreement's confidentiality obligations continue for [NUMBER] years from the date of disclosure of the relevant Confidential Information, even if the Parties' discussions regarding the Purpose end sooner.
+
+6. [OPTIONAL] RETURN OF MATERIALS
+(Include this section if Disclosing Party wants materials returned or destroyed when the relationship ends.) Upon written request, Receiving Party will promptly return or destroy all materials containing Disclosing Party's Confidential Information, except for one archival copy retained solely for legal-compliance purposes.
+
+7. REMEDIES
+Receiving Party acknowledges that a breach of this Agreement may cause Disclosing Party irreparable harm for which monetary damages alone would be inadequate, entitling Disclosing Party to seek injunctive relief in addition to any other available remedy.
+
+8. GOVERNING LAW
+This Agreement is governed by the laws of the State of [STATE], without regard to conflict-of-law principles.
+
+9. SIGNATURES
+By signing below (or electronically consenting), both Parties agree to be bound by the terms of this Agreement.
+
+[This is a starting-point draft, not legal advice. Customize the term length and scope of Confidential Information for your situation, and have counsel review before sharing anything high-stakes.]`,
+  },
+  {
+    name: "Non-Solicitation Agreement", genre: "Commercial Agreements", tier: "everyday", reviewNeeded: true,
+    desc: "Restricts a party from soliciting the other party's employees or customers for a defined period.",
+    keywords: "non-solicitation employees customers restrict poach",
+    body: `NON-SOLICITATION AGREEMENT
+
+This Agreement is entered into as of [DATE] by and between [PARTY A NAME] and [PARTY B NAME] (together, the "Parties") in connection with [DESCRIBE THE RELATIONSHIP — e.g., an employment relationship ending, a business partnership, or a vendor engagement].
+
+This document restricts one party (or both) from recruiting the other's employees, or soliciting the other's customers, for a set period of time.
+
+WHEN TO USE THIS: Use this when a party — often a departing employee, contractor, or business partner — should be restricted from poaching employees or customers for a defined period after the relationship ends. WHEN NOT TO USE THIS: Don't use this to try to block someone from working in their field entirely — that's a non-compete, a different and more heavily regulated restriction; this document covers soliciting people and customers, not general competition.
+
+1. RESTRICTED PARTY
+[RESTRICTED PARTY NAME] ("Restricted Party") agrees to the restrictions in this Agreement for the benefit of [PROTECTED PARTY NAME] ("Protected Party").
+
+2. NON-SOLICITATION OF EMPLOYEES
+During the Restricted Period, Restricted Party will not directly or indirectly solicit, recruit, or encourage any employee of Protected Party to leave their employment with Protected Party.
+
+3. [OPTIONAL] NON-SOLICITATION OF CUSTOMERS
+(Include this section only if customer solicitation should also be restricted.) During the Restricted Period, Restricted Party will not directly or indirectly solicit any customer or client of Protected Party that Restricted Party had material contact with, for the purpose of diverting that customer's business away from Protected Party.
+
+4. RESTRICTED PERIOD
+The "Restricted Period" is [NUMBER] [MONTHS/YEARS] from [THE DATE THIS AGREEMENT IS SIGNED / THE DATE THE UNDERLYING RELATIONSHIP ENDS].
+
+5. EXCEPTIONS
+This Agreement does not prevent: (a) general advertising not targeted at Protected Party's employees or customers; or (b) an employee who responds to such general advertising on their own initiative.
+
+6. REMEDIES
+A breach of this Agreement may cause Protected Party harm that is difficult to measure in money alone, entitling Protected Party to seek injunctive relief in addition to any other available remedy.
+
+7. GOVERNING LAW
+This Agreement is governed by the laws of the State of [STATE].
+
+8. SIGNATURES
+By signing below (or electronically consenting), both Parties agree to be bound by the terms of this Agreement.
+
+[This is a starting-point draft, not legal advice. Non-solicitation enforceability varies significantly by state — some states (including California) heavily restrict or refuse to enforce these restrictions, especially against employees — have counsel confirm this is enforceable in Restricted Party's state before relying on it.]`,
+  },
+  {
+    name: "IP Assignment Agreement", genre: "Commercial Agreements", tier: "everyday", reviewNeeded: false,
+    desc: "Transfers ownership of specific intellectual property from one party to another, outside an employment context.",
+    keywords: "ip assignment intellectual property transfer ownership ip",
+    body: `IP ASSIGNMENT AGREEMENT
+
+This Agreement is entered into as of [DATE] by and between [ASSIGNOR NAME] ("Assignor") and [ASSIGNEE NAME] ("Assignee"), under which Assignor assigns ownership of specific intellectual property to Assignee.
+
+This document transfers ownership of described intellectual property — not just a license to use it — from one party to another. It's commonly used when a contractor delivers work product, or when someone contributes pre-existing IP to a company.
+
+WHEN TO USE THIS: Use this when intellectual property needs to change ownership entirely — for example, a contractor assigning rights to deliverables, or a founder assigning personal IP to their new company. WHEN NOT TO USE THIS: If you only need to grant someone the right to use IP without transferring ownership, use a Trademark / Content License Agreement instead; if this is for an employee's work created during employment, use the Employee Invention Assignment Agreement instead.
+
+1. DESCRIPTION OF ASSIGNED IP
+Assignor assigns to Assignee all right, title, and interest in: [DESCRIBE THE SPECIFIC INTELLECTUAL PROPERTY — e.g., a named software codebase, a specific design, a patent application], including any related patents, copyrights, trademarks, and trade secrets (the "Assigned IP").
+
+2. ASSIGNMENT
+This assignment is effective as of [EFFECTIVE DATE], and transfers Assignor's ownership of the Assigned IP to Assignee worldwide and in perpetuity, to the fullest extent permitted by law.
+
+3. CONSIDERATION
+In exchange for this assignment, Assignee will [PAY ASSIGNOR $[AMOUNT] / PROVIDE (DESCRIBE OTHER CONSIDERATION)].
+
+4. ASSIGNOR'S WARRANTIES
+Assignor represents that: (a) Assignor owns the Assigned IP free of any conflicting claim or encumbrance; and (b) Assignor has not previously assigned, licensed, or encumbered the Assigned IP in a way that conflicts with this Agreement.
+
+5. ASSISTANCE WITH PROTECTION
+At Assignee's request and expense, Assignor will sign documents and otherwise reasonably assist Assignee in registering, perfecting, or enforcing ownership of the Assigned IP.
+
+6. [OPTIONAL] MORAL RIGHTS WAIVER
+(Include this section if the Assigned IP includes creative/authorship work where moral rights may apply.) To the extent permitted by law, Assignor waives any moral rights in the Assigned IP that would otherwise restrict Assignee's use, modification, or attribution of it.
+
+7. GOVERNING LAW
+This Agreement is governed by the laws of the State of [STATE].
+
+8. SIGNATURES
+By signing below (or electronically consenting), both parties agree to be bound by the terms of this Agreement.
+
+[This is a starting-point draft, not legal advice. Describe the Assigned IP as specifically as possible — a vague description is a common source of later disputes over what was actually transferred — and have counsel review before assigning high-value IP.]`,
+  },
+  {
+    name: "Work-for-Hire Agreement", genre: "Commercial Agreements", tier: "everyday", reviewNeeded: true,
+    desc: "Establishes that work created under the agreement is owned by the hiring party from creation, with a backup assignment as a safeguard.",
+    keywords: "work for hire wfh copyright ownership contractor deliverables",
+    body: `WORK-FOR-HIRE AGREEMENT
+
+This Agreement is entered into as of [DATE] by and between [HIRING PARTY NAME] ("Hiring Party") and [CREATOR NAME] ("Creator"), under which work Creator creates for Hiring Party is treated as a "work made for hire."
+
+This document says that specific work Creator creates under this Agreement belongs to Hiring Party from the moment it's created, as a "work made for hire" under copyright law — with a backup assignment clause in case that legal doctrine doesn't actually apply to the type of work involved.
+
+WHEN TO USE THIS: Use this when Hiring Party needs to own the work Creator produces from the moment it exists, and wants the strongest available ownership structure. WHEN NOT TO USE THIS: The "work made for hire" doctrine only legally applies to specific categories of commissioned work under U.S. copyright law — it doesn't automatically cover everything. Section 2's backup assignment exists precisely because this label alone might not work for every type of deliverable — don't skip it.
+
+1. DELIVERABLES
+Creator will create the following for Hiring Party: [DESCRIBE DELIVERABLES] (the "Work").
+
+2. WORK MADE FOR HIRE; BACKUP ASSIGNMENT
+The Parties intend the Work to be a "work made for hire" under applicable copyright law, owned by Hiring Party from the moment of creation. To the extent the Work, or any part of it, does not qualify as a work made for hire under applicable law, Creator irrevocably assigns to Hiring Party all right, title, and interest in the Work, effective upon its creation.
+
+3. COMPENSATION
+Hiring Party will pay Creator [AMOUNT/RATE AND SCHEDULE] for the Work.
+
+4. CREATOR'S WARRANTIES
+Creator represents that the Work is original (except for any pre-existing material disclosed in writing to Hiring Party) and does not infringe any third party's rights.
+
+5. [OPTIONAL] PRE-EXISTING MATERIALS
+(Include this section only if Creator is incorporating material Creator already owned before this engagement.) Creator may incorporate the following pre-existing material into the Work: [DESCRIBE]. Creator grants Hiring Party a perpetual, royalty-free license to use that pre-existing material as part of the Work.
+
+6. ASSISTANCE WITH PROTECTION
+At Hiring Party's request and expense, Creator will sign documents and otherwise reasonably assist Hiring Party in registering or enforcing ownership of the Work.
+
+7. GOVERNING LAW
+This Agreement is governed by the laws of the State of [STATE].
+
+8. SIGNATURES
+By signing below (or electronically consenting), both parties agree to be bound by the terms of this Agreement.
+
+[This is a starting-point draft, not legal advice. Whether something legally qualifies as a "work made for hire" depends on a specific statutory test (and differs for employees versus independent contractors) — have counsel confirm this structure actually achieves the ownership Hiring Party wants for the Work described here.]`,
+  },
+  {
+    name: "Service Level Agreement (SLA)", genre: "Commercial Agreements", tier: "everyday", reviewNeeded: false,
+    desc: "Defines specific performance standards for a service, with remedies or credits if those standards aren't met.",
+    keywords: "sla service level agreement uptime response resolution",
+    body: `SERVICE LEVEL AGREEMENT (SLA)
+
+This Agreement is entered into as of [DATE] by and between [PROVIDER NAME] ("Provider") and [CUSTOMER NAME] ("Customer"), defining the performance standards Provider commits to for [DESCRIBE SERVICE] (the "Service"), typically alongside a broader services or master agreement.
+
+This document sets specific, measurable performance targets for a service — like uptime or how fast support responds — and what happens if Provider doesn't meet them.
+
+WHEN TO USE THIS: Use this when a service has measurable performance expectations (uptime, response time, resolution time) worth committing to in writing, with consequences if they're missed. WHEN NOT TO USE THIS: If the underlying service relationship itself isn't otherwise documented, pair this with a Master Service Agreement or similar contract — an SLA by itself doesn't cover the whole relationship.
+
+1. SERVICE COVERED
+This SLA applies to: [DESCRIBE THE SPECIFIC SERVICE COVERED].
+
+2. PERFORMANCE STANDARDS
+Provider commits to the following standards: [DESCRIBE — e.g., "99.9% uptime per calendar month," "initial support response within 4 business hours," "critical issues resolved within 24 hours"].
+
+3. MEASUREMENT
+Performance is measured as follows: [DESCRIBE HOW — e.g., automated monitoring tool, support ticket timestamps], measured [MONTHLY/QUARTERLY].
+
+4. REMEDIES FOR MISSED STANDARDS
+If Provider fails to meet a standard in Section 2, Customer is entitled to: [DESCRIBE REMEDY — e.g., a service credit of (PERCENTAGE) of that period's fee, per missed standard, up to a maximum of (PERCENTAGE) of the period's total fee].
+
+5. [OPTIONAL] EXCLUSIONS
+(Include this section if certain outages/delays shouldn't count against Provider.) The standards above do not apply to downtime or delay caused by: [DESCRIBE — e.g., scheduled maintenance announced in advance, Customer's own systems, a force majeure event].
+
+6. HOW TO CLAIM A REMEDY
+Customer must request any credit under Section 4 within [NUMBER] days of the missed standard, by [PROCESS — e.g., submitting a request to support].
+
+7. SOLE REMEDY
+Unless the underlying services agreement says otherwise, the remedies in Section 4 are Customer's sole and exclusive remedy for Provider's failure to meet the standards in this SLA.
+
+8. GOVERNING LAW
+This Agreement is governed by the laws of the State of [STATE].
+
+9. SIGNATURES
+By signing below (or electronically consenting), both parties agree to be bound by the terms of this Agreement.
+
+[This is a starting-point draft, not legal advice. Make sure these performance standards and remedies match what's actually technically and financially realistic for Provider, and have counsel review before committing to a high-stakes SLA.]`,
+  },
+  {
+    name: "Affiliate / Referral Agreement", genre: "Commercial Agreements", tier: "starter", reviewNeeded: false,
+    desc: "One party refers customers or business to another in exchange for a commission on successful referrals.",
+    keywords: "affiliate referral commission partner marketing lead",
+    body: `AFFILIATE / REFERRAL AGREEMENT
+
+This Agreement is entered into as of [DATE] by and between [COMPANY NAME] ("Company") and [AFFILIATE NAME] ("Affiliate"), under which Affiliate refers customers or business to Company in exchange for a commission.
+
+This document sets up a simple referral relationship: Affiliate sends Company potential customers, and gets paid when those referrals turn into actual business.
+
+WHEN TO USE THIS: Use this for a straightforward referral or affiliate relationship, where someone is paid a commission for successfully referring new customers or business. WHEN NOT TO USE THIS: If Affiliate will be actively selling on Company's behalf (negotiating, closing deals), a Sales Representative Agreement may fit better than a passive referral arrangement.
+
+1. REFERRALS
+Affiliate may refer potential customers to Company for [DESCRIBE COMPANY'S PRODUCT/SERVICE].
+
+2. COMMISSION
+Company will pay Affiliate a commission of [PERCENTAGE OR FLAT AMOUNT] for each referral that results in [DESCRIBE QUALIFYING EVENT — e.g., a completed sale, a signed contract], paid [SCHEDULE — e.g., monthly, within 30 days of the qualifying event].
+
+3. TRACKING REFERRALS
+A referral is credited to Affiliate if: [DESCRIBE HOW REFERRALS ARE TRACKED AND ATTRIBUTED — e.g., a unique referral link/code, or the customer naming Affiliate at sign-up].
+
+4. NO EXCLUSIVITY
+Unless stated otherwise, this Agreement is non-exclusive — Company may work with other affiliates, and Affiliate may refer customers to other companies.
+
+5. [OPTIONAL] MARKETING MATERIALS AND BRAND USE
+(Include this section if Affiliate will use Company's branding to promote referrals.) Company grants Affiliate a limited, non-exclusive license to use Company's name and logo solely to promote referrals under this Agreement, subject to Company's brand guidelines and Company's right to revoke this license at any time.
+
+6. INDEPENDENT STATUS
+Affiliate is an independent party, not an employee, agent, or partner of Company, and is responsible for its own taxes on any commission earned.
+
+7. TERM AND TERMINATION
+Either party may terminate this Agreement at any time, with [NOTICE PERIOD, IF ANY] notice. Commissions earned for qualifying referrals before termination remain payable per Section 2.
+
+8. GOVERNING LAW
+This Agreement is governed by the laws of the State of [STATE].
+
+9. SIGNATURES
+By signing below (or electronically consenting), both parties agree to be bound by the terms of this Agreement.
+
+[This is a starting-point draft, not legal advice. If Affiliate will make specific claims about Company's product in its marketing, confirm those claims are accurate — Company can be held responsible for a promoted claim that turns out to be false.]`,
+  },
+  {
+    name: "Sales Representative Agreement", genre: "Commercial Agreements", tier: "everyday", reviewNeeded: false,
+    desc: "Engages an independent sales representative to sell a company's products or services on its behalf, typically for commission.",
+    keywords: "sales representative commission independent agent territory",
+    body: `SALES REPRESENTATIVE AGREEMENT
+
+This Agreement is entered into as of [DATE] by and between [COMPANY NAME] ("Company") and [SALES REP NAME] ("Representative"), under which Representative sells Company's products or services on Company's behalf.
+
+This document engages an independent sales representative — not an employee — to sell on a company's behalf, usually for a commission, with a defined territory or product scope.
+
+WHEN TO USE THIS: Use this when engaging an independent, commission-based sales representative who will sell your products or services, rather than hiring someone as a sales employee. WHEN NOT TO USE THIS: If the person is really functioning as an employee (set hours, close supervision, using your equipment, no other clients), use an employment agreement instead — mislabeling an employee as an independent sales rep can create real misclassification liability.
+
+1. APPOINTMENT
+Company appoints Representative as a non-exclusive sales representative for [PRODUCTS/SERVICES] within [TERRITORY — geographic area or customer segment].
+
+2. COMMISSION
+Company will pay Representative a commission of [PERCENTAGE] of [NET SALES PRICE / COLLECTED REVENUE] for each sale Representative generates that Company accepts, paid [SCHEDULE].
+
+3. REPRESENTATIVE'S DUTIES
+Representative will use commercially reasonable efforts to promote and sell Company's products/services, and will not make any representation about them beyond what Company authorizes in writing.
+
+4. [OPTIONAL] EXCLUSIVITY
+(Include this section only if Representative's territory/product scope is exclusive.) During the term of this Agreement, Company will not appoint another sales representative for [TERRITORY/PRODUCTS], and Representative will not sell competing products in that same scope.
+
+5. ORDERS AND ACCEPTANCE
+All orders Representative generates are subject to Company's acceptance; Company may accept or decline any order in its discretion.
+
+6. INDEPENDENT CONTRACTOR STATUS
+Representative is an independent contractor, not an employee, agent (beyond the limited authority to solicit orders under this Agreement), or partner of Company, and is responsible for its own taxes, expenses, and insurance.
+
+7. TERM AND TERMINATION
+This Agreement runs from [START DATE] and continues until terminated by either party on [NOTICE PERIOD] written notice. Commission on orders accepted before termination remains payable per Section 2.
+
+8. GOVERNING LAW
+This Agreement is governed by the laws of the State of [STATE].
+
+9. SIGNATURES
+By signing below (or electronically consenting), both parties agree to be bound by the terms of this Agreement.
+
+[This is a starting-point draft, not legal advice. Some states have specific statutes governing commission payment timing and penalties for independent sales representatives (notably California and several others) — confirm those requirements before relying on Section 2/7, and have counsel review for a high-value territory.]`,
+  },
+  {
+    name: "Reseller Agreement", genre: "Commercial Agreements", tier: "everyday", reviewNeeded: false,
+    desc: "Lets a reseller buy products or services at wholesale to resell to its own customers under set territory, pricing, and branding terms.",
+    keywords: "reseller wholesale distribution resell territory pricing",
+    body: `RESELLER AGREEMENT
+
+This Agreement is entered into as of [DATE] by and between [SUPPLIER NAME] ("Supplier") and [RESELLER NAME] ("Reseller"), under which Reseller buys Supplier's products or services at a discount to resell to its own customers.
+
+This document sets up a wholesale-to-resale relationship: Reseller buys from Supplier at a set price or discount, then resells to its own customers, within agreed territory, pricing, and branding rules.
+
+WHEN TO USE THIS: Use this when a business will buy products or services from a supplier specifically to resell them to its own customers, rather than reselling occasionally or acting as a pure sales agent. WHEN NOT TO USE THIS: If the "reseller" never actually takes ownership or risk on the product and is really just referring customers for a commission, an Affiliate/Referral Agreement or Sales Representative Agreement may fit better.
+
+1. APPOINTMENT
+Supplier appoints Reseller as a [NON-EXCLUSIVE/EXCLUSIVE] reseller of [PRODUCTS/SERVICES] within [TERRITORY].
+
+2. PRICING
+Supplier will sell to Reseller at [PRICE/DISCOUNT STRUCTURE — e.g., "(PERCENTAGE) off Supplier's list price"]. Reseller sets its own resale prices to its customers, subject to [ANY MINIMUM ADVERTISED PRICE POLICY, IF APPLICABLE].
+
+3. ORDERS AND PAYMENT
+Reseller will submit orders per [PROCESS], and pay Supplier [PAYMENT TERMS — e.g., net 30 days from invoice].
+
+4. [OPTIONAL] MINIMUM PURCHASE COMMITMENT
+(Include this section only if Reseller must buy a minimum amount to keep its status.) Reseller will purchase at least [AMOUNT/QUANTITY] per [PERIOD] to maintain its reseller status under this Agreement.
+
+5. BRANDING AND REPRESENTATIONS
+Reseller may use Supplier's trademarks solely to market and sell the products/services under this Agreement, following Supplier's brand guidelines, and will not make any representation about the products/services beyond what Supplier authorizes in writing.
+
+6. WARRANTIES AND SUPPORT
+[DESCRIBE WHO HANDLES END-CUSTOMER WARRANTY CLAIMS AND SUPPORT — Supplier, Reseller, or a specified split].
+
+7. TERM AND TERMINATION
+This Agreement runs from [START DATE] and continues until terminated by either party on [NOTICE PERIOD] written notice.
+
+8. GOVERNING LAW
+This Agreement is governed by the laws of the State of [STATE].
+
+9. SIGNATURES
+By signing below (or electronically consenting), both parties agree to be bound by the terms of this Agreement.
+
+[This is a starting-point draft, not legal advice. Pricing, territory exclusivity, and minimum-purchase terms can raise antitrust and franchise-law issues in some situations — have counsel review before finalizing a high-value or exclusive reseller relationship.]`,
+  },
+  {
+    name: "Consignment Agreement", genre: "Commercial Agreements", tier: "everyday", reviewNeeded: false,
+    desc: "Lets a consignor provide goods to a consignee to sell on the consignor's behalf, with ownership staying with the consignor until sold.",
+    keywords: "consignment consignor consignee goods sell commission",
+    body: `CONSIGNMENT AGREEMENT
+
+This Agreement is entered into as of [DATE] by and between [CONSIGNOR NAME] ("Consignor") and [CONSIGNEE NAME] ("Consignee"), under which Consignor provides goods to Consignee to sell on Consignor's behalf.
+
+This document sets up a consignment relationship: Consignor keeps ownership of the goods until they actually sell, and Consignee takes a commission on each sale, rather than buying the goods outright.
+
+WHEN TO USE THIS: Use this when goods are being placed with a seller (a shop, gallery, marketplace, etc.) to sell on the owner's behalf, with the owner keeping title until a sale happens. WHEN NOT TO USE THIS: If Consignee is actually buying the goods outright to resell at its own risk, use a Reseller Agreement instead — consignment specifically means the original owner keeps ownership (and the risk of unsold goods) until a sale occurs.
+
+1. CONSIGNED GOODS
+Consignor provides Consignee with the following goods to sell: [DESCRIBE GOODS, QUANTITY, AND AGREED VALUE] (the "Goods"), listed in [EXHIBIT A, IF ATTACHED].
+
+2. OWNERSHIP
+Consignor retains ownership of the Goods until sold to a customer. Consignee holds the Goods only as Consignor's agent for the purpose of selling them.
+
+3. SELLING PRICE AND COMMISSION
+Consignee will sell the Goods at [PRICE OR PRICING METHOD], and will keep a commission of [PERCENTAGE] of each sale, remitting the remainder to Consignor [SCHEDULE — e.g., monthly].
+
+4. CARE OF GOODS
+Consignee will take reasonable care of the Goods while in its possession and is responsible for loss or damage caused by Consignee's negligence. [OPTIONAL: Consignee will maintain insurance covering the Goods while in its possession.]
+
+5. UNSOLD GOODS
+Goods not sold within [NUMBER] days may be returned to Consignor at Consignor's request, or [DESCRIBE ALTERNATIVE — e.g., price reduced, donated] by mutual agreement.
+
+6. [OPTIONAL] EXCLUSIVITY
+(Include this section only if Consignee is the sole outlet for these Goods.) During this Agreement, Consignor will not place the Goods described in Section 1 with any other seller.
+
+7. ACCOUNTING
+Consignee will provide Consignor a written accounting of sales and amounts owed with each remittance under Section 3.
+
+8. TERM AND TERMINATION
+Either party may terminate this Agreement with [NOTICE PERIOD] written notice, after which Consignee will return any unsold Goods and account for and remit proceeds of Goods already sold.
+
+9. GOVERNING LAW
+This Agreement is governed by the laws of the State of [STATE].
+
+10. SIGNATURES
+By signing below (or electronically consenting), both parties agree to be bound by the terms of this Agreement.
+
+[This is a starting-point draft, not legal advice. Some states have specific consignment statutes (particularly for art and antiques) that impose extra requirements — confirm whether one applies to your Goods, and have counsel review for high-value items.]`,
+  },
+  {
+    name: "Joint Venture Agreement", genre: "Commercial Agreements", tier: "everyday", reviewNeeded: true,
+    desc: "Two or more parties combine resources for a specific business purpose, sharing profits, losses, and control as agreed.",
+    keywords: "joint venture partnership collaboration profit loss shared",
+    body: `JOINT VENTURE AGREEMENT
+
+This Agreement is entered into as of [DATE] by and among [PARTY A NAME], [PARTY B NAME] [AND ANY ADDITIONAL PARTIES] (together, the "Parties"), who agree to combine resources for the specific business purpose described below.
+
+This document lets two or more parties team up for a specific project or business purpose — sharing contributions, profits, losses, and decision-making — without necessarily forming a brand-new, permanent legal entity to do it.
+
+WHEN TO USE THIS: Use this when parties want to collaborate on a specific, often time-limited business purpose, sharing resources, profits, and risk, without committing to a full new company. WHEN NOT TO USE THIS: If the parties intend this to be an ongoing, general business partnership (not tied to one specific purpose), or want the liability protection of a separate legal entity, forming an actual LLC or corporation (see Pact's Business Formation templates) may serve them better than a joint venture agreement alone.
+
+1. PURPOSE
+The Parties are forming this joint venture (the "Venture") for the specific purpose of: [DESCRIBE THE SPECIFIC BUSINESS PURPOSE OR PROJECT].
+
+2. CONTRIBUTIONS
+Each Party will contribute the following to the Venture: [PARTY A NAME] will contribute [DESCRIBE — e.g., funding, equipment, expertise]; [PARTY B NAME] will contribute [DESCRIBE].
+
+3. PROFITS, LOSSES, AND DISTRIBUTIONS
+Profits and losses of the Venture will be shared: [DESCRIBE SPLIT — e.g., percentages for each Party], distributed [SCHEDULE/METHOD].
+
+4. MANAGEMENT AND DECISIONS
+[DESCRIBE HOW DECISIONS ARE MADE — e.g., unanimous consent required for decisions over (AMOUNT), majority vote otherwise, or a designated managing Party for day-to-day decisions].
+
+5. [OPTIONAL] SEPARATE ENTITY
+(Include this section only if the Parties are forming a separate legal entity to carry out the Venture, rather than operating as this Agreement alone.) The Parties will form [DESCRIBE ENTITY TYPE AND STATE] to carry out the Venture, and this Agreement's terms will be reflected in that entity's governing documents.
+
+6. LIABILITY AMONG THE PARTIES
+As between the Parties, each is responsible for losses and liabilities of the Venture in proportion to its share under Section 3, except as a separate entity formed under Section 5 may otherwise limit that exposure to third parties.
+
+7. TERM AND DISSOLUTION
+This Venture continues until [THE PURPOSE IN SECTION 1 IS COMPLETED / A STATED END DATE / terminated by mutual written agreement of the Parties], at which point remaining assets and liabilities will be wound up and distributed per Section 3.
+
+8. DISPUTE RESOLUTION
+[DESCRIBE HOW DISPUTES AMONG THE PARTIES ARE RESOLVED — e.g., good-faith negotiation, then mediation, then binding arbitration or court].
+
+9. GOVERNING LAW
+This Agreement is governed by the laws of the State of [STATE].
+
+10. SIGNATURES
+By signing below (or electronically consenting), all Parties agree to be bound by the terms of this Agreement.
+
+[This is a starting-point draft, not legal advice. Depending on how it's structured, a joint venture can create partnership-like liability and fiduciary duties among the Parties under state law, even without forming a separate entity — have counsel review before entering a high-value joint venture, and strongly consider Section 5 if liability protection matters to any Party.]`,
+  },
+  {
+    name: "Trademark / Content License Agreement", genre: "Commercial Agreements", tier: "everyday", reviewNeeded: false,
+    desc: "Grants another party the right to use a trademark or content under specified terms, without transferring ownership.",
+    keywords: "trademark content license brand usage royalty quality control",
+    body: `TRADEMARK / CONTENT LICENSE AGREEMENT
+
+This Agreement is entered into as of [DATE] by and between [LICENSOR NAME] ("Licensor") and [LICENSEE NAME] ("Licensee"), under which Licensor licenses specific trademark or content rights to Licensee.
+
+This document grants someone the right to use a trademark, logo, or piece of content under specific terms — without giving up ownership of it. Licensor stays the owner; Licensee just gets permission to use it as described here.
+
+WHEN TO USE THIS: Use this when you own a trademark or content and want to let someone else use it under defined terms (scope, quality control, royalties if any), while keeping ownership yourself. WHEN NOT TO USE THIS: If you're actually transferring ownership (not just granting a license), use an IP Assignment Agreement instead.
+
+1. LICENSED PROPERTY
+Licensor grants Licensee a license to use the following: [DESCRIBE TRADEMARK/LOGO/CONTENT] (the "Licensed Property"), solely for: [DESCRIBE PERMITTED USE — e.g., on a specific product line, on a website, in specific marketing materials].
+
+2. SCOPE OF LICENSE
+This license is [EXCLUSIVE/NON-EXCLUSIVE], limited to [TERRITORY], for the term described in Section 6, and does not include the right to sublicense unless stated otherwise: [DESCRIBE IF SUBLICENSING IS ALLOWED].
+
+3. QUALITY CONTROL
+(Applies mainly to trademark licenses.) Licensee will use the Licensed Property consistent with Licensor's quality and brand standards, provided in [EXHIBIT/GUIDELINES]. Licensor may review and request corrections to Licensee's use of the Licensed Property to maintain these standards.
+
+4. ROYALTIES
+[CHOOSE ONE: This license is royalty-free. / Licensee will pay Licensor a royalty of (PERCENTAGE/AMOUNT) based on (DESCRIBE — e.g., net sales of products bearing the Licensed Property), paid (SCHEDULE).]
+
+5. [OPTIONAL] APPROVAL OF MATERIALS
+(Include this section if Licensor wants to approve specific uses before they go live.) Licensee will submit samples of material using the Licensed Property to Licensor for approval before public use, and Licensor will respond within [NUMBER] business days.
+
+6. TERM AND TERMINATION
+This license runs from [START DATE] to [END DATE], and may be terminated earlier by Licensor on [NOTICE PERIOD] written notice if Licensee materially breaches this Agreement and does not cure it within [CURE PERIOD].
+
+7. OWNERSHIP
+Licensor retains all ownership of the Licensed Property. Nothing in this Agreement transfers any ownership interest to Licensee, and any goodwill from Licensee's use of a licensed trademark benefits Licensor.
+
+8. GOVERNING LAW
+This Agreement is governed by the laws of the State of [STATE].
+
+9. SIGNATURES
+By signing below (or electronically consenting), both parties agree to be bound by the terms of this Agreement.
+
+[This is a starting-point draft, not legal advice. For a trademark license specifically, failing to actually exercise quality control (Section 3) can risk the trademark's validity ("naked licensing") — have counsel review before finalizing a high-value brand license.]`,
+  },
+  {
+    name: "Website/App Terms of Service", genre: "Commercial Agreements", tier: "everyday", reviewNeeded: true,
+    desc: "The standard legal terms a business posts for users of its website or app.",
+    keywords: "terms of service tos user agreement website app legal",
+    body: `WEBSITE/APP TERMS OF SERVICE
+
+These Terms of Service ("Terms") govern [USER's] access to and use of [WEBSITE/APP NAME], operated by [COMPANY NAME] ("Company"). By accessing or using [WEBSITE/APP NAME] (the "Service"), you agree to these Terms.
+
+This document sets the ground rules for anyone using your website or app — what they can and can't do, how accounts and content work, and what happens if something goes wrong.
+
+WHEN TO USE THIS: Use this to post standard legal terms for users of a website or app you operate. WHEN NOT TO USE THIS: This is a general starting template, not a finished policy for every type of service — a service handling payments, user-generated content at scale, or regulated activity (health, finance, children's services) likely needs additional, more specific terms beyond this draft.
+
+1. ACCEPTANCE OF TERMS
+By using the Service, you agree to these Terms and to Company's Privacy Policy. If you don't agree, don't use the Service.
+
+2. ACCOUNTS
+If the Service requires an account, you're responsible for keeping your login credentials secure and for all activity under your account. Notify Company promptly of any unauthorized use.
+
+3. ACCEPTABLE USE
+You agree not to: (a) use the Service for any unlawful purpose; (b) attempt to interfere with or disrupt the Service; (c) reverse-engineer or scrape the Service except as the Service's own features allow; or (d) violate the rights of others, including intellectual property or privacy rights.
+
+4. [OPTIONAL] USER CONTENT
+(Include this section only if users can submit content through the Service.) If you submit content through the Service, you grant Company a worldwide, royalty-free license to host, display, and distribute that content as needed to operate the Service. You remain responsible for content you submit and confirm you have the right to submit it.
+
+5. INTELLECTUAL PROPERTY
+Company owns the Service and its content (excluding user content, if any), and these Terms don't transfer any of that ownership to you.
+
+6. DISCLAIMER OF WARRANTIES
+The Service is provided "as is," without warranties of any kind, to the fullest extent permitted by law.
+
+7. LIMITATION OF LIABILITY
+To the fullest extent permitted by law, Company is not liable for indirect, incidental, or consequential damages arising from use of the Service, and Company's total liability for any claim is limited to [AMOUNT YOU PAID COMPANY IN THE PAST (NUMBER) MONTHS, OR A STATED CAP].
+
+8. TERMINATION
+Company may suspend or terminate your access to the Service at any time, for any reason, including a violation of these Terms.
+
+9. DISPUTE RESOLUTION
+[DESCRIBE — e.g., informal resolution first, then binding arbitration, or litigation in a specified venue] governs disputes arising from these Terms.
+
+10. CHANGES TO THESE TERMS
+Company may update these Terms from time to time, and will [DESCRIBE NOTICE METHOD — e.g., post the updated Terms with a new effective date]. Continued use of the Service after an update means you accept the revised Terms.
+
+11. GOVERNING LAW
+These Terms are governed by the laws of the State of [STATE], without regard to conflict-of-law principles.
+
+[This is a starting-point draft, not legal advice. Terms of service enforceability — especially arbitration clauses, liability limits, and how terms are presented/accepted — varies by state and country and is a frequently litigated area; have counsel review before publishing, especially if you have users outside the U.S. or handle sensitive data. Note: "terms of service builders" (an interactive, question-based generator) are a separate product feature from this static template and are not what's drafted here.]`,
+  },
+  {
+    name: "Privacy Policy", genre: "Commercial Agreements", tier: "everyday", reviewNeeded: true,
+    desc: "The standard disclosure a business posts describing what personal information it collects, how it's used, and users' choices.",
+    keywords: "privacy policy data collection personal information gdpr ccpa",
+    body: `PRIVACY POLICY
+
+This Privacy Policy describes how [COMPANY NAME] ("Company") collects, uses, and shares personal information through [WEBSITE/APP/SERVICE NAME] (the "Service"), and the choices available to you.
+
+This document discloses, in plain terms, what personal information your website or app collects, what you do with it, and what rights or choices users have about it.
+
+WHEN TO USE THIS: Use this to post a standard privacy disclosure for a website, app, or service that collects personal information. WHEN NOT TO USE THIS: This is a general starting template — a service that collects sensitive categories of data (health, financial, children's data), operates in multiple countries, or is otherwise subject to a specific privacy law (like GDPR, CCPA, or HIPAA) needs a policy tailored to those specific legal requirements, not just this draft as written.
+
+1. INFORMATION WE COLLECT
+We may collect: [DESCRIBE — e.g., information you provide directly (name, email, payment details), information collected automatically (device/usage data, cookies), and information from third parties].
+
+2. HOW WE USE INFORMATION
+We use the information we collect to: [DESCRIBE — e.g., provide and improve the Service, communicate with you, process payments, comply with legal obligations].
+
+3. HOW WE SHARE INFORMATION
+We may share information with: [DESCRIBE — e.g., service providers who help us operate the Service, as required by law, or in connection with a business transfer]. We do not sell personal information [UNLESS DESCRIBE OTHERWISE AND HOW OPT-OUT WORKS].
+
+4. COOKIES AND TRACKING
+[DESCRIBE COOKIE/TRACKING TECHNOLOGY USE AND ANY COOKIE CONSENT MECHANISM, IF REQUIRED IN YOUR JURISDICTION].
+
+5. [OPTIONAL] YOUR RIGHTS AND CHOICES
+(Include and complete this section with the specific rights that apply under the laws covering your users — e.g., CCPA for California residents, GDPR for EU/UK users.) Depending on where you live, you may have rights to: [DESCRIBE — e.g., access, correct, or delete your personal information; opt out of certain sharing]. To exercise these rights, contact [CONTACT METHOD].
+
+6. DATA SECURITY
+We use reasonable measures designed to protect personal information, but no method of transmission or storage is completely secure, and we cannot guarantee absolute security.
+
+7. DATA RETENTION
+We retain personal information for as long as needed for the purposes described in this Policy, or as required by law.
+
+8. CHILDREN'S PRIVACY
+The Service is not directed to children under [AGE — e.g., 13, or 16 where required], and we do not knowingly collect personal information from them. [ADD YOUR SPECIFIC COMPLIANCE APPROACH IF YOUR SERVICE IS DIRECTED AT CHILDREN.]
+
+9. CHANGES TO THIS POLICY
+We may update this Policy from time to time, and will [DESCRIBE NOTICE METHOD — e.g., post the updated Policy with a new effective date].
+
+10. CONTACT US
+Questions about this Policy can be directed to [CONTACT EMAIL/ADDRESS].
+
+[This is a starting-point draft, not legal advice. Privacy law varies significantly by jurisdiction (GDPR in the EU/UK, CCPA/CPRA and other state laws in the U.S., and others) and changes often — have counsel review and tailor this Policy to your actual data practices and the jurisdictions your users are in before publishing. Note: "privacy policy builders" (an interactive, question-based generator) are a separate product feature from this static template and are not what's drafted here.]`,
+  },
 ];
 
 function buildBody(t) {
@@ -2853,6 +3394,19 @@ const TEMPLATE_CONTENT_ADDITIONS = [
   "Notice to Proceed",
   "Punch List",
   "Certificate of Insurance Request",
+  "Unilateral Non-Disclosure Agreement",
+  "Non-Solicitation Agreement",
+  "IP Assignment Agreement",
+  "Work-for-Hire Agreement",
+  "Service Level Agreement (SLA)",
+  "Affiliate / Referral Agreement",
+  "Sales Representative Agreement",
+  "Reseller Agreement",
+  "Consignment Agreement",
+  "Joint Venture Agreement",
+  "Trademark / Content License Agreement",
+  "Website/App Terms of Service",
+  "Privacy Policy",
 ];
 
 function applyTemplateContentUpdates(db) {

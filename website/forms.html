@@ -57,7 +57,7 @@
     <div class="eyebrow">Tax &amp; government forms</div>
     <h1 style="max-width:700px;">The official forms that pair with a contract</h1>
     <p style="max-width:620px;">A W-9, 1099 or I-9 isn't a contract — it's a form issued by a government agency, filed or kept on file under rules the agency sets, and revised on the agency's own schedule. So instead of hosting our own copies, every form below links straight to the issuing agency's current version. Open a contract in your dashboard and use its Attachments panel to attach any of these directly to it.</p>
-    <div class="alert alert-emerald" style="max-width:620px;">This is a directory, not legal or tax advice — when in doubt about which form applies, check with a licensed accountant or attorney.</div>
+    <div class="alert alert-emerald show" style="max-width:620px;">Pact links to official forms for convenience. This is not tax or legal advice. Confirm which forms apply to you with a tax professional or attorney.</div>
   </div>
 </header>
 
@@ -148,8 +148,16 @@
         <div class="icon icon-gold">&#128196;</div>
         <h3 style="font-size:1.05rem;">${f.name}</h3>
         <p style="font-size:0.88rem;">${f.description}</p>
+        <p style="font-size:0.76rem;color:var(--silver);margin:-4px 0 10px;">${formatVerified(f.last_verified)}</p>
         <a href="${f.official_url}" target="_blank" rel="noopener" class="btn btn-ghost-dark btn-sm">View on ${f.agency === "IRS" ? "IRS.gov" : f.agency === "USCIS" ? "USCIS.gov" : "official site"} &rarr;</a>
       </div>`).join("");
+  }
+
+  function formatVerified(isoDate) {
+    if (!isoDate) return "Verified — date pending";
+    const d = new Date(isoDate + "T00:00:00Z");
+    const formatted = d.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" });
+    return `Verified ${formatted}`;
   }
 
   (async () => {

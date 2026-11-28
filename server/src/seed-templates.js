@@ -1107,6 +1107,452 @@ const TEMPLATE_SEED = [
         "have counsel review before use.]",
     ].join("\n"),
   },
+
+  // ---- Lifecycle & Amendments ----
+  {
+    name: "Amendment to Agreement", genre: "Lifecycle & Amendments", tier: "starter", reviewNeeded: false,
+    desc: "Changes specific terms of an existing agreement while leaving everything else in force.",
+    keywords: "amendment modify change existing contract terms",
+    body: `AMENDMENT TO AGREEMENT
+
+This document is for changing one or more specific terms of a contract you've already signed — without redoing the whole thing. Only the sections you list below change; every other part of the original agreement stays exactly as written.
+
+WHEN TO USE THIS: Use this when you and the other party agree to change specific terms (price, dates, scope, etc.) in an existing signed contract. WHEN NOT TO USE THIS: If you're adding brand-new terms or exhibits without changing existing ones, use an Addendum instead; if you're replacing one of the parties entirely, use an Assignment and Assumption Agreement or a Novation Agreement.
+
+This Amendment is entered into as of [DATE] by and between [PARTY A NAME] and [PARTY B NAME] (together, the "Parties"), amending the agreement titled [ORIGINAL AGREEMENT NAME] dated [ORIGINAL AGREEMENT DATE] (the "Original Agreement").
+
+1. BACKGROUND
+The Parties entered into the Original Agreement on the date above. The Parties now wish to amend certain terms of the Original Agreement as set out below.
+
+2. CHANGES
+The following section(s) of the Original Agreement are amended as follows:
+[SECTION NUMBER/NAME] is deleted in its entirety and replaced with: [NEW LANGUAGE].
+[Repeat as needed for each changed section.]
+
+3. EFFECT ON REMAINING TERMS
+Except as expressly amended by this document, all other terms of the Original Agreement remain in full force and effect and are not otherwise modified.
+
+4. EFFECTIVE DATE
+This Amendment takes effect on [EFFECTIVE DATE].
+
+5. [OPTIONAL] CONSIDERATION FOR AMENDMENT
+(Include this section only if one party is giving something of value in exchange for this change.) In exchange for this Amendment, [PARTY NAME] will [DESCRIBE CONSIDERATION — e.g., pay an additional fee, extend a deadline].
+
+6. SIGNATURES
+By signing below (or electronically consenting), both Parties agree to be bound by the terms of this Amendment, which forms part of the Original Agreement.
+
+[This is a starting-point draft, not legal advice. Make sure the changed section numbers match your actual original agreement, and have counsel review before amending a high-stakes contract.]`,
+  },
+  {
+    name: "Addendum to Agreement", genre: "Lifecycle & Amendments", tier: "starter", reviewNeeded: false,
+    desc: "Adds new terms, exhibits, or provisions to an existing agreement without changing what's already there.",
+    keywords: "addendum additional terms exhibit attachment contract",
+    body: `ADDENDUM TO AGREEMENT
+
+This document adds something new to a contract you've already signed — an extra exhibit, a new provision, or additional terms — without touching anything that's already there.
+
+WHEN TO USE THIS: Use this when you need to add new terms, an exhibit, or a schedule to an existing agreement, and nothing already written needs to change. WHEN NOT TO USE THIS: If you're changing or removing an existing term, use an Amendment instead.
+
+This Addendum is entered into as of [DATE] by and between [PARTY A NAME] and [PARTY B NAME] (together, the "Parties"), and is made part of the agreement titled [ORIGINAL AGREEMENT NAME] dated [ORIGINAL AGREEMENT DATE] (the "Original Agreement").
+
+1. PURPOSE
+The Parties wish to add the following terms to the Original Agreement, without changing any term already in it.
+
+2. ADDED TERMS
+The following is added to the Original Agreement: [DESCRIBE NEW TERMS, EXHIBIT, OR SCHEDULE BEING ADDED].
+
+3. RELATIONSHIP TO ORIGINAL AGREEMENT
+This Addendum is incorporated into and made part of the Original Agreement. If anything in this Addendum conflicts with the Original Agreement, [THIS ADDENDUM / THE ORIGINAL AGREEMENT] controls as to the conflicting point only.
+
+4. EFFECTIVE DATE
+This Addendum takes effect on [EFFECTIVE DATE].
+
+5. [OPTIONAL] ADDITIONAL COMPENSATION
+(Include this section only if the added terms come with additional payment.) In connection with the terms added here, [PARTY NAME] will pay [AMOUNT] on [SCHEDULE].
+
+6. SIGNATURES
+By signing below (or electronically consenting), both Parties agree to be bound by the terms of this Addendum, which forms part of the Original Agreement.
+
+[This is a starting-point draft, not legal advice. Attach any referenced exhibit or schedule directly to this document, and have counsel review before adding high-stakes terms.]`,
+  },
+  {
+    name: "Extension / Renewal Agreement", genre: "Lifecycle & Amendments", tier: "starter", reviewNeeded: false,
+    desc: "Extends or renews an existing agreement's term, with or without updated terms.",
+    keywords: "extension renewal term extend renew contract",
+    body: `EXTENSION / RENEWAL AGREEMENT
+
+This document keeps an existing contract going past its original end date — either on the exact same terms or with a few terms updated for the new period.
+
+WHEN TO USE THIS: Use this when a contract's term is ending and both sides want to continue it, whether unchanged or with minor updates (like a new price or end date). WHEN NOT TO USE THIS: If the terms are changing substantially, or the relationship itself is different now, consider a brand-new agreement instead of stretching an old one.
+
+This Extension / Renewal Agreement is entered into as of [DATE] by and between [PARTY A NAME] and [PARTY B NAME] (together, the "Parties"), extending the agreement titled [ORIGINAL AGREEMENT NAME] dated [ORIGINAL AGREEMENT DATE] (the "Original Agreement"), which is currently set to end on [CURRENT END DATE].
+
+1. EXTENDED TERM
+The term of the Original Agreement is extended through [NEW END DATE].
+
+2. UPDATED TERMS
+[CHOOSE ONE: All other terms of the Original Agreement remain unchanged. / The following terms of the Original Agreement are updated for this renewed term: DESCRIBE CHANGES.]
+
+3. CONTINUITY
+Except as stated above, the Original Agreement continues to govern the relationship between the Parties without interruption.
+
+4. [OPTIONAL] FURTHER RENEWAL OPTION
+(Include this section only if the Parties want to pre-agree on future renewals.) This Agreement may be renewed again for an additional [PERIOD] on the same process described above, by written agreement of both Parties no later than [NOTICE PERIOD] before the new end date above.
+
+5. SIGNATURES
+By signing below (or electronically consenting), both Parties agree to be bound by the terms of this Extension / Renewal Agreement.
+
+[This is a starting-point draft, not legal advice. Confirm the new end date and any updated terms match what both sides actually agreed to, and have counsel review before renewing a high-stakes contract.]`,
+  },
+  {
+    name: "Waiver", genre: "Lifecycle & Amendments", tier: "starter", reviewNeeded: false,
+    desc: "One party knowingly gives up a specific right or excuses a specific breach, without giving up future rights.",
+    keywords: "waiver waive right breach excuse forbearance",
+    body: `WAIVER
+
+This document lets one party formally give up a specific right, or excuse a specific past breach, under an existing agreement — without giving up any other rights or excusing any future breach.
+
+WHEN TO USE THIS: Use this when you want to let a specific missed deadline, late payment, or other one-time issue go, while keeping every other right under your contract intact. WHEN NOT TO USE THIS: If you're giving up a right permanently and for all future situations, say so explicitly in the terms below — don't rely on this document to imply more than it says.
+
+This Waiver is given as of [DATE] by [WAIVING PARTY NAME] ("Waiving Party") to [OTHER PARTY NAME] ("Other Party"), in connection with the agreement titled [ORIGINAL AGREEMENT NAME] dated [ORIGINAL AGREEMENT DATE] (the "Agreement").
+
+1. WHAT IS BEING WAIVED
+Waiving Party waives [DESCRIBE THE SPECIFIC RIGHT OR BREACH BEING WAIVED — e.g., "the late-payment fee that would otherwise apply to the payment due on [DATE]"].
+
+2. LIMITED SCOPE
+This Waiver applies only to the specific matter described above. It does not waive any other right, term, or condition of the Agreement, and does not waive Waiving Party's right to enforce the Agreement — including the same type of right or condition — in the future.
+
+3. NO MODIFICATION OF AGREEMENT
+Except for the specific matter waived above, the Agreement remains unchanged and in full force.
+
+4. [OPTIONAL] CONDITIONS ON THIS WAIVER
+(Include this section only if the waiver comes with strings attached.) This Waiver is conditioned on: [DESCRIBE ANY CONDITION — e.g., "Other Party bringing all future payments current by DATE"]. If that condition is not met, this Waiver is void.
+
+5. SIGNATURES
+By signing below (or electronically consenting), Waiving Party confirms this Waiver is given knowingly and voluntarily, and Other Party acknowledges its limited scope.
+
+[This is a starting-point draft, not legal advice. Be specific about exactly what is and isn't being waived — vague waivers are a common source of later disputes — and have counsel review before waiving a high-value right.]`,
+  },
+  {
+    name: "Assignment and Assumption Agreement", genre: "Lifecycle & Amendments", tier: "everyday", reviewNeeded: false,
+    desc: "Transfers one party's rights and obligations under a contract to a new party, who assumes them.",
+    keywords: "assignment assumption transfer contract rights obligations",
+    body: `ASSIGNMENT AND ASSUMPTION AGREEMENT
+
+This document transfers one party's rights and duties under an existing contract to a new party. The new party steps into the old party's shoes going forward.
+
+WHEN TO USE THIS: Use this when one party to a contract wants to hand off its role (rights and obligations) to a new party — for example, when a business is sold or a vendor relationship is transferred. WHEN NOT TO USE THIS: If you want the original party fully released from liability going forward (not just replaced), use a Novation Agreement instead — an assignment alone doesn't automatically release the original party unless the other party agrees to that separately, as in Section 4 below.
+
+This Assignment and Assumption Agreement is entered into as of [DATE] by and among [ASSIGNOR NAME] ("Assignor"), [ASSIGNEE NAME] ("Assignee"), and [COUNTERPARTY NAME] ("Counterparty"), in connection with the agreement titled [ORIGINAL AGREEMENT NAME] dated [ORIGINAL AGREEMENT DATE] (the "Original Agreement") between Assignor and Counterparty.
+
+1. ASSIGNMENT
+Assignor assigns to Assignee all of Assignor's rights, title, and interest in the Original Agreement, effective as of [EFFECTIVE DATE] (the "Effective Date").
+
+2. ASSUMPTION
+Assignee accepts the assignment and assumes all of Assignor's obligations under the Original Agreement arising from and after the Effective Date.
+
+3. CONSENT OF COUNTERPARTY
+Counterparty consents to this assignment and agrees to recognize Assignee as a party to the Original Agreement in place of Assignor, effective as of the Effective Date.
+
+4. [OPTIONAL] RELEASE OF ASSIGNOR
+(Include this section only if Counterparty agrees to fully release Assignor — without it, Assignor may remain responsible if Assignee fails to perform.) Counterparty releases Assignor from all obligations under the Original Agreement arising from and after the Effective Date, and will look solely to Assignee for performance going forward.
+
+5. REPRESENTATIONS
+Assignor represents that it has not previously assigned its rights under the Original Agreement to anyone else, and that the Original Agreement is in full force as of the Effective Date.
+
+6. SIGNATURES
+By signing below (or electronically consenting), Assignor, Assignee, and Counterparty each agree to be bound by the terms of this Assignment and Assumption Agreement.
+
+[This is a starting-point draft, not legal advice. Check the Original Agreement itself for any clause that restricts or conditions assignment before relying on this document, and have counsel review before assigning a high-value contract.]`,
+  },
+  {
+    name: "Novation Agreement", genre: "Lifecycle & Amendments", tier: "everyday", reviewNeeded: false,
+    desc: "Substitutes a new party for an old party in a contract, fully releasing the original party.",
+    keywords: "novation substitution replace party release contract",
+    body: `NOVATION AGREEMENT
+
+This document fully substitutes a new party for an existing party in a contract. Unlike a simple assignment, the original party is completely released — the new party takes over as if it had been part of the contract from the start.
+
+WHEN TO USE THIS: Use this when all three parties — the outgoing party, the incoming party, and the remaining counterparty — agree that the outgoing party should be fully released and replaced. WHEN NOT TO USE THIS: If the outgoing party is comfortable staying on the hook as a backup in case the new party doesn't perform, an Assignment and Assumption Agreement (without a release) may fit better.
+
+This Novation Agreement is entered into as of [DATE] by and among [OUTGOING PARTY NAME] ("Outgoing Party"), [INCOMING PARTY NAME] ("Incoming Party"), and [REMAINING PARTY NAME] ("Remaining Party"), in connection with the agreement titled [ORIGINAL AGREEMENT NAME] dated [ORIGINAL AGREEMENT DATE] (the "Original Agreement") between Outgoing Party and Remaining Party.
+
+1. SUBSTITUTION
+Effective as of [EFFECTIVE DATE] (the "Effective Date"), Incoming Party is substituted for Outgoing Party as a party to the Original Agreement, and takes on all of Outgoing Party's rights and obligations under it from that date forward.
+
+2. RELEASE OF OUTGOING PARTY
+As of the Effective Date, Remaining Party fully and completely releases Outgoing Party from all obligations under the Original Agreement, and will look solely to Incoming Party for performance going forward. Outgoing Party remains responsible only for obligations that arose before the Effective Date.
+
+3. INCOMING PARTY'S AGREEMENT TO BE BOUND
+Incoming Party agrees to perform all obligations under the Original Agreement from the Effective Date forward, as if Incoming Party had been an original party to it.
+
+4. CONTINUITY OF TERMS
+Except for the substitution of parties described above, the terms of the Original Agreement remain unchanged.
+
+5. [OPTIONAL] PAYMENT BETWEEN OUTGOING AND INCOMING PARTY
+(Include this section only if Outgoing and Incoming Party are exchanging payment as part of this substitution.) In connection with this substitution, [INCOMING / OUTGOING PARTY NAME] will pay [AMOUNT] to [THE OTHER PARTY] on [DATE/SCHEDULE].
+
+6. SIGNATURES
+By signing below (or electronically consenting), Outgoing Party, Incoming Party, and Remaining Party each agree to be bound by the terms of this Novation Agreement.
+
+[This is a starting-point draft, not legal advice. A novation requires all three parties' agreement to be effective — make sure every party actually signs — and have counsel review before releasing a party from a high-value contract.]`,
+  },
+  {
+    name: "Notice of Termination", genre: "Lifecycle & Amendments", tier: "starter", reviewNeeded: false,
+    desc: "Formal written notice ending a contract according to its own terms.",
+    keywords: "notice termination end contract cancel terminate",
+    body: `NOTICE OF TERMINATION
+
+This document formally notifies the other party that a contract is being ended, as allowed under that contract's own terms.
+
+WHEN TO USE THIS: Use this to formally end a contract when you have the right to terminate it — whether for convenience, at the end of its term, or because the contract's termination clause allows it. WHEN NOT TO USE THIS: If you're ending the contract specifically because the other party did something wrong, and you want to document that and give them a chance to fix it first, use a Notice of Breach and Opportunity to Cure instead (or use it before this one).
+
+This Notice of Termination is given as of [DATE] by [TERMINATING PARTY NAME] ("Terminating Party") to [OTHER PARTY NAME] ("Other Party"), regarding the agreement titled [ORIGINAL AGREEMENT NAME] dated [ORIGINAL AGREEMENT DATE] (the "Agreement").
+
+1. NOTICE OF TERMINATION
+Terminating Party notifies Other Party that the Agreement is terminated, effective as of [TERMINATION DATE] (the "Termination Date"), pursuant to [SECTION/PROVISION OF THE AGREEMENT ALLOWING THIS TERMINATION, OR "the Agreement's termination-for-convenience provision"].
+
+2. OUTSTANDING OBLIGATIONS
+Through the Termination Date, both parties remain responsible for obligations that arose before that date, including [ANY PAYMENT, DELIVERY, OR OTHER OBLIGATION STILL OWED]. Obligations that by their nature are meant to survive termination (such as confidentiality) continue under the terms of the Agreement.
+
+3. WIND-DOWN
+[DESCRIBE ANY WIND-DOWN STEPS — e.g., "Other Party will return all Terminating Party property and confidential materials within NUMBER days of the Termination Date."]
+
+4. [OPTIONAL] FINAL PAYMENT
+(Include this section only if a specific final payment is due as part of ending the contract.) Terminating Party will pay Other Party [AMOUNT] for work/goods delivered through the Termination Date, due within [NUMBER] days of that date.
+
+5. SIGNATURES
+This is a formal notice rather than a new agreement to sign, but recording acknowledgment of receipt is good practice: by signing below (or electronically consenting), Other Party acknowledges receipt of this Notice of Termination.
+
+[This is a starting-point draft, not legal advice. Check the Agreement's own termination clause for required notice periods and delivery methods before sending this, and have counsel review before terminating a high-value contract.]`,
+  },
+  {
+    name: "Notice of Breach and Opportunity to Cure", genre: "Lifecycle & Amendments", tier: "everyday", reviewNeeded: true,
+    desc: "Formally notifies the other party of a specific breach and gives them a stated period to fix it.",
+    keywords: "notice breach cure default opportunity fix",
+    body: `NOTICE OF BREACH AND OPPORTUNITY TO CURE
+
+This document formally tells the other party to a contract that they've breached it, describes exactly what's wrong, and gives them a specific amount of time to fix it before you take further action.
+
+WHEN TO USE THIS: Use this when the other party has failed to do something the contract requires, and you want to document the problem clearly and give them a real chance to correct it — often a required first step before terminating for cause or pursuing other remedies. WHEN NOT TO USE THIS: If you're simply ending the contract under a no-fault termination right (not because of a breach), use a Notice of Termination instead.
+
+This Notice of Breach and Opportunity to Cure is given as of [DATE] by [NOTIFYING PARTY NAME] ("Notifying Party") to [BREACHING PARTY NAME] ("Breaching Party"), regarding the agreement titled [ORIGINAL AGREEMENT NAME] dated [ORIGINAL AGREEMENT DATE] (the "Agreement").
+
+1. DESCRIPTION OF BREACH
+Notifying Party asserts that Breaching Party has breached the Agreement by [DESCRIBE SPECIFICALLY WHAT WAS DONE OR NOT DONE, AND WHICH SECTION OF THE AGREEMENT IT VIOLATES].
+
+2. OPPORTUNITY TO CURE
+Breaching Party has [NUMBER] days from the date of this Notice (the "Cure Period") to fully correct the breach described above.
+
+3. CONSEQUENCES IF NOT CURED
+If the breach is not fully corrected by the end of the Cure Period, Notifying Party may [DESCRIBE NEXT STEPS — e.g., terminate the Agreement, pursue damages, or any remedy the Agreement allows], without further notice.
+
+4. RESERVATION OF RIGHTS
+Nothing in this Notice waives any other right or remedy Notifying Party has under the Agreement or applicable law, all of which are expressly reserved.
+
+5. [OPTIONAL] INTERIM MEASURES
+(Include this section only if you want the other party to take some immediate step during the Cure Period.) During the Cure Period, Breaching Party will also [DESCRIBE ANY INTERIM STEP REQUIRED — e.g., "provide weekly written status updates"].
+
+6. SIGNATURES
+This is a formal notice rather than a new agreement to sign, but recording acknowledgment of receipt is good practice: by signing below (or electronically consenting), Breaching Party acknowledges receipt of this Notice.
+
+[This is a starting-point draft, not legal advice. Many contracts and some state laws set their own required cure periods and notice procedures for a valid breach notice — confirm yours before sending this, and have counsel review before taking any next step.]`,
+  },
+  {
+    name: "Mutual Release", genre: "Lifecycle & Amendments", tier: "everyday", reviewNeeded: true,
+    desc: "Both parties release each other from claims arising out of a specified relationship or dispute.",
+    keywords: "mutual release claims dispute waive both parties",
+    body: `MUTUAL RELEASE
+
+This document lets two parties each give up any claims they might have against the other, arising out of a specific relationship or dispute — so both sides can move on without the risk of a future lawsuit over the same issue.
+
+WHEN TO USE THIS: Use this when both parties are willing to walk away from a relationship or dispute without either side owing the other anything further, or as part of wrapping up a settlement where both sides are releasing claims. WHEN NOT TO USE THIS: If only one party is giving up claims (the other isn't), use a General Release instead; if money or specific action is still changing hands as part of resolving a dispute, use a Settlement Agreement instead (which can include a mutual release within it).
+
+This Mutual Release is entered into as of [DATE] by and between [PARTY A NAME] and [PARTY B NAME] (together, the "Parties"), in connection with [DESCRIBE THE RELATIONSHIP, CONTRACT, OR DISPUTE BEING RESOLVED] (the "Matter").
+
+1. MUTUAL RELEASE OF CLAIMS
+Each Party releases and forever discharges the other Party, and its officers, employees, and agents, from any and all claims, demands, and causes of action — known or unknown — arising out of or related to the Matter, up to the date of this Release.
+
+2. [OPTIONAL] CARVE-OUTS FROM RELEASE
+(Include this section only if certain claims are NOT being released.) This Release does not cover: [DESCRIBE ANY EXCLUDED CLAIM — e.g., "claims arising from fraud" or "obligations under a separate confidentiality agreement between the Parties"].
+
+3. NO ADMISSION
+This Release is not an admission of liability or wrongdoing by either Party, and shall not be used as evidence of fault in any proceeding.
+
+4. UNKNOWN CLAIMS
+This Release covers claims the Parties know about now and claims they don't yet know about or suspect exist, to the fullest extent a general release can apply to unknown claims under applicable law.
+
+5. SIGNATURES
+By signing below (or electronically consenting), both Parties agree to be bound by the terms of this Mutual Release.
+
+[This is a starting-point draft, not legal advice. Several states (including California, under Civil Code Section 1542) require specific language for a release to validly cover unknown claims — have counsel confirm your state's requirements before relying on Section 4 above.]`,
+  },
+  {
+    name: "General Release", genre: "Lifecycle & Amendments", tier: "everyday", reviewNeeded: true,
+    desc: "One party releases another from all claims related to a specific matter, one-directionally.",
+    keywords: "general release claims waive one-sided discharge",
+    body: `GENERAL RELEASE
+
+This document lets one party give up any claims it might have against another party, arising out of a specific matter — a one-directional release, rather than both sides releasing each other.
+
+WHEN TO USE THIS: Use this when only one party is giving up its claims — for example, a customer releasing a business after an incident, in exchange for some resolution. WHEN NOT TO USE THIS: If both parties are releasing each other, use a Mutual Release instead; if this release is part of a larger negotiated resolution involving payment or other action, use a Settlement Agreement instead (which can include a release within it).
+
+This General Release is given as of [DATE] by [RELEASING PARTY NAME] ("Releasing Party") in favor of [RELEASED PARTY NAME] ("Released Party"), in connection with [DESCRIBE THE MATTER BEING RELEASED] (the "Matter").
+
+1. RELEASE OF CLAIMS
+Releasing Party releases and forever discharges Released Party, and its officers, employees, and agents, from any and all claims, demands, and causes of action — known or unknown — arising out of or related to the Matter, up to the date of this Release.
+
+2. [OPTIONAL] CONSIDERATION FOR THIS RELEASE
+(Include this section only if Released Party is giving something in exchange for this release.) In exchange for this Release, Released Party will [DESCRIBE WHAT IS BEING GIVEN — e.g., "pay Releasing Party AMOUNT" or "provide SPECIFIC ACTION"].
+
+3. NO ADMISSION
+This Release is not an admission of liability or wrongdoing by Released Party, and shall not be used as evidence of fault in any proceeding.
+
+4. UNKNOWN CLAIMS
+This Release covers claims Releasing Party knows about now and claims it doesn't yet know about or suspect exist, to the fullest extent a general release can apply to unknown claims under applicable law.
+
+5. SIGNATURES
+By signing below (or electronically consenting), Releasing Party agrees to be bound by the terms of this General Release.
+
+[This is a starting-point draft, not legal advice. Several states (including California, under Civil Code Section 1542) require specific language for a release to validly cover unknown claims — have counsel confirm your state's requirements before relying on Section 4 above, especially if any payment is involved.]`,
+  },
+  {
+    name: "Settlement Agreement", genre: "Lifecycle & Amendments", tier: "everyday", reviewNeeded: true,
+    desc: "Resolves a specific dispute between parties with agreed settlement terms and a release of claims.",
+    keywords: "settlement agreement dispute resolve release claims",
+    body: `SETTLEMENT AGREEMENT
+
+This document resolves a specific dispute between two parties — spelling out what each side will do (often a payment) and releasing the claims involved, so the dispute is fully and finally closed.
+
+WHEN TO USE THIS: Use this to formally close out a dispute where the parties have agreed on specific terms to resolve it (such as a payment, an action, or both), together with a release of the claims involved. WHEN NOT TO USE THIS: If no payment or specific action is involved and the parties simply want to release each other, a Mutual Release or General Release alone may be simpler. This is not a substitute for a court-filed settlement in active litigation — check with the court or counsel if a lawsuit has already been filed.
+
+This Settlement Agreement is entered into as of [DATE] by and between [PARTY A NAME] and [PARTY B NAME] (together, the "Parties"), to resolve [DESCRIBE THE DISPUTE] (the "Dispute").
+
+1. BACKGROUND
+A dispute arose between the Parties concerning [BRIEF, NEUTRAL DESCRIPTION OF THE DISPUTE]. The Parties wish to resolve the Dispute on the terms below, without either Party admitting fault.
+
+2. SETTLEMENT TERMS
+[DESCRIBE THE AGREED RESOLUTION — e.g., "Party A will pay Party B [AMOUNT] within [NUMBER] days of this Agreement" and/or any other agreed action.]
+
+3. RELEASE OF CLAIMS
+Upon [full performance of Section 2 above / signing of this Agreement], each Party releases the other from any and all claims, known or unknown, arising out of or related to the Dispute.
+
+4. NO ADMISSION
+This Agreement is not an admission of liability or wrongdoing by either Party, and shall not be used as evidence of fault in any proceeding.
+
+5. [OPTIONAL] CONFIDENTIALITY OF SETTLEMENT
+(Include this section only if the Parties want to keep the settlement terms private.) The Parties agree to keep the terms and existence of this Agreement confidential, except as required by law, to enforce this Agreement, or for tax/accounting purposes.
+
+6. DEFAULT
+If either Party fails to perform its obligations under Section 2, the other Party may enforce this Agreement and pursue any remedy available for breach of it, including the underlying Dispute if this Agreement is found unenforceable.
+
+7. SIGNATURES
+By signing below (or electronically consenting), both Parties agree to be bound by the terms of this Settlement Agreement.
+
+[This is a starting-point draft, not legal advice. If a lawsuit has already been filed, this may need to be filed with or approved by the court — have counsel review before signing, especially for a high-value or litigated dispute.]`,
+  },
+  {
+    name: "Change Order", genre: "Lifecycle & Amendments", tier: "starter", reviewNeeded: false,
+    desc: "Documents an agreed change in scope, price, or schedule under an existing contract.",
+    keywords: "change order scope price schedule modify contract",
+    body: `CHANGE ORDER
+
+This document records an agreed change to the scope, price, or schedule of work already covered by an existing contract — commonly used on construction or service projects, but usable for any contract where the work itself is changing.
+
+WHEN TO USE THIS: Use this when the parties agree to change what work is being done, how much it costs, or when it's due, under a contract that's already in place. WHEN NOT TO USE THIS: If you're changing unrelated contract terms (not the scope/price/schedule of the work itself), use an Amendment instead.
+
+This Change Order is entered into as of [DATE] by and between [PARTY A NAME] and [PARTY B NAME] (together, the "Parties"), under the agreement titled [ORIGINAL AGREEMENT NAME] dated [ORIGINAL AGREEMENT DATE] (the "Agreement").
+
+1. DESCRIPTION OF CHANGE
+The scope of work under the Agreement is changed as follows: [DESCRIBE THE ADDED, REMOVED, OR MODIFIED WORK].
+
+2. PRICE ADJUSTMENT
+[CHOOSE ONE: This change does not affect the price under the Agreement. / The price under the Agreement is adjusted by [AMOUNT], for a new total of [NEW TOTAL PRICE].]
+
+3. SCHEDULE ADJUSTMENT
+[CHOOSE ONE: This change does not affect the schedule under the Agreement. / The schedule under the Agreement is adjusted as follows: [DESCRIBE NEW DATES/DEADLINES].]
+
+4. EFFECT ON REMAINING TERMS
+Except as changed by this Change Order, all other terms of the Agreement remain in full force and effect.
+
+5. [OPTIONAL] APPROVAL REQUIRED BEFORE WORK BEGINS
+(Include this section only if you want to require sign-off before the changed work starts.) Work on the change described above will not begin until this Change Order has been signed by both Parties.
+
+6. SIGNATURES
+By signing below (or electronically consenting), both Parties agree to be bound by the terms of this Change Order.
+
+[This is a starting-point draft, not legal advice. On a construction project, check your state's rules on change-order documentation (some require specific language or notice) and have counsel review for a high-value change.]`,
+  },
+  {
+    name: "Statement of Work", genre: "Lifecycle & Amendments", tier: "starter", reviewNeeded: false,
+    desc: "Defines specific deliverables, timeline, and acceptance criteria under a master agreement.",
+    keywords: "statement of work sow deliverables scope timeline",
+    body: `STATEMENT OF WORK
+
+This document spells out exactly what will be delivered, by when, and how it will be accepted — typically used alongside a broader master services agreement that sets the overall business terms.
+
+WHEN TO USE THIS: Use this when you have (or are entering into) a master agreement that covers the general business relationship, and you need to define a specific project's deliverables, timeline, and acceptance process. WHEN NOT TO USE THIS: If there's no master agreement in place and you need a complete, standalone services contract, use a full services agreement instead — a Statement of Work typically assumes a master agreement already covers payment terms, liability, and other general provisions.
+
+This Statement of Work ("SOW") is entered into as of [DATE] by and between [CLIENT NAME] ("Client") and [SERVICE PROVIDER NAME] ("Provider"), under the master agreement titled [MASTER AGREEMENT NAME] dated [MASTER AGREEMENT DATE] (the "Master Agreement"). This SOW is governed by the terms of the Master Agreement and is incorporated into it by reference.
+
+1. DELIVERABLES
+Provider will deliver the following: [DESCRIBE SPECIFIC DELIVERABLES].
+
+2. TIMELINE
+Work will begin on [START DATE]. The deliverables above are due on or before [DUE DATE(S)].
+
+3. ACCEPTANCE CRITERIA
+A deliverable is considered accepted when [DESCRIBE HOW ACCEPTANCE IS DETERMINED — e.g., "Client confirms in writing that it meets the specifications in Section 1" or "NUMBER business days pass after delivery without written objection from Client"].
+
+4. FEES
+[DESCRIBE FEES FOR THIS SOW SPECIFICALLY, OR REFERENCE THE MASTER AGREEMENT'S RATE CARD — e.g., "Provider will be paid [AMOUNT], payable per the terms of the Master Agreement."]
+
+5. [OPTIONAL] CHANGE PROCESS
+(Include this section only if you want to spell out how changes to this specific SOW are handled.) Any change to the deliverables, timeline, or fees above requires a signed Change Order referencing this SOW.
+
+6. SIGNATURES
+By signing below (or electronically consenting), both Client and Provider agree to be bound by the terms of this Statement of Work, as governed by the Master Agreement.
+
+[This is a starting-point draft, not legal advice. This SOW assumes a master agreement is already in place covering general terms like liability and confidentiality — confirm that's the case, and have counsel review for a high-value engagement.]`,
+  },
+  {
+    name: "Purchase Order", genre: "Lifecycle & Amendments", tier: "starter", reviewNeeded: false,
+    desc: "A buyer's formal order for goods or services at a stated price and quantity.",
+    keywords: "purchase order po buy goods services quantity price",
+    body: `PURCHASE ORDER
+
+This document is a buyer's formal order for specific goods or services, at a stated quantity and price — the paper trail that confirms exactly what was ordered and on what terms.
+
+WHEN TO USE THIS: Use this to place and document a specific order for goods or services, especially when you have an ongoing vendor relationship governed by a broader agreement. WHEN NOT TO USE THIS: If there's no existing vendor relationship or master terms in place and this is a one-off, higher-stakes purchase, a full purchase/sale agreement may serve you better than a simple purchase order.
+
+Purchase Order Number: [PO NUMBER]
+Date: [DATE]
+Buyer: [BUYER NAME]
+Seller: [SELLER NAME]
+
+1. ITEMS ORDERED
+[DESCRIBE GOODS/SERVICES, QUANTITY, AND UNIT PRICE FOR EACH LINE ITEM].
+
+2. TOTAL PRICE
+The total price for this order is [TOTAL AMOUNT], [INCLUSIVE/EXCLUSIVE] of shipping and applicable taxes.
+
+3. DELIVERY
+Seller will deliver the items above to [DELIVERY ADDRESS] by [DELIVERY DATE].
+
+4. PAYMENT TERMS
+Buyer will pay the total price above [SCHEDULE — e.g., "within 30 days of delivery" or "50% upon order, 50% upon delivery"].
+
+5. GOVERNING TERMS
+[CHOOSE ONE: This Purchase Order is governed by the terms of the master agreement titled [MASTER AGREEMENT NAME] dated [DATE] between the Parties. / This Purchase Order, once accepted by Seller, is the complete agreement between the Parties for this order.]
+
+6. [OPTIONAL] CANCELLATION
+(Include this section only if you want explicit cancellation terms for this order.) Buyer may cancel this order, without penalty, any time before [CANCELLATION DEADLINE — e.g., "Seller begins work or ships the items"].
+
+7. ACCEPTANCE / SIGNATURES
+By signing below (or electronically consenting), Seller accepts this Purchase Order on the terms stated above.
+
+[This is a starting-point draft, not legal advice. If a master agreement already governs this vendor relationship, make sure this Purchase Order's terms don't conflict with it, and have counsel review for a high-value order.]`,
+  },
 ];
 
 function buildBody(t) {
@@ -1150,7 +1596,7 @@ function seedTemplates(db) {
   const count = db.prepare("SELECT COUNT(*) as n FROM templates").get().n;
   if (count > 0) return;
   const insert = db.prepare(
-    "INSERT INTO templates (name, genre, min_tier, description, body, keywords, state, ai_restricted) VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
+    "INSERT INTO templates (name, genre, min_tier, description, body, keywords, state, ai_restricted, version, review_needed) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
   );
   db.exec("BEGIN");
   try {
@@ -1163,7 +1609,9 @@ function seedTemplates(db) {
         t.body || buildBody(t),
         t.keywords || "",
         t.state || "ALL",
-        t.aiRestricted ? 1 : 0
+        t.aiRestricted ? 1 : 0,
+        t.version || "1.0",
+        t.reviewNeeded ? 1 : 0
       );
     }
     db.exec("COMMIT");
@@ -1198,6 +1646,20 @@ const TEMPLATE_CONTENT_ADDITIONS = [
   "Letter of Inducement",
   "Direct Deposit Authorization",
   "Employee Handbook Acknowledgment",
+  "Amendment to Agreement",
+  "Addendum to Agreement",
+  "Extension / Renewal Agreement",
+  "Waiver",
+  "Assignment and Assumption Agreement",
+  "Novation Agreement",
+  "Notice of Termination",
+  "Notice of Breach and Opportunity to Cure",
+  "Mutual Release",
+  "General Release",
+  "Settlement Agreement",
+  "Change Order",
+  "Statement of Work",
+  "Purchase Order",
 ];
 
 function applyTemplateContentUpdates(db) {
@@ -1206,8 +1668,8 @@ function applyTemplateContentUpdates(db) {
     "UPDATE templates SET description = ?, body = ?, keywords = ? WHERE name = ? AND genre = ?"
   );
   const insertIfMissing = db.prepare(
-    `INSERT INTO templates (name, genre, min_tier, description, body, keywords, state, ai_restricted)
-     SELECT ?, ?, ?, ?, ?, ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM templates WHERE name = ?)`
+    `INSERT INTO templates (name, genre, min_tier, description, body, keywords, state, ai_restricted, version, review_needed)
+     SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM templates WHERE name = ?)`
   );
   for (const name of TEMPLATE_CONTENT_UPDATES) {
     const t = byName.get(name);
@@ -1216,7 +1678,7 @@ function applyTemplateContentUpdates(db) {
   for (const name of TEMPLATE_CONTENT_ADDITIONS) {
     const t = byName.get(name);
     if (!t) continue;
-    insertIfMissing.run(t.name, t.genre, t.tier, t.desc, t.body || buildBody(t), t.keywords || "", t.state || "ALL", t.aiRestricted ? 1 : 0, t.name);
+    insertIfMissing.run(t.name, t.genre, t.tier, t.desc, t.body || buildBody(t), t.keywords || "", t.state || "ALL", t.aiRestricted ? 1 : 0, t.version || "1.0", t.reviewNeeded ? 1 : 0, t.name);
   }
 }
 

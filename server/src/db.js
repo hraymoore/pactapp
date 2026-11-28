@@ -486,6 +486,37 @@ CREATE TABLE IF NOT EXISTS template_requests (
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+-- A user's in-progress run of a packet (see data/packets.json for the
+-- actual definitions — "packets are defined in data, so new ones need no
+-- code"). state is the optional 2-letter code used to resolve any
+-- state-dependent items (e.g. a state withholding form) at creation time;
+-- it is never re-resolved later even if packets.json changes, so a user's
+-- existing packet doesn't shift under them.
+CREATE TABLE IF NOT EXISTS packet_instances (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES users(id),
+  packet_def_id TEXT NOT NULL,
+  name TEXT NOT NULL,
+  state TEXT,
+  organization_id INTEGER REFERENCES organizations(id),
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  archived_at TEXT
+);
+
+-- One row per item the packet resolved as applicable at creation time.
+-- item_key matches that item's id in the packet definition. status is
+-- the brief's 5-stage checklist: not started, requested, received,
+-- signed, filed. contract_id is set once the user creates (or links) an
+-- actual contract for a template-type item, so the UI can deep-link to it.
+CREATE TABLE IF NOT EXISTS packet_items (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  packet_instance_id INTEGER NOT NULL REFERENCES packet_instances(id),
+  item_key TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'not_started' CHECK (status IN ('not_started', 'requested', 'received', 'signed', 'filed')),
+  contract_id INTEGER REFERENCES contracts(id),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
 `);
 
 // Migrations for columns added after the initial CREATE TABLE (existing

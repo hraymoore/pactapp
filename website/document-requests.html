@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Document &amp; Form Requests — Pact</title>
+<meta name="description" content="Ask someone else to fill out fields or upload a file — like a W-9 — through a secure, expiring link. They don't need a Pact account. Sensitive fields are encrypted and masked, and you can revoke the request at any time.">
+<link rel="canonical" href="https://www.pactappstore.com/document-requests.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Pact">
+<meta property="og:title" content="Document &amp; Form Requests — Pact">
+<meta property="og:description" content="Ask someone else to fill out fields or upload a file through a secure, expiring link.">
+<meta property="og:url" content="https://www.pactappstore.com/document-requests.html">
+<meta property="og:image" content="https://www.pactappstore.com/static/brand/pact-og-card.png?v=2">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://www.pactappstore.com/static/brand/pact-og-card.png?v=2">
+<meta name="theme-color" content="#0b0c0f">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="/static/brand/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="/static/brand/favicon.ico?v=2" sizes="any">
+<link rel="icon" href="/static/brand/favicon-32.png?v=2" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/static/brand/apple-touch-icon.png?v=2">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="wrap">
+    <a href="index.html" class="brand"><img src="/static/brand/pact-logo.svg?v=2" alt="Pact" width="34" height="34"> Pact</a>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="templates.html">Templates</a>
+      <a href="forms.html">Forms</a>
+      <a href="packets.html">Packets</a>
+      <a href="document-requests.html" class="active">Requests</a>
+      <a href="pricing.html">Pricing</a>
+      <a href="features.html">Security &amp; AI</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+    </div>
+    <div class="nav-actions">
+      <div data-auth="out" style="display:flex;gap:12px;">
+        <a href="login.html" class="btn btn-ghost-dark btn-sm">Log In</a>
+        <a href="signup.html" class="btn btn-gold btn-sm">Create Profile</a>
+      </div>
+      <div data-auth="in" style="display:none;align-items:center;gap:12px;">
+        <span class="tier-pill" data-user-tier>Starter</span>
+        <a href="dashboard.html" class="avatar" data-user-avatar>P</a>
+      </div>
+    </div>
+    <button class="nav-toggle" aria-label="Menu">&#9776;</button>
+  </div>
+</nav>
+
+<header class="hero" style="padding:80px 0 50px;">
+  <div class="wrap">
+    <div class="eyebrow">Document &amp; Form Requests</div>
+    <h1 style="max-width:700px;">Ask someone else to fill out or upload a document</h1>
+    <p style="max-width:620px;">Send a secure, expiring link asking another person — a contractor, a tenant, a new hire — to fill in a few fields or upload a file, like a W-9. They don't need a Pact account. You'll see "received" the moment they respond, and sensitive fields stay encrypted and masked until you choose to reveal one. You can revoke any request that hasn't been answered yet.</p>
+  </div>
+</header>
+
+<section class="section" id="loggedOutSection" data-auth="out" style="display:none;padding-top:10px;">
+  <div class="wrap">
+    <div class="alert alert-ruby show">Create a free profile to send a document or form request.</div>
+    <a href="signup.html" class="btn btn-gold">Create Profile &rarr;</a>
+  </div>
+</section>
+
+<section class="section" data-auth="in" style="display:none;padding-top:10px;" id="mainSection">
+  <div class="wrap">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px;">
+      <h2 style="margin:0;">Requests you've sent</h2>
+      <button class="btn btn-gold btn-sm" id="newRequestBtn" type="button">New Request &rarr;</button>
+    </div>
+    <div id="requestsList"></div>
+  </div>
+</section>
+
+<section id="detailSection" style="display:none;">
+  <div class="section">
+    <div class="wrap">
+      <a href="document-requests.html" class="btn btn-ghost-dark btn-sm" style="margin-bottom:18px;">&larr; All requests</a>
+      <div id="detailContent"></div>
+    </div>
+  </div>
+</section>
+
+<section class="section-paper center" id="newModalBackdrop" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:50;padding:40px 16px;overflow:auto;">
+  <div class="wrap" style="max-width:560px;">
+    <div class="card" style="text-align:left;padding:28px;">
+      <h3 style="margin-top:0;">New Document or Form Request</h3>
+
+      <div class="field">
+        <label for="newTitle">What are you asking for?</label>
+        <input id="newTitle" type="text" placeholder="e.g. W-9 for payment setup">
+      </div>
+      <div class="field">
+        <label for="newRecipientEmail">Recipient's email</label>
+        <input id="newRecipientEmail" type="email" placeholder="name@example.com">
+      </div>
+      <div class="field">
+        <label for="newMessage">Message to the recipient (optional)</label>
+        <textarea id="newMessage" rows="2" placeholder="A short note explaining what this is for."></textarea>
+      </div>
+
+      <div class="field">
+        <label>What should they do?</label>
+        <div style="display:flex;gap:16px;margin-top:4px;">
+          <label style="display:flex;align-items:center;gap:6px;font-weight:400;"><input type="radio" name="newKind" value="fields" checked> Fill in fields</label>
+          <label style="display:flex;align-items:center;gap:6px;font-weight:400;"><input type="radio" name="newKind" value="upload"> Upload a file</label>
+        </div>
+      </div>
+
+      <div id="fieldsBuilder">
+        <label style="display:block;margin-bottom:6px;">Fields to collect</label>
+        <div id="fieldRows"></div>
+        <button class="btn btn-ghost-dark btn-sm" id="addFieldBtn" type="button" style="margin-top:6px;">+ Add a field</button>
+      </div>
+
+      <div class="field" style="margin-top:14px;">
+        <label for="newExpiresIn">Link expires after</label>
+        <select id="newExpiresIn">
+          <option value="7">7 days</option>
+          <option value="14" selected>14 days</option>
+          <option value="30">30 days</option>
+        </select>
+      </div>
+
+      <div id="newModalAlert" class="alert alert-ruby" style="margin-bottom:14px;"></div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button class="btn btn-ghost-dark btn-sm" id="newModalCancel" type="button">Cancel</button>
+        <button class="btn btn-gold btn-sm" id="newModalConfirm" type="button">Send Request</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div><div class="brand" style="margin-bottom:14px;"><img src="/static/brand/pact-logo.svg?v=2" alt="Pact" width="34" height="34"> Pact</div><p style="max-width:280px;">The contract platform built for how modern business actually gets agreed to.</p></div>
+      <div><h4>Product</h4><a href="templates.html">Templates</a><a href="forms.html">Tax &amp; Government Forms</a><a href="packets.html">Packets</a><a href="document-requests.html">Requests</a><a href="pricing.html">Pricing</a><a href="features.html">Security &amp; AI</a></div>
+      <div><h4>Company</h4><a href="about.html">About</a><a href="contact.html">Contact</a><a href="signup.html">Create a Profile</a><a href="login.html">Log In</a></div>
+      <div><h4>Legal</h4><a href="terms.html">Terms of Service</a><a href="privacy.html">Privacy Policy</a><a href="security.html">Security</a><a href="esignature-disclosure.html">e-Signature Disclosure</a></div>
+    </div>
+    <div class="footer-bottom"><span>&copy; 2026 Pact. All rights reserved.</span><span>Free &middot; Starter &middot; Everyday &middot; Professional &middot; Enterprise</span></div>
+  </div>
+</footer>
+
+<script src="js/app.js"></script>
+<script>
+  let CURRENT_USER = null;
+  let FIELD_ROW_SEQ = 0;
+
+  function statusMeta(s) {
+    return {
+      pending: { label: "Waiting to be opened", cls: "alert-gold" },
+      opened: { label: "Opened — waiting on a response", cls: "alert-gold" },
+      received: { label: "Received", cls: "alert-emerald" },
+      revoked: { label: "Revoked", cls: "alert-ruby" },
+      expired: { label: "Expired", cls: "alert-ruby" },
+    }[s] || { label: s, cls: "alert-gold" };
+  }
+
+  function addFieldRow(key, label, sensitive) {
+    const id = `fieldRow${FIELD_ROW_SEQ++}`;
+    const row = document.createElement("div");
+    row.style.display = "flex";
+    row.style.gap = "8px";
+    row.style.marginBottom = "8px";
+    row.style.alignItems = "center";
+    row.id = id;
+    row.innerHTML = `
+      <input type="text" data-field-key placeholder="key (e.g. ssn)" value="${key || ""}" style="flex:1;">
+      <input type="text" data-field-label placeholder="Label shown to recipient (e.g. SSN)" value="${label || ""}" style="flex:2;">
+      <label style="display:flex;align-items:center;gap:4px;font-weight:400;white-space:nowrap;font-size:0.82rem;">
+        <input type="checkbox" data-field-sensitive ${sensitive ? "checked" : ""}> Sensitive
+      </label>
+      <button type="button" class="btn btn-ghost-dark btn-sm" data-remove-field="${id}">&times;</button>
+    `;
+    document.getElementById("fieldRows").appendChild(row);
+    row.querySelector(`[data-remove-field]`).addEventListener("click", () => row.remove());
+  }
+
+  function updateKindUI() {
+    const kind = document.querySelector('input[name="newKind"]:checked').value;
+    document.getElementById("fieldsBuilder").style.display = kind === "fields" ? "" : "none";
+  }
+
+  function openNewModal() {
+    document.getElementById("newTitle").value = "";
+    document.getElementById("newRecipientEmail").value = "";
+    document.getElementById("newMessage").value = "";
+    document.getElementById("fieldRows").innerHTML = "";
+    document.querySelector('input[name="newKind"][value="fields"]').checked = true;
+    updateKindUI();
+    addFieldRow();
+    document.getElementById("newModalAlert").classList.remove("show");
+    document.getElementById("newModalBackdrop").style.display = "block";
+  }
+
+  function closeNewModal() {
+    document.getElementById("newModalBackdrop").style.display = "none";
+  }
+
+  async function confirmNewRequest() {
+    const alertBox = document.getElementById("newModalAlert");
+    alertBox.classList.remove("show");
+    const title = document.getElementById("newTitle").value.trim();
+    const recipientEmail = document.getElementById("newRecipientEmail").value.trim();
+    const message = document.getElementById("newMessage").value.trim();
+    const kind = document.querySelector('input[name="newKind"]:checked').value;
+    const expiresInDays = Number(document.getElementById("newExpiresIn").value);
+
+    if (!title) { alertBox.textContent = "Give this request a title."; alertBox.classList.add("show"); return; }
+    if (!recipientEmail) { alertBox.textContent = "Enter the recipient's email."; alertBox.classList.add("show"); return; }
+
+    const payload = { title, recipientEmail, message: message || undefined, kind, expiresInDays };
+
+    if (kind === "fields") {
+      const fieldsSpec = [...document.querySelectorAll("#fieldRows > div")].map((row) => ({
+        key: row.querySelector("[data-field-key]").value.trim(),
+        label: row.querySelector("[data-field-label]").value.trim(),
+        sensitive: row.querySelector("[data-field-sensitive]").checked,
+      }));
+      if (fieldsSpec.length === 0 || fieldsSpec.some((f) => !f.key || !f.label)) {
+        alertBox.textContent = "Every field needs both a key and a label.";
+        alertBox.classList.add("show");
+        return;
+      }
+      payload.fieldsSpec = fieldsSpec;
+    }
+
+    try {
+      const { id } = await apiJson("/api/document-requests", { method: "POST", body: JSON.stringify(payload) });
+      closeNewModal();
+      window.location.href = `document-requests.html?request=${id}`;
+    } catch (err) {
+      alertBox.textContent = err.message;
+      alertBox.classList.add("show");
+    }
+  }
+
+  async function renderRequestsList() {
+    document.getElementById("mainSection").style.display = "";
+    const { requests } = await apiJson("/api/document-requests");
+    const list = document.getElementById("requestsList");
+    if (requests.length === 0) {
+      list.innerHTML = `<p style="font-size:0.9rem;color:var(--silver);">You haven't sent a request yet — start one above.</p>`;
+      return;
+    }
+    list.innerHTML = requests.map((r) => {
+      const meta = statusMeta(r.status);
+      return `
+      <a href="document-requests.html?request=${r.id}" class="card" style="display:block;margin-bottom:14px;padding:18px 22px;text-decoration:none;color:inherit;">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;">
+          <div>
+            <strong>${r.title}</strong>
+            <p style="font-size:0.82rem;color:var(--silver);margin:4px 0 0;">To ${r.recipientEmail} &middot; ${r.kind === "fields" ? "Fill in fields" : "Upload a file"}</p>
+          </div>
+          <span class="mini-tag">${meta.label}</span>
+        </div>
+      </a>`;
+    }).join("");
+  }
+
+  function fieldRowHtml(f, requestId) {
+    let valueHtml;
+    if (!f.submitted) {
+      valueHtml = `<span style="color:var(--silver);">Not submitted yet</span>`;
+    } else if (!f.sensitive) {
+      valueHtml = `<span>${f.value}</span>`;
+    } else {
+      valueHtml = `<span data-masked-value="${f.key}">${f.value}</span>
+        <button class="btn btn-ghost-dark btn-sm" data-reveal="${f.key}" data-request="${requestId}" style="margin-left:8px;">Reveal</button>`;
+    }
+    return `
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border-dark);">
+        <span><strong>${f.label}</strong>${f.sensitive ? ' <span class="mini-tag">Sensitive</span>' : ""}</span>
+        <span>${valueHtml}</span>
+      </div>`;
+  }
+
+  async function revealField(requestId, fieldKey) {
+    try {
+      const { value } = await apiJson(`/api/document-requests/${requestId}/fields/${fieldKey}/reveal`, { method: "POST" });
+      const el = document.querySelector(`[data-masked-value="${fieldKey}"]`);
+      if (el) el.textContent = value;
+      const btn = document.querySelector(`[data-reveal="${fieldKey}"]`);
+      if (btn) btn.remove();
+    } catch (err) {
+      alert(err.message);
+    }
+  }
+
+  async function revokeRequest(requestId) {
+    if (!confirm("Revoke this request? The recipient's link will stop working immediately.")) return;
+    try {
+      await apiJson(`/api/document-requests/${requestId}/revoke`, { method: "POST" });
+      await renderRequestDetail(requestId);
+    } catch (err) {
+      alert(err.message);
+    }
+  }
+
+  async function renderRequestDetail(requestId) {
+    document.getElementById("mainSection").style.display = "none";
+    document.getElementById("detailSection").style.display = "";
+    const { request: r } = await apiJson(`/api/document-requests/${requestId}`);
+    const meta = statusMeta(r.status);
+
+    let bodyHtml;
+    if (r.kind === "fields") {
+      bodyHtml = (r.fields || []).map((f) => fieldRowHtml(f, requestId)).join("");
+    } else if (r.upload) {
+      bodyHtml = `
+        <div style="padding:14px 0;">
+          <p style="margin:0 0 10px;"><strong>${r.upload.original_filename}</strong> &middot; ${(r.upload.size_bytes / 1024).toFixed(0)} KB</p>
+          <a href="/api/document-requests/${requestId}/download" class="btn btn-gold btn-sm">Download File &rarr;</a>
+        </div>`;
+    } else {
+      bodyHtml = `<p style="color:var(--silver);">No file has been uploaded yet.</p>`;
+    }
+
+    const canRevoke = r.status === "pending" || r.status === "opened";
+
+    document.getElementById("detailContent").innerHTML = `
+      <div class="eyebrow">${r.kind === "fields" ? "Fill in fields" : "Upload a file"}</div>
+      <h2 style="margin-bottom:4px;">${r.title}</h2>
+      <p style="color:var(--silver);margin-top:0;">To ${r.recipientEmail}</p>
+      <div style="margin:14px 0;"><span class="mini-tag ${meta.cls}">${meta.label}</span></div>
+      ${r.message ? `<p>${r.message}</p>` : ""}
+      <div class="card" style="padding:18px 22px;margin:18px 0;">${bodyHtml}</div>
+      <p style="font-size:0.82rem;color:var(--silver);">Link expires ${new Date(r.expiresAt).toLocaleDateString()}. Sensitive field values are kept for ${r.retentionDays} days after a response is received, then purged.</p>
+      ${canRevoke ? `<button class="btn btn-ghost-dark btn-sm" id="revokeBtn">Revoke Request</button>` : ""}
+    `;
+
+    document.querySelectorAll("[data-reveal]").forEach((btn) => {
+      btn.addEventListener("click", () => revealField(btn.dataset.request, btn.dataset.reveal));
+    });
+    const revokeBtn = document.getElementById("revokeBtn");
+    if (revokeBtn) revokeBtn.addEventListener("click", () => revokeRequest(requestId));
+  }
+
+  (async () => {
+    CURRENT_USER = await paintNav();
+    document.getElementById("loggedOutSection").style.display = CURRENT_USER ? "none" : "";
+
+    document.getElementById("newRequestBtn").addEventListener("click", openNewModal);
+    document.getElementById("newModalCancel").addEventListener("click", closeNewModal);
+    document.getElementById("newModalConfirm").addEventListener("click", confirmNewRequest);
+    document.getElementById("addFieldBtn").addEventListener("click", () => addFieldRow());
+    document.querySelectorAll('input[name="newKind"]').forEach((r) => r.addEventListener("change", updateKindUI));
+
+    if (!CURRENT_USER) return;
+
+    const requestId = new URLSearchParams(window.location.search).get("request");
+    if (requestId) {
+      await renderRequestDetail(requestId);
+    } else {
+      await renderRequestsList();
+    }
+  })();
+</script>
+</body>
+</html>

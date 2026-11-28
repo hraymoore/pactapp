@@ -517,6 +517,82 @@ CREATE TABLE IF NOT EXISTS packet_items (
   contract_id INTEGER REFERENCES contracts(id),
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+-- A sender asking someone else (the "recipient," who may never sign up
+-- for Pact at all — see services/field-encryption.js) to fill in or
+-- upload a document. token is the recipient's sole credential — a long
+-- random string, never a sequential id, since possessing it is exactly
+-- the access control (same shape as sign.js's token-based counterparty
+-- links). retention_days/purge_after implement rule 8's "give users a
+-- retention setting" — purge_after is computed once the request is
+-- received, not at creation, since retention counts from when the
+-- sensitive data actually started existing.
+CREATE TABLE IF NOT EXISTS document_requests (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  sender_user_id INTEGER NOT NULL REFERENCES users(id),
+  recipient_email TEXT NOT NULL,
+  title TEXT NOT NULL,
+  message TEXT,
+  kind TEXT NOT NULL CHECK (kind IN ('fields', 'upload')),
+  fields_spec TEXT,
+  token TEXT NOT NULL UNIQUE,
+  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'opened', 'received', 'revoked', 'expired')),
+  retention_days INTEGER NOT NULL DEFAULT 90,
+  purge_after TEXT,
+  purged_at TEXT,
+  expires_at TEXT NOT NULL,
+  opened_at TEXT,
+  received_at TEXT,
+  revoked_at TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- One row per field the sender's fields_spec defined, for a kind='fields'
+-- request. encrypted_value is NULL until the recipient submits it, and is
+-- always the packed AES-256-GCM string from field-encryption.js — never
+-- plaintext, and never decrypted except through the audited "reveal"
+-- endpoint (see document_request_views below).
+CREATE TABLE IF NOT EXISTS document_request_fields (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  request_id INTEGER NOT NULL REFERENCES document_requests(id),
+  field_key TEXT NOT NULL,
+  label TEXT NOT NULL,
+  is_sensitive INTEGER NOT NULL DEFAULT 0,
+  encrypted_value TEXT,
+  submitted_at TEXT
+);
+
+-- A kind='upload' request's submitted file. Stored exactly like
+-- archive_items (sniff -> malware scan -> AES-256-GCM encrypt, via the
+-- existing malware-scan-provider.js and archive-encryption.js — reused
+-- as-is rather than duplicated) since an outside recipient's upload is at
+-- least as risky as a self-upload. purged_at mirrors document_requests'
+-- own retention purge.
+CREATE TABLE IF NOT EXISTS document_request_uploads (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  request_id INTEGER NOT NULL REFERENCES document_requests(id),
+  original_filename TEXT NOT NULL,
+  mime_type TEXT NOT NULL,
+  size_bytes INTEGER NOT NULL,
+  storage_path TEXT NOT NULL,
+  encryption_iv TEXT NOT NULL,
+  encryption_auth_tag TEXT NOT NULL,
+  uploaded_at TEXT NOT NULL DEFAULT (datetime('now')),
+  purged_at TEXT
+);
+
+-- "Log every view" (rule 8): one row per time anyone actually decrypts
+-- and sees a sensitive field's real value after it's been submitted —
+-- not the recipient typing it in the first time (that's input, not a
+-- view of stored data), and not the masked value rendering, only an
+-- explicit reveal.
+CREATE TABLE IF NOT EXISTS document_request_views (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  request_id INTEGER NOT NULL REFERENCES document_requests(id),
+  viewer_user_id INTEGER REFERENCES users(id),
+  field_key TEXT NOT NULL,
+  viewed_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
 `);
 
 // Migrations for columns added after the initial CREATE TABLE (existing

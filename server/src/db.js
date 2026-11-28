@@ -578,6 +578,12 @@ for (const stmt of [
   // https:// link) rather than a filename under UPLOAD_DIR, so the download
   // route redirects instead of trying to serve a local file.
   "ALTER TABLE contract_attachments ADD COLUMN is_reference_link INTEGER NOT NULL DEFAULT 0",
+  // ISO date a human last re-checked this row's description/claims against
+  // the issuing agency's own guidance — shown on the form card as "Verified
+  // <date>". Distinct from scripts/check-forms.js's automated URL-health
+  // check, which only confirms the link still loads, not that the copy is
+  // still accurate.
+  "ALTER TABLE reference_forms ADD COLUMN last_verified TEXT",
 ]) {
   try {
     db.exec(stmt);

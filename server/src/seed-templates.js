@@ -3668,6 +3668,393 @@ By signing below (or electronically consenting), both parties agree to be bound 
 
 [This is a starting-point draft, not legal advice. Make sure Client — not Manager — is the actual registered owner/admin of every account from the start, so Client never loses access to its own accounts if the relationship ends on bad terms, and have counsel review before authorizing any significant ad spend.]`,
   },
+
+  // ---- Personal / Home (B4 expansion of Personal & Family + Automotive & Vehicle) ----
+  {
+    name: "General Bill of Sale", genre: "Personal & Family", tier: "starter", reviewNeeded: false,
+    desc: "A simple bill of sale for selling personal property that isn't a vehicle, covering price, condition, and ownership transfer.",
+    keywords: "bill of sale personal property as-is sell buyer seller",
+    body: `GENERAL BILL OF SALE
+
+This Bill of Sale is entered into as of [DATE] by and between [SELLER NAME] ("Seller") and [BUYER NAME] ("Buyer"), for the sale of the item(s) described below.
+
+This document records the sale of personal property — not a vehicle, which has its own Vehicle Bill of Sale — and confirms ownership has transferred from Seller to Buyer for an agreed price.
+
+WHEN TO USE THIS: Use this for a straightforward sale of personal property (furniture, electronics, equipment, collectibles, etc.) between private parties. WHEN NOT TO USE THIS: For a car, boat, or RV, use Pact's Vehicle Bill of Sale or Boat and RV Bill of Sale instead — those cover title/registration details this general form doesn't.
+
+1. ITEM(S) SOLD
+Seller sells, and Buyer buys, the following item(s): [DESCRIBE ITEM(S) IN DETAIL — make, model, condition, serial number if applicable].
+
+2. PURCHASE PRICE
+Buyer will pay Seller $[AMOUNT], paid [METHOD — e.g., cash, electronic transfer] [AT SIGNING / ON (DATE)].
+
+3. "AS-IS" CONDITION
+Seller sells the item(s) "as-is," with no warranty of any kind, except for Seller's confirmation in Section 4 below. Buyer has inspected the item(s) or waives the right to do so before purchase.
+
+4. OWNERSHIP
+Seller confirms owning the item(s) free of any lien or competing claim, and has the right to sell them. Ownership transfers to Buyer upon payment in full.
+
+5. [OPTIONAL] DELIVERY OR PICKUP
+(Include this section if delivery terms need to be specified.) [DESCRIBE — e.g., "Buyer will pick up the item(s) from (ADDRESS) by (DATE)," or delivery terms and any fee.]
+
+6. SIGNATURES
+By signing below (or electronically consenting), both parties agree to be bound by the terms of this Bill of Sale.
+
+[This is a starting-point draft, not legal advice. For a high-value item, consider documenting its condition with photos at the time of sale, and have counsel review for anything involving a significant amount of money.]`,
+  },
+  {
+    name: "Release and Waiver of Liability", genre: "Personal & Family", tier: "everyday", reviewNeeded: true,
+    desc: "A general-purpose liability release for a specific activity or event, where one party agrees not to hold the other responsible for ordinary risks.",
+    keywords: "release waiver liability risk activity event participant",
+    body: `RELEASE AND WAIVER OF LIABILITY
+
+This Release and Waiver of Liability is given as of [DATE] by [PARTICIPANT NAME] ("Participant") to [ORGANIZER/HOST NAME] ("Organizer"), in connection with [DESCRIBE THE ACTIVITY OR EVENT] (the "Activity").
+
+This document lets someone taking part in an activity agree, in advance, not to hold the organizer responsible for the ordinary risks involved — in exchange for being allowed to participate.
+
+WHEN TO USE THIS: Use this before someone participates in an activity that carries some inherent risk, where the organizer wants a signed acknowledgment of that risk. WHEN NOT TO USE THIS: This is a general-purpose release — for a context Pact already covers with its own tailored release (like hunting), use that specific template instead, since it already addresses that activity's particular risks.
+
+1. DESCRIPTION OF ACTIVITY
+Participant will take part in: [DESCRIBE THE ACTIVITY, LOCATION, AND DATE(S)].
+
+2. ASSUMPTION OF RISK
+Participant understands the Activity carries inherent risks, including [DESCRIBE KNOWN RISKS, IF SPECIFIC ONES ARE WORTH NAMING], and voluntarily assumes those risks by participating.
+
+3. RELEASE
+To the fullest extent allowed by law, Participant releases Organizer, and its officers, employees, and agents, from liability for injury, loss, or damage arising from Participant's participation in the Activity, except for Organizer's gross negligence or intentional misconduct.
+
+4. [OPTIONAL] MEDICAL AUTHORIZATION
+(Include this section if Organizer may need to authorize emergency medical care for Participant.) In case of injury during the Activity, Participant authorizes Organizer to seek emergency medical treatment on Participant's behalf if Participant is unable to make that decision themselves.
+
+5. [OPTIONAL] MINOR PARTICIPANT
+(Include and complete this section only if Participant is a minor.) Participant is a minor, and this Release is also signed by Participant's parent/legal guardian, [GUARDIAN NAME], who agrees to be bound by this Release on the minor's behalf.
+
+6. PHOTO/VIDEO (IF APPLICABLE)
+[CHOOSE ONE: Organizer may photograph or video Participant during the Activity for (DESCRIBE USE). / No photo or video consent is given under this Release.]
+
+7. GOVERNING LAW
+This Release is governed by the laws of the State of [STATE].
+
+8. SIGNATURES
+By signing below (or electronically consenting), Participant (and, if applicable, Participant's parent/guardian) confirms this Release is given knowingly and voluntarily.
+
+[This is a starting-point draft, not legal advice. Liability-waiver enforceability varies significantly by state, and some states limit or refuse to enforce waivers for gross negligence, inherently dangerous activities, or where a minor is involved — have counsel review before relying on this Release, especially for anything with real physical risk.]`,
+  },
+  {
+    name: "Personal Guaranty", genre: "Personal & Family", tier: "everyday", reviewNeeded: true,
+    desc: "One person personally guarantees another party's debt or obligation, becoming personally liable if the primary obligor doesn't pay or perform.",
+    keywords: "personal guaranty guarantee debt obligation cosign liable",
+    body: `PERSONAL GUARANTY
+
+This Personal Guaranty is given as of [DATE] by [GUARANTOR NAME] ("Guarantor") to [CREDITOR/BENEFICIARY NAME] ("Beneficiary"), guaranteeing the obligations of [PRIMARY OBLIGOR NAME] ("Obligor") under [DESCRIBE THE UNDERLYING OBLIGATION — e.g., a lease, loan, or contract dated (DATE)] (the "Underlying Obligation").
+
+This document makes Guarantor personally responsible for Obligor's debt or obligation if Obligor doesn't pay or perform — a real, personal commitment that goes beyond simply vouching for someone.
+
+WHEN TO USE THIS: Use this when a beneficiary (often a landlord or lender) requires a guaranty before extending credit, a lease, or other obligation to the primary party, often because that party has limited credit history or is a newer business. WHEN NOT TO USE THIS: Don't sign this without fully understanding the exposure — a personal guaranty can make Guarantor liable for Obligor's full debt, including a business debt, out of Guarantor's own personal assets. Make sure Guarantor actually intends to take on that risk before signing.
+
+1. GUARANTY
+Guarantor unconditionally guarantees to Beneficiary the full and timely payment/performance of Obligor's obligations under the Underlying Obligation, up to [A STATED MAXIMUM AMOUNT, OR "the full amount owed," IF UNLIMITED].
+
+2. WHEN GUARANTOR MUST PAY
+If Obligor fails to pay or perform under the Underlying Obligation, Beneficiary may demand payment/performance directly from Guarantor, [CHOOSE ONE: without first having to pursue Obligor. / only after first attempting to collect from Obligor.]
+
+3. SCOPE AND DURATION
+This Guaranty covers the Underlying Obligation [CHOOSE ONE: for its full term, including any renewal or extension. / only through (SPECIFIC DATE), after which it expires regardless of the Underlying Obligation's term.]
+
+4. [OPTIONAL] CONTINUING GUARANTY
+(Include this section only if the Guaranty should also cover future, not-yet-existing obligations — e.g., for an ongoing line of credit.) This is a continuing guaranty, also covering any additional or renewed obligation Obligor incurs with Beneficiary of the same type described above, until Guarantor revokes it in writing as to future obligations.
+
+5. NO RELEASE BY MODIFICATION
+This Guaranty remains in effect even if Beneficiary and Obligor modify, extend, or renew the Underlying Obligation, unless Beneficiary agrees in writing to release Guarantor.
+
+6. GOVERNING LAW
+This Guaranty is governed by the laws of the State of [STATE].
+
+7. SIGNATURES
+By signing below (or electronically consenting), Guarantor agrees to be personally bound by the terms of this Guaranty.
+
+[This is a starting-point draft, not legal advice. Guaranty law and required formalities (including some states' requirement for specific guaranty language or a separate signature) vary by state, and a guaranty is a serious personal financial commitment — have counsel review before signing, and make sure Guarantor fully understands the maximum exposure under Section 1.]`,
+  },
+  {
+    name: "IOU", genre: "Personal & Family", tier: "starter", reviewNeeded: false,
+    desc: "A simple, short acknowledgment that one person owes another a specific amount of money, with basic repayment terms.",
+    keywords: "iou owe debt informal repayment simple",
+    body: `IOU
+
+This IOU is given as of [DATE] by [BORROWER NAME] ("Borrower") to [LENDER NAME] ("Lender"), acknowledging a debt owed.
+
+This is a short, simple written acknowledgment that one person owes another a specific amount — meant for an informal debt between people who know each other, not a substitute for a full loan agreement.
+
+WHEN TO USE THIS: Use this for a simple, informal debt where you just need something in writing confirming the amount owed and when it'll be paid back. WHEN NOT TO USE THIS: For a loan with interest, a payment schedule, or any real complexity, use Pact's Personal Loan Agreement instead — this IOU is intentionally minimal and doesn't cover those details.
+
+1. ACKNOWLEDGMENT OF DEBT
+Borrower acknowledges owing Lender $[AMOUNT], for [BRIEF REASON — e.g., "money borrowed on (DATE)"].
+
+2. REPAYMENT
+Borrower will repay this amount [CHOOSE ONE: in full by (DATE). / in installments of $(AMOUNT) per (FREQUENCY), starting (DATE), until paid in full.]
+
+3. [OPTIONAL] INTEREST
+(Include this section only if interest will be charged — leave it out for an interest-free IOU between friends/family.) This amount accrues interest at [RATE]% per year until paid in full.
+
+4. NO COLLATERAL
+This IOU is not secured by any collateral unless stated otherwise here: [DESCRIBE COLLATERAL, IF ANY].
+
+5. SIGNATURE
+By signing below (or electronically consenting), Borrower acknowledges this debt and agrees to repay it as described above.
+
+[This is a starting-point draft, not legal advice. For anything beyond a small, informal amount between people who trust each other, consider Pact's full Personal Loan Agreement instead, which covers more complete terms — and check your state's interest-rate (usury) limits before charging interest.]`,
+  },
+  {
+    name: "Nanny / Babysitting Agreement", genre: "Personal & Family", tier: "starter", reviewNeeded: false,
+    desc: "Sets the terms for hiring a nanny or babysitter, including schedule, pay, responsibilities, and emergency procedures.",
+    keywords: "nanny babysitter childcare schedule pay emergency",
+    body: `NANNY / BABYSITTING AGREEMENT
+
+This Agreement is entered into as of [DATE] by and between [PARENT/GUARDIAN NAME] ("Family") and [CAREGIVER NAME] ("Caregiver"), under which Caregiver will provide childcare for Family.
+
+This document sets clear expectations for a childcare arrangement — schedule, pay, what's expected of the caregiver, and what to do in an emergency.
+
+WHEN TO USE THIS: Use this when hiring a nanny or babysitter on an ongoing or recurring basis. WHEN NOT TO USE THIS: For a single one-off evening of babysitting, this may be more formality than you need — it's most useful for a recurring or longer-term arrangement.
+
+1. CHILDREN AND SCHEDULE
+Caregiver will care for [CHILD/CHILDREN'S NAMES AND AGES], on the following schedule: [DESCRIBE DAYS/HOURS].
+
+2. PAY
+Family will pay Caregiver $[RATE] per [HOUR/DAY/WEEK], paid [SCHEDULE — e.g., weekly, in cash or electronic transfer].
+
+3. RESPONSIBILITIES
+Caregiver's responsibilities include: [DESCRIBE — e.g., meals, activities, transportation, light housekeeping related to the children]. Caregiver will follow Family's rules regarding [SCREEN TIME, DIET, DISCIPLINE, ETC., AS RELEVANT].
+
+4. EMERGENCY PROCEDURES
+In an emergency, Caregiver will [DESCRIBE — e.g., call 911, then contact Family at (PHONE NUMBER)]. Emergency contacts: [LIST NAMES AND NUMBERS]. Known allergies/medical conditions: [DESCRIBE, OR "NONE"].
+
+5. [OPTIONAL] TRANSPORTATION
+(Include this section only if Caregiver will drive the children.) Caregiver may transport the children in [CAREGIVER'S / FAMILY'S] vehicle for [DESCRIBE PERMITTED PURPOSES — e.g., school pickup, activities], and confirms holding a valid driver's license and auto insurance.
+
+6. CANCELLATION
+[DESCRIBE NOTICE EXPECTED FOR CANCELING A SHIFT ON EITHER SIDE, AND WHETHER A LATE-CANCELED SHIFT IS STILL PAID.]
+
+7. ENDING THE ARRANGEMENT
+Either party may end this arrangement at any time, with [NOTICE PERIOD, IF ANY] notice.
+
+8. SIGNATURES
+By signing below (or electronically consenting), both parties agree to be bound by the terms of this Agreement.
+
+[This is a starting-point draft, not legal advice. If this is a regular, ongoing arrangement, check whether "nanny tax" (household employment tax/reporting) rules apply to Family as the employer — this varies by how much Caregiver is paid and is separate from what this Agreement covers.]`,
+  },
+  {
+    name: "House-Sitting Agreement", genre: "Personal & Family", tier: "starter", reviewNeeded: false,
+    desc: "Sets expectations for someone watching a home while the owner is away, covering duties, access, and house rules.",
+    keywords: "house sitting sitter home away duties access",
+    body: `HOUSE-SITTING AGREEMENT
+
+This Agreement is entered into as of [DATE] by and between [HOMEOWNER NAME] ("Owner") and [HOUSE SITTER NAME] ("Sitter"), under which Sitter will watch Owner's home while Owner is away.
+
+This document covers what's expected while someone is staying at (or checking in on) your home during your absence — mail, plants, pets if any, and what access and house rules apply.
+
+WHEN TO USE THIS: Use this whenever someone — paid or unpaid — will be watching your home while you're away, to make expectations clear on both sides. WHEN NOT TO USE THIS: If pet care is the main or significant part of what's being asked, also consider Pact's Pet Boarding / Care Agreement for the pet-specific details.
+
+1. DATES AND DUTIES
+Sitter will watch Owner's home at [ADDRESS] from [START DATE] to [END DATE], and will: [DESCRIBE DUTIES — e.g., collect mail, water plants, take out trash, check on the property].
+
+2. [OPTIONAL] PET CARE
+(Include this section only if Sitter is also caring for pets.) Sitter will also care for Owner's pet(s): [DESCRIBE PETS AND CARE INSTRUCTIONS — feeding, walks, medication].
+
+3. COMPENSATION
+[CHOOSE ONE: This is an unpaid, favor-based arrangement. / Owner will pay Sitter $(AMOUNT) for the house-sitting period, paid (SCHEDULE).]
+
+4. ACCESS AND HOUSE RULES
+Sitter will have access via [KEY/CODE/METHOD]. House rules: [DESCRIBE — e.g., no guests, no smoking, specific rooms off-limits].
+
+5. EMERGENCY CONTACT
+If something goes wrong, Sitter will contact Owner at [PHONE/EMAIL], and [EMERGENCY CONTACT NAME/NUMBER] if Owner can't be reached.
+
+6. LIABILITY
+Sitter will take reasonable care of the home and report any damage or incident promptly. Owner is responsible for the home's own condition and systems; Sitter is responsible only for damage or loss caused by Sitter's own negligence.
+
+7. SIGNATURES
+By signing below (or electronically consenting), both parties agree to be bound by the terms of this Agreement.
+
+[This is a starting-point draft, not legal advice. If Sitter is paid, check whether any local short-term lodging or household-employment rules could apply — and leave clear written instructions for anything unusual about the home before you leave.]`,
+  },
+  {
+    name: "Moving Services Agreement", genre: "Personal & Family", tier: "starter", reviewNeeded: false,
+    desc: "Hires a mover to move belongings between locations, covering scope, date, cost, and liability for damaged items.",
+    keywords: "moving services mover relocation cost damage liability",
+    body: `MOVING SERVICES AGREEMENT
+
+This Agreement is entered into as of [DATE] by and between [CUSTOMER NAME] ("Customer") and [MOVER NAME] ("Mover"), under which Mover will move Customer's belongings.
+
+This document covers a move — what's being moved, from where to where, when, what it costs, and what happens if something gets damaged along the way.
+
+WHEN TO USE THIS: Use this when hiring a moving company or individual movers to move household or office belongings. WHEN NOT TO USE THIS: For a long-distance or interstate move, confirm Mover carries the specific licensing/insurance interstate movers are required to have — this template doesn't substitute for that regulatory compliance.
+
+1. MOVE DETAILS
+Mover will move Customer's belongings from [ORIGIN ADDRESS] to [DESTINATION ADDRESS] on [DATE], covering: [DESCRIBE SCOPE — e.g., full household, specific rooms/items].
+
+2. COST
+Customer will pay Mover $[AMOUNT] [FLAT FEE / PER HOUR AT (RATE)], plus [ANY ADDITIONAL FEES — e.g., for stairs, long carry, packing materials], payable [SCHEDULE — e.g., upon completion].
+
+3. [OPTIONAL] PACKING SERVICES
+(Include this section only if Mover is also packing, not just transporting.) Mover will also pack the following: [DESCRIBE], at an additional cost of $[AMOUNT].
+
+4. LIABILITY FOR DAMAGE
+Mover will handle Customer's belongings with reasonable care, and is responsible for loss or damage Mover causes, up to [DESCRIBE COVERAGE — e.g., a stated per-item or total valuation, or actual repair/replacement cost], except for items Customer packed themselves unless Mover caused the damage.
+
+5. [OPTIONAL] HIGH-VALUE ITEMS
+(Include this section if specific high-value items need separate coverage or handling.) The following high-value items require special handling or separate insurance: [DESCRIBE ITEMS AND ARRANGEMENT].
+
+6. CANCELLATION
+[DESCRIBE CANCELLATION/RESCHEDULING NOTICE AND ANY FEE FOR A LATE CANCELLATION.]
+
+7. SIGNATURES
+By signing below (or electronically consenting), both parties agree to be bound by the terms of this Agreement.
+
+[This is a starting-point draft, not legal advice. For an interstate move, confirm Mover is properly licensed and insured under applicable federal/state moving regulations — this varies by the type of move, and the liability terms here don't override any legally required minimum coverage.]`,
+  },
+  {
+    name: "Cleaning Services Agreement", genre: "Personal & Family", tier: "starter", reviewNeeded: false,
+    desc: "Hires a cleaner or cleaning service for home cleaning, covering scope, frequency, cost, and home access.",
+    keywords: "cleaning services house cleaner recurring one-time access",
+    body: `CLEANING SERVICES AGREEMENT
+
+This Agreement is entered into as of [DATE] by and between [CUSTOMER NAME] ("Customer") and [CLEANER NAME] ("Cleaner"), under which Cleaner will clean Customer's home.
+
+This document covers a home cleaning arrangement — what gets cleaned, how often, what it costs, and how Cleaner gets into the home.
+
+WHEN TO USE THIS: Use this for a one-time deep clean or a recurring cleaning arrangement for a home. WHEN NOT TO USE THIS: For a commercial/office cleaning contract with more formal specifications, a more detailed commercial services agreement may serve you better than this home-focused template.
+
+1. SCOPE OF CLEANING
+Cleaner will clean: [DESCRIBE — e.g., specific rooms, tasks included (vacuuming, bathrooms, kitchen), tasks excluded].
+
+2. FREQUENCY
+[CHOOSE ONE: This is a one-time cleaning on (DATE). / This is a recurring cleaning, occurring (FREQUENCY — e.g., weekly, biweekly, monthly), starting (DATE).]
+
+3. COST
+Customer will pay Cleaner $[AMOUNT] per visit, paid [METHOD/SCHEDULE].
+
+4. ACCESS
+Cleaner will access the home via [KEY/CODE/CUSTOMER PRESENT], during [TIME WINDOW].
+
+5. [OPTIONAL] SUPPLIES AND EQUIPMENT
+(Include this section to clarify who provides cleaning supplies.) [CHOOSE ONE: Cleaner provides all cleaning supplies and equipment. / Customer provides cleaning supplies, which Cleaner will use.]
+
+6. CANCELLATION/RESCHEDULING
+[DESCRIBE NOTICE REQUIRED TO CANCEL OR RESCHEDULE A VISIT WITHOUT A FEE.]
+
+7. DAMAGE OR BREAKAGE
+Cleaner will promptly report any accidental damage or breakage that occurs while cleaning, and is responsible for damage caused by Cleaner's own negligence.
+
+8. SIGNATURES
+By signing below (or electronically consenting), both parties agree to be bound by the terms of this Agreement.
+
+[This is a starting-point draft, not legal advice. If this is a recurring arrangement with significant pay, consider whether household-employment tax rules might apply, similar to hiring a nanny — that depends on the amount paid and how the work is directed.]`,
+  },
+  {
+    name: "Handyman Services Agreement", genre: "Personal & Family", tier: "starter", reviewNeeded: false,
+    desc: "Hires a handyman for general home repair or maintenance, covering scope, cost, materials, and a basic warranty on the work.",
+    keywords: "handyman repair maintenance home warranty materials",
+    body: `HANDYMAN SERVICES AGREEMENT
+
+This Agreement is entered into as of [DATE] by and between [CUSTOMER NAME] ("Customer") and [HANDYMAN NAME] ("Handyman"), under which Handyman will perform repair or maintenance work for Customer.
+
+This document covers general home repair and maintenance work — what's being done, what it costs, who buys materials, and what warranty (if any) applies to the finished work.
+
+WHEN TO USE THIS: Use this for general home repair or maintenance tasks (fixing, patching, assembling, small installs). WHEN NOT TO USE THIS: For a larger renovation or construction project, use Pact's Home Renovation Agreement or Construction Contract instead — those cover a bigger scope than a handyman task list.
+
+1. SCOPE OF WORK
+Handyman will perform the following work at [PROPERTY ADDRESS]: [DESCRIBE TASKS].
+
+2. COST
+[CHOOSE ONE: Customer will pay a flat fee of $(AMOUNT) for the work described above. / Customer will pay Handyman $(RATE) per hour, estimated at (NUMBER) hours, not to exceed $(CAP) without Customer's approval.]
+
+3. MATERIALS
+[CHOOSE ONE: Handyman will supply materials, billed at cost plus (MARKUP/FLAT FEE, IF ANY). / Customer will supply materials; Handyman is not responsible for delays caused by materials not being available.]
+
+4. SCHEDULE
+Work will begin on [START DATE] and is expected to be completed by [END DATE], subject to reasonable delay for unforeseen issues discovered during the work.
+
+5. [OPTIONAL] ADDITIONAL WORK DISCOVERED
+(Include this section if hidden issues might be found once work starts.) If Handyman discovers additional necessary work once the job starts (e.g., hidden damage), Handyman will inform Customer and obtain approval before performing or billing for it.
+
+6. WARRANTY
+Handyman warrants the work against defects in workmanship for [NUMBER] days from completion, and will correct any covered defect at no additional charge. This warranty does not cover normal wear, misuse, or materials Customer supplied.
+
+7. SIGNATURES
+By signing below (or electronically consenting), both parties agree to be bound by the terms of this Agreement.
+
+[This is a starting-point draft, not legal advice. Some jurisdictions require a license for certain types of work (electrical, plumbing, gas) even for small jobs — confirm Handyman is properly licensed for the specific task before hiring, since unlicensed work can create real liability and safety issues.]`,
+  },
+  {
+    name: "Boat and RV Bill of Sale", genre: "Automotive & Vehicle", tier: "starter", reviewNeeded: false,
+    desc: "A combined bill of sale for selling a boat or RV, with optional sections for each vehicle type's specific identifying details.",
+    keywords: "boat rv bill of sale hull identification number vin title",
+    body: `BOAT AND RV BILL OF SALE
+
+This Bill of Sale is entered into as of [DATE] by and between [SELLER NAME] ("Seller") and [BUYER NAME] ("Buyer"), for the sale of the boat or RV described below.
+
+This document covers selling a boat or recreational vehicle (RV) — items with their own identification and titling conventions different from a car. Complete only the section (boat or RV) that applies and delete the other.
+
+WHEN TO USE THIS: Use this to document the sale of a boat or an RV between private parties. WHEN NOT TO USE THIS: For a car, truck, or motorcycle, use Pact's Vehicle Bill of Sale instead — this template is specifically built for boat and RV identifying details.
+
+1. ITEM SOLD
+Seller sells, and Buyer buys, the [BOAT / RV] described below, for $[PURCHASE PRICE], paid [METHOD] [AT SIGNING / ON (DATE)].
+
+2. [OPTIONAL] BOAT-SPECIFIC DETAILS — complete only if selling a boat
+Make/Model: [MAKE/MODEL]      Year: [YEAR]      Length: [LENGTH]
+Hull Identification Number (HIN): [HIN]
+Motor included: [YES/NO — DESCRIBE MAKE/MODEL/HORSEPOWER IF YES]
+Trailer included: [YES/NO — DESCRIBE IF YES]
+Documented vessel (U.S. Coast Guard documentation, if applicable): [YES/NO — DOCUMENTATION NUMBER IF YES]
+
+3. [OPTIONAL] RV-SPECIFIC DETAILS — complete only if selling an RV
+Make/Model: [MAKE/MODEL]      Year: [YEAR]      Class/Type: [CLASS A/B/C, TRAVEL TRAILER, ETC.]
+Vehicle Identification Number (VIN): [VIN]
+Odometer reading: [MILEAGE]
+
+4. "AS-IS" CONDITION
+Seller sells the item "as-is," with no warranty of any kind, except for Seller's confirmation in Section 5. Buyer has inspected the item or waives the right to do so before purchase.
+
+5. OWNERSHIP AND TITLE
+Seller confirms owning the item free of any lien (or, if not, describes any lien below: [DESCRIBE LIEN, IF ANY]), and has the right to sell it. Seller will provide Buyer the title/documentation needed to register the item in Buyer's name.
+
+6. SIGNATURES
+By signing below (or electronically consenting), both parties agree to be bound by the terms of this Bill of Sale.
+
+[This is a starting-point draft, not legal advice. Title, registration, and sales-tax requirements for boats and RVs vary by state and sometimes require a state-specific form in addition to this bill of sale — confirm your state's requirements, especially for a documented vessel or a high-value RV.]`,
+  },
+  {
+    name: "Notice of Intent to Vacate", genre: "Personal & Family", tier: "starter", reviewNeeded: false,
+    desc: "A tenant's formal notice to their landlord of their own choice not to continue the tenancy, stating the move-out date.",
+    keywords: "notice intent to vacate tenant move out not renewing",
+    body: `NOTICE OF INTENT TO VACATE
+
+This Notice is given as of [DATE] by [TENANT NAME] ("Tenant") to [LANDLORD NAME] ("Landlord"), regarding the property at [PROPERTY ADDRESS] (the "Property"), leased under a lease dated [ORIGINAL LEASE DATE] (the "Lease").
+
+This is a tenant's own notice that they intend to move out and not continue the tenancy — different from a mutual agreement to end a lease early (see Pact's Lease Termination Agreement for that). This is simply Tenant telling Landlord, as required, that Tenant won't be staying.
+
+WHEN TO USE THIS: Use this to notify your landlord, as your lease or state law requires, that you intend to move out at the end of your lease term or month-to-month tenancy. WHEN NOT TO USE THIS: If you want to end the lease early and need Landlord's agreement to do so, use a Lease Termination Agreement instead — this Notice assumes you're leaving at a point you're already entitled to (end of term, or after proper month-to-month notice), not asking for early release.
+
+1. NOTICE
+Tenant gives notice of intent to vacate the Property, with a move-out date of [MOVE-OUT DATE] (the "Move-Out Date").
+
+2. BASIS FOR NOTICE
+[CHOOSE ONE: This Notice is given to allow the Lease to expire at the end of its term on (DATE) without renewal. / This Notice is given under the Lease's month-to-month provisions, providing the (NUMBER)-day notice required.]
+
+3. FORWARDING ADDRESS
+Tenant's forwarding address for return of the security deposit and any final correspondence is: [FORWARDING ADDRESS].
+
+4. MOVE-OUT EXPECTATIONS
+Tenant will vacate the Property, remove all personal property, and return all keys/access devices by the Move-Out Date, leaving the Property in the condition required by the Lease.
+
+5. [OPTIONAL] REQUEST FOR MOVE-OUT INSPECTION
+(Include this section if Tenant wants to request a walkthrough before or at move-out.) Tenant requests a move-out inspection with Landlord on or before the Move-Out Date, to document the Property's condition together.
+
+6. SIGNATURES
+This is a formal notice rather than a new agreement to sign, but recording acknowledgment of receipt is good practice: by signing below (or electronically consenting), Landlord acknowledges receipt of this Notice.
+
+[This is a starting-point draft, not legal advice. Required notice periods for ending a lease or month-to-month tenancy are set by your lease and by state (sometimes local) law — confirm you're giving the correct amount of notice before sending this, since giving too little notice can leave you liable for additional rent.]`,
+  },
 ];
 
 function buildBody(t) {
@@ -3829,6 +4216,17 @@ const TEMPLATE_CONTENT_ADDITIONS = [
   "Web Design Agreement",
   "Video Production Agreement",
   "Social Media Management Agreement",
+  "General Bill of Sale",
+  "Release and Waiver of Liability",
+  "Personal Guaranty",
+  "IOU",
+  "Nanny / Babysitting Agreement",
+  "House-Sitting Agreement",
+  "Moving Services Agreement",
+  "Cleaning Services Agreement",
+  "Handyman Services Agreement",
+  "Boat and RV Bill of Sale",
+  "Notice of Intent to Vacate",
 ];
 
 function applyTemplateContentUpdates(db) {

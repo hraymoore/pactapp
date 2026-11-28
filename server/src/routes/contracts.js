@@ -2,6 +2,7 @@ const express = require("express");
 const crypto = require("crypto");
 const router = express.Router();
 const db = require("../db");
+const { getFormById } = require("../forms-registry");
 const { requireAuth } = require("../middleware/auth");
 const { renderContractPdf } = require("../services/pdf");
 const { sendMail } = require("../services/mailer");
@@ -475,24 +476,24 @@ router.post("/:id/attachments", handleUpload, (req, res) => {
   res.status(201).json({ ok: true });
 });
 
-// Attaches a reference to one of the curated government/tax forms
-// (reference_forms — see db.js and seed-reference-forms.js) instead of an
-// uploaded file. Pact never copies the PDF itself: storage_path holds the
-// form's official_url, and is_reference_link tells the download route
-// below to redirect there rather than serve a local file, so the attached
-// copy is always whatever the issuing agency currently publishes.
+// Attaches a reference to one of the curated government/tax forms (the
+// data/forms.json registry — see forms-registry.js) instead of an uploaded
+// file. Pact never copies the PDF itself: storage_path holds the form's
+// officialUrl, and is_reference_link tells the download route below to
+// redirect there rather than serve a local file, so the attached copy is
+// always whatever the issuing agency currently publishes.
 router.post("/:id/attachments/reference", (req, res) => {
   const contract = loadAuthorizedContract(req, res, { requireEdit: true });
   if (!contract) return;
   const { referenceFormId } = req.body || {};
-  const form = db.prepare("SELECT * FROM reference_forms WHERE id = ?").get(referenceFormId);
+  const form = getFormById(referenceFormId);
   if (!form) return res.status(404).json({ error: "Form not found." });
 
   db.prepare(
     `INSERT INTO contract_attachments
        (contract_id, uploaded_by_user_id, original_filename, mime_type, size_bytes, storage_path, is_original_source, is_reference_link)
      VALUES (?, ?, ?, 'application/pdf', 0, ?, 0, 1)`
-  ).run(contract.id, req.user.id, form.name, form.official_url);
+  ).run(contract.id, req.user.id, form.name, form.officialUrl);
 
   logAudit(contract.id, req.user, "attachment_added", `${req.user.name} attached a reference to "${form.name}" (${form.agency}).`);
   res.status(201).json({ ok: true });

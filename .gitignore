@@ -12,3 +12,6 @@ android/*.idsig
 # OS / editor cruft
 .DS_Store
 *.swp
+
+# Generated weekly by scripts/check-forms.js — not source, not committed.
+scripts/reports/

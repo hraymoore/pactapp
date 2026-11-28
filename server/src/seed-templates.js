@@ -3256,6 +3256,418 @@ Questions about this Policy can be directed to [CONTACT EMAIL/ADDRESS].
 
 [This is a starting-point draft, not legal advice. Privacy law varies significantly by jurisdiction (GDPR in the EU/UK, CCPA/CPRA and other state laws in the U.S., and others) and changes often — have counsel review and tailor this Policy to your actual data practices and the jurisdictions your users are in before publishing. Note: "privacy policy builders" (an interactive, question-based generator) are a separate product feature from this static template and are not what's drafted here.]`,
   },
+
+  // ---- Creative / Music (B4 expansion of Music & Entertainment + Creative & Media) ----
+  {
+    name: "Producer Agreement", genre: "Music & Entertainment", tier: "everyday", reviewNeeded: false,
+    desc: "Engages a music producer to produce a recording, covering fee, royalty points if any, credit, and delivery of a finished master.",
+    keywords: "producer agreement music production royalty points master credit",
+    body: `PRODUCER AGREEMENT
+
+This Agreement is entered into as of [DATE] by and between [ARTIST/LABEL NAME] ("Client") and [PRODUCER NAME] ("Producer"), under which Producer will produce a recording for Client.
+
+This document covers a producer's work on a specific recording — what they're paid, whether they get a royalty or just a flat fee, what credit they receive, and what "finished" actually means for delivery purposes.
+
+WHEN TO USE THIS: Use this when engaging a producer to produce one or more specific recordings. WHEN NOT TO USE THIS: If you need someone to mix or master an already-produced recording rather than produce it, use a Mixing and Mastering Agreement instead.
+
+1. SERVICES
+Producer will produce the recording(s) titled [TRACK/PROJECT NAME] (the "Recording"), including [DESCRIBE SCOPE — e.g., arrangement, musician direction, recording supervision], and deliver a finished master by [DELIVERY DATE].
+
+2. COMPENSATION
+[CHOOSE ONE OR BOTH:] Client will pay Producer a flat production fee of $[AMOUNT], payable [SCHEDULE]. [OPTIONAL: Producer will also receive a royalty ("points") of [PERCENTAGE] of [NET RECEIPTS/ARTIST ROYALTY], as defined and accounted for consistent with Client's standard royalty accounting practices.]
+
+3. CREDIT
+Producer will receive credit as "[CREDIT LANGUAGE — e.g., 'Produced by (Producer Name)']" on the Recording and in associated metadata/liner notes, wherever credit is customarily given.
+
+4. OWNERSHIP
+Client owns the finished master and all rights in the Recording, including Producer's contributions, subject to the compensation in Section 2. Producer assigns any rights needed to give Client full ownership.
+
+5. [OPTIONAL] REVISIONS
+(Include this section if a specific number of revision rounds should be set.) Producer will provide up to [NUMBER] rounds of revisions to the mix/arrangement before delivering the final master. Additional revisions beyond that may be billed separately at [RATE].
+
+6. DELIVERABLES
+Producer will deliver the final master in [FORMAT — e.g., WAV, stems if applicable] by the delivery date above.
+
+7. PRODUCER'S WARRANTIES
+Producer represents that Producer's contributions to the Recording are original (except for any pre-cleared samples disclosed in writing) and do not infringe any third party's rights.
+
+8. GOVERNING LAW
+This Agreement is governed by the laws of the State of [STATE].
+
+9. SIGNATURES
+By signing below (or electronically consenting), both parties agree to be bound by the terms of this Agreement.
+
+[This is a starting-point draft, not legal advice. If any samples, session musicians, or outside writers are involved, make sure their rights are separately cleared — this Agreement only covers Producer's own contribution — and have counsel review before finalizing a high-value production deal.]`,
+  },
+  {
+    name: "Session Musician Agreement", genre: "Music & Entertainment", tier: "everyday", reviewNeeded: false,
+    desc: "Hires a musician to perform or record on a specific session for a one-time fee, with the recorded performance owned by the hiring party.",
+    keywords: "session musician recording fee work for hire performance",
+    body: `SESSION MUSICIAN AGREEMENT
+
+This Agreement is entered into as of [DATE] by and between [HIRING PARTY NAME] ("Hiring Party") and [MUSICIAN NAME] ("Musician"), under which Musician will perform or record on a specific session for Hiring Party.
+
+This document covers a one-time session — Musician gets paid a flat fee for their performance, and Hiring Party owns the resulting recording, rather than this being an ongoing collaboration or band membership.
+
+WHEN TO USE THIS: Use this for a specific recording session where a musician is hired to play or record, typically for a flat one-time fee rather than ongoing royalties. WHEN NOT TO USE THIS: If the musician is actually a band member sharing in the group's ongoing work and earnings, use the Band Member / Music Group Partnership Agreement instead.
+
+1. SESSION
+Musician will perform/record [DESCRIBE INSTRUMENT/ROLE AND TRACK/PROJECT] on [DATE(S)] at [LOCATION/STUDIO] (the "Session").
+
+2. COMPENSATION
+Hiring Party will pay Musician a flat fee of $[AMOUNT] for the Session, payable [SCHEDULE — e.g., upon completion]. This is Musician's full compensation; no royalty is owed unless stated in Section 5.
+
+3. OWNERSHIP
+Musician's recorded performance from the Session is a work made for hire, owned entirely by Hiring Party from the moment of recording. To the extent it does not qualify as a work made for hire under applicable law, Musician assigns all rights in the performance to Hiring Party.
+
+4. CREDIT
+[CHOOSE ONE: Musician will receive credit as "(CREDIT LANGUAGE)" wherever credit is customarily given. / No specific credit is required, though Hiring Party may credit Musician at its discretion.]
+
+5. [OPTIONAL] ROYALTY OR BACKEND PARTICIPATION
+(Include this section only if Musician will receive something beyond the flat session fee.) In addition to the fee above, Musician will receive [DESCRIBE — e.g., a royalty of (PERCENTAGE), or a flat bonus if the Recording is commercially released].
+
+6. UNION/SCALE NOTE
+(If applicable) This Session [IS / IS NOT] covered by a union agreement (e.g., AFM). If covered, the applicable union scale and terms apply in addition to, or in place of, conflicting terms above.
+
+7. GOVERNING LAW
+This Agreement is governed by the laws of the State of [STATE].
+
+8. SIGNATURES
+By signing below (or electronically consenting), both parties agree to be bound by the terms of this Agreement.
+
+[This is a starting-point draft, not legal advice. If this Session is covered by a union agreement, that agreement's required terms control — confirm applicable union scale and rules before finalizing payment and ownership terms.]`,
+  },
+  {
+    name: "Artist Management Agreement", genre: "Music & Entertainment", tier: "everyday", reviewNeeded: true,
+    desc: "Engages a manager to represent and manage an artist's career in exchange for a commission on the artist's earnings.",
+    keywords: "artist management manager commission career representation",
+    body: `ARTIST MANAGEMENT AGREEMENT
+
+This Agreement is entered into as of [DATE] by and between [ARTIST NAME] ("Artist") and [MANAGER NAME] ("Manager"), under which Manager will represent and manage Artist's career.
+
+This document covers an ongoing management relationship — Manager advises on and helps secure deals, bookings, and opportunities across Artist's career, in exchange for a commission, rather than being paid for one specific job.
+
+WHEN TO USE THIS: Use this for an ongoing career-management relationship where someone represents an artist's overall career in exchange for a percentage of earnings. WHEN NOT TO USE THIS: If you just need someone to book individual shows, use a Booking Agent Agreement instead — that's a narrower, commission-per-booking relationship rather than full career management.
+
+1. APPOINTMENT
+Artist appoints Manager as Artist's [EXCLUSIVE/NON-EXCLUSIVE] personal manager for the entertainment industry, worldwide, for the term below.
+
+2. MANAGER'S SERVICES
+Manager will advise and assist Artist with career matters, including [DESCRIBE — e.g., reviewing and negotiating deals, career strategy, coordinating with agents/labels/publicists]. Manager is not a licensed talent agent and will not procure employment for Artist in any state where doing so requires a talent agency license, except as Manager is properly licensed to do.
+
+3. COMMISSION
+Manager will receive a commission of [PERCENTAGE] of Artist's Gross Earnings from the entertainment industry during the term, defined as [DESCRIBE — e.g., all income from recording, touring, merchandising, and related activities, less specified exclusions].
+
+4. [OPTIONAL] POST-TERM COMMISSION (SUNSET CLAUSE)
+(Include this section if Manager should keep earning commission for a period after the relationship ends, on deals made during the term.) After this Agreement ends, Manager will continue to receive commission on deals Manager negotiated or substantially procured during the term, at a declining rate: [DESCRIBE — e.g., full commission for (PERIOD), reduced to (PERCENTAGE) thereafter].
+
+5. TERM
+This Agreement runs for [NUMBER] years from the date above, [RENEWAL TERMS, IF ANY].
+
+6. EXPENSES
+[DESCRIBE WHICH EXPENSES MANAGER IS REIMBURSED FOR, AND ANY APPROVAL THRESHOLD].
+
+7. ARTIST'S CONTROL
+Artist retains final approval over all deals, bookings, and creative decisions; Manager's role is to advise and negotiate, not to bind Artist without Artist's consent.
+
+8. TERMINATION
+Either party may terminate this Agreement on [NOTICE PERIOD] written notice, subject to Section 4 if included.
+
+9. GOVERNING LAW
+This Agreement is governed by the laws of the State of [STATE].
+
+10. SIGNATURES
+By signing below (or electronically consenting), both parties agree to be bound by the terms of this Agreement.
+
+[This is a starting-point draft, not legal advice. Several states — notably California and New York — have specific statutes regulating personal managers and talent agents (including what a manager may and may not do without an agency license), and some require manager contracts to meet specific requirements to be enforceable. Have counsel confirm compliance with Artist's state before signing.]`,
+  },
+  {
+    name: "Booking Agent Agreement", genre: "Music & Entertainment", tier: "everyday", reviewNeeded: false,
+    desc: "Engages an agent to find and negotiate performance bookings for an artist over a period of time, for a commission per booking.",
+    keywords: "booking agent commission gigs touring representation",
+    body: `BOOKING AGENT AGREEMENT
+
+This Agreement is entered into as of [DATE] by and between [ARTIST NAME] ("Artist") and [AGENT NAME] ("Agent"), under which Agent will seek and negotiate performance bookings for Artist.
+
+This document covers an ongoing booking relationship — Agent works to find and negotiate shows/gigs for Artist over a period of time, earning a commission on each booking, rather than Artist hiring someone just for one show.
+
+WHEN TO USE THIS: Use this when engaging someone to find and negotiate bookings for an artist on an ongoing basis. WHEN NOT TO USE THIS: If you've already got a specific show booked and just need the contract for that one performance between the artist and the venue/promoter, use Pact's existing Live Performance / Booking Agreement instead — that one covers a single show, not an ongoing agent relationship.
+
+1. APPOINTMENT
+Artist appoints Agent as Artist's [EXCLUSIVE/NON-EXCLUSIVE] booking agent for live performances within [TERRITORY], for the term below.
+
+2. AGENT'S SERVICES
+Agent will seek out and negotiate performance opportunities for Artist, subject to Artist's final approval of each booking's terms.
+
+3. COMMISSION
+Agent will receive a commission of [PERCENTAGE] of Artist's gross performance fee for each booking Agent procures, payable [SCHEDULE — e.g., out of the performance fee as it's received].
+
+4. ARTIST'S APPROVAL
+No booking is binding on Artist until Artist approves its terms (date, fee, venue, and other key terms).
+
+5. [OPTIONAL] MINIMUM ACTIVITY REQUIREMENT
+(Include this section if Agent must meet a minimum booking volume to keep an exclusive appointment.) To maintain exclusivity under Section 1, Agent must procure at least [NUMBER] bookings within [PERIOD]; if not met, Artist may convert this Agreement to non-exclusive or terminate it.
+
+6. EXPENSES
+[DESCRIBE WHICH EXPENSES, IF ANY, ARE REIMBURSED AND BY WHOM].
+
+7. TERM AND TERMINATION
+This Agreement runs from [START DATE] for [TERM], and either party may terminate it on [NOTICE PERIOD] written notice. Commission remains payable on bookings Agent procured before termination.
+
+8. GOVERNING LAW
+This Agreement is governed by the laws of the State of [STATE].
+
+9. SIGNATURES
+By signing below (or electronically consenting), both parties agree to be bound by the terms of this Agreement.
+
+[This is a starting-point draft, not legal advice. Some states require a booking/talent agent to hold a specific license — confirm Agent is properly licensed where required before signing, and have counsel review for a high-value touring relationship.]`,
+  },
+  {
+    name: "Mixing and Mastering Agreement", genre: "Music & Entertainment", tier: "everyday", reviewNeeded: false,
+    desc: "Hires an audio engineer to mix and/or master a recording, covering fee, included revisions, delivery format, and credit.",
+    keywords: "mixing mastering audio engineer recording revisions delivery",
+    body: `MIXING AND MASTERING AGREEMENT
+
+This Agreement is entered into as of [DATE] by and between [CLIENT NAME] ("Client") and [ENGINEER NAME] ("Engineer"), under which Engineer will mix and/or master a specific recording for Client.
+
+This document covers the technical finishing work on an already-recorded track — mixing the individual elements together and/or mastering the final version — rather than the original production or performance.
+
+WHEN TO USE THIS: Use this when hiring someone specifically to mix and/or master a recording that's already been performed/recorded. WHEN NOT TO USE THIS: If the engineer is also producing the recording (arranging, directing the session), use a Producer Agreement instead, which can be combined with this one if needed.
+
+1. SERVICES
+Engineer will [MIX / MASTER / MIX AND MASTER] the recording titled [TRACK/PROJECT NAME] (the "Recording"), based on the raw files/stems Client provides.
+
+2. COMPENSATION
+Client will pay Engineer $[AMOUNT] [PER TRACK / FOR THE PROJECT], payable [SCHEDULE — e.g., 50% upon starting, 50% upon delivery].
+
+3. REVISIONS
+Engineer will provide up to [NUMBER] rounds of revisions per track at no extra charge. Additional revisions beyond that are billed at [RATE].
+
+4. DELIVERY
+Engineer will deliver the finished file(s) in [FORMAT — e.g., WAV, specific sample/bit rate] by [DELIVERY DATE].
+
+5. CREDIT
+[CHOOSE ONE: Engineer will receive credit as "(CREDIT LANGUAGE)" wherever credit is customarily given. / No specific credit is required.]
+
+6. [OPTIONAL] REFERENCE TRACK
+(Include this section if Client is providing a reference track for sonic direction.) Client has provided the reference track [TITLE/ARTIST] to guide the general sonic direction of Engineer's work, which Engineer will use as a stylistic guide rather than a requirement to copy.
+
+7. OWNERSHIP
+Client owns the Recording and Engineer's mix/master of it, subject to payment of the fee above. Engineer retains no ownership interest in the finished Recording.
+
+8. GOVERNING LAW
+This Agreement is governed by the laws of the State of [STATE].
+
+9. SIGNATURES
+By signing below (or electronically consenting), both parties agree to be bound by the terms of this Agreement.
+
+[This is a starting-point draft, not legal advice. Confirm file format, sample rate, and delivery specs up front to avoid disputes over what counts as "delivered" — and have counsel review for a high-value project.]`,
+  },
+  {
+    name: "Music Work-for-Hire Agreement", genre: "Music & Entertainment", tier: "everyday", reviewNeeded: true,
+    desc: "Has a composer, producer, or musician create music as a work made for hire for a client, with the client owning it from creation.",
+    keywords: "music work for hire composer jingle score production music",
+    body: `MUSIC WORK-FOR-HIRE AGREEMENT
+
+This Agreement is entered into as of [DATE] by and between [CLIENT NAME] ("Client") and [CREATOR NAME] ("Creator"), under which music Creator creates for Client is treated as a "work made for hire."
+
+This document covers music created specifically for a client's use — like a jingle, score, or production music — where Client needs to own the result from the moment it's created, with a backup assignment in case the work-for-hire label doesn't strictly apply to that type of music.
+
+WHEN TO USE THIS: Use this when Client needs to own music created specifically for its project (an ad, a show, a game) from the moment of creation. WHEN NOT TO USE THIS: If Creator is keeping ownership and just licensing specific uses instead, use a Trademark / Content License Agreement or Music Licensing Agreement instead — this document is for a full ownership transfer, not a license.
+
+1. DELIVERABLES
+Creator will create the following music for Client: [DESCRIBE — e.g., a 30-second jingle, a film score, a library of production music tracks] (the "Music").
+
+2. WORK MADE FOR HIRE; BACKUP ASSIGNMENT
+The Parties intend the Music to be a "work made for hire" under applicable copyright law, owned by Client from the moment of creation. To the extent the Music does not qualify as a work made for hire under applicable law, Creator irrevocably assigns to Client all right, title, and interest in the Music, effective upon its creation.
+
+3. COMPENSATION
+Client will pay Creator [AMOUNT/RATE AND SCHEDULE] for the Music. No further royalty is owed to Creator unless stated in Section 6.
+
+4. CREATOR'S WARRANTIES
+Creator represents that the Music is original (except for any pre-cleared samples/elements disclosed in writing) and does not infringe any third party's rights.
+
+5. [OPTIONAL] CREDIT
+(Include this section if Creator will receive credit.) Creator will receive credit as "(CREDIT LANGUAGE)" wherever credit is customarily given for this type of use.
+
+6. [OPTIONAL] ADDITIONAL ROYALTY OR BACKEND
+(Include this section only if Creator is also entitled to something beyond the flat fee — unusual for a true work-for-hire, but possible by separate agreement.) In addition to the fee above, Creator will receive [DESCRIBE].
+
+7. GOVERNING LAW
+This Agreement is governed by the laws of the State of [STATE].
+
+8. SIGNATURES
+By signing below (or electronically consenting), both parties agree to be bound by the terms of this Agreement.
+
+[This is a starting-point draft, not legal advice. Whether a musical work legally qualifies as a "work made for hire" depends on a specific statutory test — have counsel confirm this structure actually gives Client the ownership it expects for the Music described here.]`,
+  },
+  {
+    name: "Commission Artwork Agreement", genre: "Creative & Media", tier: "everyday", reviewNeeded: false,
+    desc: "Commissions a visual artist to create a specific piece of artwork, covering fee, revisions, delivery, and usage rights.",
+    keywords: "commission artwork artist illustration usage rights portfolio",
+    body: `COMMISSION ARTWORK AGREEMENT
+
+This Agreement is entered into as of [DATE] by and between [CLIENT NAME] ("Client") and [ARTIST NAME] ("Artist"), under which Artist will create a specific piece of artwork for Client.
+
+This document covers a commissioned artwork project — what's being created, what Client gets to do with it, and what (if anything) Artist keeps the right to do with it afterward, like showing it in their own portfolio.
+
+WHEN TO USE THIS: Use this when commissioning a visual artist to create a specific piece or set of artwork. WHEN NOT TO USE THIS: If you need to transfer ownership of existing artwork (not newly commissioned) or a broader body of IP, use an IP Assignment Agreement instead.
+
+1. ARTWORK
+Artist will create: [DESCRIBE THE ARTWORK — subject, style, dimensions/format, medium] (the "Artwork"), based on [BRIEF/REFERENCE MATERIALS, IF ANY].
+
+2. COMPENSATION
+Client will pay Artist $[AMOUNT], payable [SCHEDULE — e.g., 50% deposit, 50% on delivery].
+
+3. REVISIONS
+Artist will provide up to [NUMBER] rounds of revisions within the original brief's scope. Revisions beyond that, or changes outside the original brief, may be billed separately at [RATE].
+
+4. DELIVERY
+Artist will deliver the final Artwork in [FORMAT — e.g., digital file, physical piece] by [DELIVERY DATE].
+
+5. USAGE RIGHTS
+Upon full payment, Client receives [DESCRIBE SCOPE — e.g., full ownership of the Artwork / an exclusive license to use the Artwork for (DESCRIBE PURPOSE)]. [CHOOSE ONE: Artist assigns all rights in the Artwork to Client. / Artist retains copyright and grants Client a license as described.]
+
+6. [OPTIONAL] ARTIST'S PORTFOLIO RIGHTS
+(Include this section if Artist should keep the right to show the work in their own portfolio.) Regardless of the usage rights granted above, Artist retains the right to display the Artwork in Artist's own portfolio and self-promotion, with credit, unless Client specifically objects for confidentiality reasons stated here: [DESCRIBE ANY RESTRICTION].
+
+7. CREDIT
+[DESCRIBE WHETHER AND HOW ARTIST IS CREDITED WHEN THE ARTWORK IS USED PUBLICLY.]
+
+8. GOVERNING LAW
+This Agreement is governed by the laws of the State of [STATE].
+
+9. SIGNATURES
+By signing below (or electronically consenting), both parties agree to be bound by the terms of this Agreement.
+
+[This is a starting-point draft, not legal advice. Be specific about exactly what usage rights Client is getting (full ownership vs. a license, and for what uses) — vague usage terms are a common source of disputes — and have counsel review for a high-value commission.]`,
+  },
+  {
+    name: "Web Design Agreement", genre: "Creative & Media", tier: "everyday", reviewNeeded: false,
+    desc: "Hires a designer or developer to design and/or build a website, covering scope, revisions, delivery, and post-launch support.",
+    keywords: "web design website development build revisions hosting support",
+    body: `WEB DESIGN AGREEMENT
+
+This Agreement is entered into as of [DATE] by and between [CLIENT NAME] ("Client") and [DESIGNER NAME] ("Designer"), under which Designer will design and/or build a website for Client.
+
+This document covers a website project — what's being built, how many rounds of feedback are included, who handles hosting and the domain, and what support (if any) comes after launch.
+
+WHEN TO USE THIS: Use this for a defined website design/build project. WHEN NOT TO USE THIS: If this is an ongoing retainer for continuous website maintenance rather than a defined build project, consider a services agreement with recurring terms instead.
+
+1. SCOPE OF WORK
+Designer will design and/or build a website for Client with the following scope: [DESCRIBE — e.g., number of pages, key features, platform/CMS].
+
+2. TIMELINE
+Work will begin on [START DATE], with the website delivered/launched by [LAUNCH DATE], subject to Client providing requested content and feedback on time.
+
+3. COMPENSATION
+Client will pay Designer $[AMOUNT], payable [SCHEDULE — e.g., 50% deposit, 50% on launch, or milestone-based].
+
+4. REVISIONS
+This engagement includes up to [NUMBER] rounds of revisions. Additional revisions, or work outside the original scope, will be billed at [RATE] or require a written change order.
+
+5. HOSTING AND DOMAIN
+[DESCRIBE WHO OWNS/PAYS FOR HOSTING AND THE DOMAIN NAME — these should typically be registered in Client's own name/account, not Designer's, so Client isn't locked out later].
+
+6. [OPTIONAL] POST-LAUNCH SUPPORT
+(Include this section if support/maintenance after launch is included or available.) For [PERIOD] after launch, Designer will [DESCRIBE SUPPORT INCLUDED — e.g., fix bugs related to the original build at no charge]. Support beyond that period is available at [RATE], or under a separate agreement.
+
+7. OWNERSHIP
+Upon full payment, Client owns the final website (excluding any third-party licensed elements, such as stock images or themes, which remain subject to their own licenses). Designer retains ownership of any pre-existing tools, code libraries, or templates used to build it, and may reuse those in future projects.
+
+8. GOVERNING LAW
+This Agreement is governed by the laws of the State of [STATE].
+
+9. SIGNATURES
+By signing below (or electronically consenting), both parties agree to be bound by the terms of this Agreement.
+
+[This is a starting-point draft, not legal advice. Make sure hosting and domain accounts are registered in Client's name from the start — recovering access from a designer who disappears or disputes payment can be a real practical problem — and have counsel review for a high-value build.]`,
+  },
+  {
+    name: "Video Production Agreement", genre: "Creative & Media", tier: "everyday", reviewNeeded: false,
+    desc: "Hires a videographer or production company to produce a video, covering scope, shoot days, revisions, and usage rights.",
+    keywords: "video production videographer shoot editing usage rights",
+    body: `VIDEO PRODUCTION AGREEMENT
+
+This Agreement is entered into as of [DATE] by and between [CLIENT NAME] ("Client") and [PRODUCER NAME] ("Producer"), under which Producer will produce a video for Client.
+
+This document covers a video project from shoot through final delivery — what's being filmed, how many days that takes, how many rounds of edits are included, and what Client can do with the finished video.
+
+WHEN TO USE THIS: Use this for a defined video production project (a commercial, event video, product video, etc.). WHEN NOT TO USE THIS: If this is ongoing content creation rather than one defined production, consider a services agreement with recurring terms, or Pact's Social Media Management Agreement if the video work is specifically for social content.
+
+1. SCOPE OF WORK
+Producer will produce a video covering: [DESCRIBE PROJECT — e.g., concept, length, style].
+
+2. SHOOT DAYS AND SCHEDULE
+Filming will take place on [NUMBER] day(s), on or around [DATE(S)], at [LOCATION(S)]. The finished video will be delivered by [DELIVERY DATE].
+
+3. COMPENSATION
+Client will pay Producer $[AMOUNT], payable [SCHEDULE — e.g., 50% deposit, 50% on delivery].
+
+4. REVISIONS
+This engagement includes up to [NUMBER] rounds of edits/revisions. Additional revisions beyond that will be billed at [RATE] or require a written change order.
+
+5. DELIVERY
+Producer will deliver the final video in [FORMAT/RESOLUTION], along with [RAW FOOTAGE / PROJECT FILES, IF INCLUDED — state clearly if these are NOT included, since raw footage is often kept by the production company unless specified].
+
+6. USAGE RIGHTS
+Upon full payment, Client receives [DESCRIBE SCOPE — e.g., full ownership of the final video / a license to use it for (DESCRIBE PURPOSES, e.g., marketing, social media, broadcast)].
+
+7. [OPTIONAL] TALENT AND LOCATION RELEASES
+(Include this section if people or private locations will appear on camera.) Client is responsible for obtaining any required releases from people appearing on camera and permission for any private filming location, unless Producer agrees in writing to handle this.
+
+8. CREDIT
+[DESCRIBE WHETHER AND HOW PRODUCER IS CREDITED IN THE FINISHED VIDEO, IF AT ALL.]
+
+9. GOVERNING LAW
+This Agreement is governed by the laws of the State of [STATE].
+
+10. SIGNATURES
+By signing below (or electronically consenting), both parties agree to be bound by the terms of this Agreement.
+
+[This is a starting-point draft, not legal advice. Be clear up front about whether raw footage is included in delivery and exactly what usage rights Client is getting — these are common sources of dispute — and have counsel review for a high-value production, and use Pact's Model Release Agreement for anyone appearing on camera.]`,
+  },
+  {
+    name: "Social Media Management Agreement", genre: "Creative & Media", tier: "everyday", reviewNeeded: false,
+    desc: "Engages a person or agency to manage a client's social media accounts for a fee, with the client retaining account ownership.",
+    keywords: "social media management posting content strategy agency",
+    body: `SOCIAL MEDIA MANAGEMENT AGREEMENT
+
+This Agreement is entered into as of [DATE] by and between [CLIENT NAME] ("Client") and [MANAGER NAME] ("Manager"), under which Manager will manage Client's social media accounts.
+
+This document covers ongoing social media management — posting, engagement, and strategy across specific platforms — while making clear that Client always owns the underlying accounts, even though Manager is operating them.
+
+WHEN TO USE THIS: Use this for an ongoing engagement to manage a client's existing social media presence. WHEN NOT TO USE THIS: If this is a one-time video or content creation project rather than ongoing account management, use a Video Production Agreement, Commission Artwork Agreement, or similar project-based template instead.
+
+1. SCOPE OF SERVICES
+Manager will manage Client's accounts on: [LIST PLATFORMS], including [DESCRIBE — e.g., content creation, posting schedule of (FREQUENCY), audience engagement/responses, basic performance reporting].
+
+2. COMPENSATION
+Client will pay Manager $[AMOUNT] per [MONTH/PROJECT], payable [SCHEDULE].
+
+3. CONTENT APPROVAL
+[CHOOSE ONE: Manager will post content without prior approval, consistent with the brand guidelines Client provides. / Manager will submit content to Client for approval before posting, and Client will respond within (NUMBER) business days.]
+
+4. ACCOUNT OWNERSHIP AND ACCESS
+Client owns all social media accounts covered by this Agreement. Manager is granted access solely to perform the services above, and will provide Client all account credentials/access information upon request or at the end of this Agreement. Manager will not create new accounts in Client's name without Client's prior written approval.
+
+5. [OPTIONAL] ADVERTISING SPEND
+(Include this section if Manager will also manage paid ad spend on Client's behalf.) Manager may also manage paid advertising on the platforms above, up to a monthly budget of $[AMOUNT] approved in advance by Client, billed [DESCRIBE — e.g., passed through at cost, or with a management fee of (PERCENTAGE)].
+
+6. BRAND GUIDELINES
+Manager will follow Client's brand voice and guidelines as provided, and will not post content that is defamatory, infringing, or otherwise likely to expose Client to legal or reputational risk.
+
+7. TERM AND TERMINATION
+This Agreement runs [MONTH-TO-MONTH / FOR A FIXED TERM OF (PERIOD)], and either party may terminate it on [NOTICE PERIOD] written notice.
+
+8. GOVERNING LAW
+This Agreement is governed by the laws of the State of [STATE].
+
+9. SIGNATURES
+By signing below (or electronically consenting), both parties agree to be bound by the terms of this Agreement.
+
+[This is a starting-point draft, not legal advice. Make sure Client — not Manager — is the actual registered owner/admin of every account from the start, so Client never loses access to its own accounts if the relationship ends on bad terms, and have counsel review before authorizing any significant ad spend.]`,
+  },
 ];
 
 function buildBody(t) {
@@ -3407,6 +3819,16 @@ const TEMPLATE_CONTENT_ADDITIONS = [
   "Trademark / Content License Agreement",
   "Website/App Terms of Service",
   "Privacy Policy",
+  "Producer Agreement",
+  "Session Musician Agreement",
+  "Artist Management Agreement",
+  "Booking Agent Agreement",
+  "Mixing and Mastering Agreement",
+  "Music Work-for-Hire Agreement",
+  "Commission Artwork Agreement",
+  "Web Design Agreement",
+  "Video Production Agreement",
+  "Social Media Management Agreement",
 ];
 
 function applyTemplateContentUpdates(db) {

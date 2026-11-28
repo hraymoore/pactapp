@@ -1553,6 +1553,255 @@ By signing below (or electronically consenting), Seller accepts this Purchase Or
 
 [This is a starting-point draft, not legal advice. If a master agreement already governs this vendor relationship, make sure this Purchase Order's terms don't conflict with it, and have counsel review for a high-value order.]`,
   },
+
+  // ---- Letters ----
+  {
+    name: "Letter of Intent", genre: "Letters", tier: "starter", reviewNeeded: false,
+    desc: "A non-binding outline of the key terms two parties are negotiating before committing to a full agreement.",
+    keywords: "letter of intent loi preliminary negotiation deal terms",
+    body: `LETTER OF INTENT
+
+This Letter of Intent ("LOI") is entered into as of [DATE] by and between [PARTY A NAME] ("Party A") and [PARTY B NAME] ("Party B") to outline the key terms under discussion for [DESCRIBE PROPOSED TRANSACTION OR RELATIONSHIP].
+
+This document summarizes where negotiations currently stand so both sides can confirm they're aligned before spending time and money on a full agreement. It is not the final contract — a definitive agreement still needs to be drafted, negotiated, and signed.
+
+WHEN TO USE THIS: Use this when you and another party have agreed on the broad shape of a deal and want to put the key terms in writing before drafting a full contract. WHEN NOT TO USE THIS: Don't use this if you intend the terms below to be fully binding right now — use the actual agreement instead, since calling something an "LOI" while treating it as final can create confusion about what you actually agreed to.
+
+1. NON-BINDING EFFECT
+Except for Sections [BINDING SECTION NUMBERS, e.g. 2 and 3] below, this LOI is a non-binding statement of current intent only. Neither party is obligated to proceed to a final agreement, and either party may walk away from the proposed transaction at any time before signing a definitive agreement, for any reason.
+
+2. KEY TERMS UNDER DISCUSSION
+The parties are discussing a transaction with the following general terms: [DESCRIBE KEY TERMS — e.g., price, scope, timeline, parties' roles]. These terms are a starting point for negotiation and are expected to change before any final agreement is signed.
+
+3. [OPTIONAL] EXCLUSIVITY
+(Include this section only if one party wants the other to pause talks with competing counterparties while this LOI is pending.) For [NUMBER] days from the date of this LOI, [PARTY NAME] will not negotiate with any other party regarding [DESCRIBE SUBJECT MATTER].
+
+4. [OPTIONAL] CONFIDENTIALITY
+(Include this section only if the parties are sharing sensitive information during negotiations.) Each party agrees to keep the other's non-public information shared during these discussions confidential, and to use it only to evaluate the proposed transaction.
+
+5. TIMELINE
+The parties intend to negotiate and sign a definitive agreement by [TARGET DATE], though this date is an expectation, not a binding deadline, unless stated otherwise above.
+
+6. COSTS
+Unless otherwise agreed in writing, each party will bear its own costs (including legal and advisory fees) in connection with these discussions, whether or not a final agreement is reached.
+
+7. GOVERNING LAW
+This LOI is governed by the laws of the State of [STATE], without regard to conflict-of-law principles.
+
+8. SIGNATURES
+By signing below (or electronically consenting), both parties confirm this reflects their current understanding and intent, subject to the non-binding effect described in Section 1.
+
+[This is a starting-point draft, not legal advice. Be explicit about which sections (if any) are binding — vague LOIs are a common source of later disputes — and have counsel review before signing anything tied to a high-value deal.]`,
+  },
+  {
+    name: "Memorandum of Understanding", genre: "Letters", tier: "starter", reviewNeeded: false,
+    desc: "A non-binding statement of mutual understanding between two or more parties about how they plan to work together.",
+    keywords: "mou memorandum understanding partnership collaboration nonprofit",
+    body: `MEMORANDUM OF UNDERSTANDING
+
+This Memorandum of Understanding ("MOU") is entered into as of [DATE] by and between [PARTY A NAME] and [PARTY B NAME] (together, the "Parties") to describe their shared understanding of how they intend to work together on [DESCRIBE PURPOSE OR PROJECT].
+
+This document records what the Parties currently agree on regarding roles, expectations, and cooperation. It is meant to guide a working relationship, not to create enforceable legal obligations, unless the Parties specifically say otherwise.
+
+WHEN TO USE THIS: Use this when two or more organizations (or individuals) want to document a cooperative relationship — who does what, how decisions get made, how resources are shared — without creating a binding commercial contract. WHEN NOT TO USE THIS: Don't use this if money is changing hands for specific deliverables, or if you need enforceable obligations — use a services agreement or other binding contract instead.
+
+1. NON-BINDING EFFECT
+Except for Section [BINDING SECTION NUMBER, if any] below, this MOU reflects the Parties' current intentions and does not create legally binding obligations. Either Party may end its participation at any time by giving the other Party written notice.
+
+2. PURPOSE
+The Parties intend to work together toward: [DESCRIBE SHARED GOAL OR PROJECT].
+
+3. ROLES AND RESPONSIBILITIES
+Each Party's intended role is as follows: [PARTY A NAME] will [DESCRIBE]; [PARTY B NAME] will [DESCRIBE].
+
+4. RESOURCES AND CONTRIBUTIONS
+Each Party intends to contribute the following toward the shared purpose: [DESCRIBE RESOURCES, STAFF TIME, FUNDING, OR OTHER CONTRIBUTIONS, IF ANY].
+
+5. [OPTIONAL] BINDING COMMITMENTS
+(Include this section only if the Parties want specific commitments — such as confidentiality or a funding pledge — to actually be enforceable.) Notwithstanding Section 1, the following commitments ARE binding on the Parties: [DESCRIBE, e.g., confidentiality obligations, a specific funding amount].
+
+6. COMMUNICATION AND REVIEW
+The Parties will check in on this MOU's progress [FREQUENCY — e.g., quarterly] and may update it by mutual written agreement.
+
+7. TERM
+This MOU begins on [START DATE] and continues until [END DATE / UNTIL EITHER PARTY WITHDRAWS / UNTIL THE PURPOSE IS ACCOMPLISHED].
+
+8. GOVERNING LAW
+To the extent any provision of this MOU is found to be binding, it is governed by the laws of the State of [STATE].
+
+9. SIGNATURES
+By signing below (or electronically consenting), both Parties confirm this reflects their shared understanding as of the date above.
+
+[This is a starting-point draft, not legal advice. If you want any part of this relationship to be enforceable, say so explicitly in Section 5 and have counsel review that language before signing.]`,
+  },
+  {
+    name: "Letter of Direction", genre: "Letters", tier: "starter", reviewNeeded: true,
+    desc: "A signed instruction directing another party — such as a bank or escrow agent — to take a specific action like releasing funds or transferring an asset.",
+    keywords: "letter of direction instruction escrow funds transfer release",
+    body: `LETTER OF DIRECTION
+
+This Letter of Direction is issued by [DIRECTING PARTY NAME] ("Directing Party") to [RECIPIENT NAME] ("Recipient") as of [DATE], instructing Recipient to take the action described below.
+
+This is a signed instruction telling someone holding money, property, or authority on your behalf — like an escrow agent, bank, or business partner — exactly what to do with it. It's meant to create a clear, dated record of the instruction, not to replace any account agreement or escrow agreement already in place with the Recipient.
+
+WHEN TO USE THIS: Use this when you need a clear, signed paper trail instructing someone to release funds, transfer an asset, or redirect a payment on your behalf. WHEN NOT TO USE THIS: Don't use this as a substitute for the Recipient's own required forms (many banks and escrow companies require their specific form for security reasons) — check with the Recipient first about what form they'll actually accept.
+
+1. INSTRUCTION
+Directing Party instructs Recipient to: [DESCRIBE THE SPECIFIC ACTION — e.g., release $[AMOUNT] from escrow account [NUMBER] to [PAYEE NAME], or transfer [ASSET DESCRIPTION] to [RECIPIENT OF ASSET]].
+
+2. TIMING
+Recipient should carry out this instruction [IMMEDIATELY / ON OR AFTER (DATE) / UPON (CONDITION)].
+
+3. [OPTIONAL] CONDITIONS
+(Include this section only if the instruction depends on something happening first.) This instruction is effective only if [DESCRIBE CONDITION — e.g., both parties have signed the closing documents].
+
+4. AUTHORITY
+Directing Party confirms having full authority to give this instruction regarding the funds, property, or account described above.
+
+5. REVOCATION
+This instruction remains in effect until carried out or until Directing Party revokes it in writing. Recipient should not act on a revoked instruction.
+
+6. RELIANCE
+Recipient may rely on this Letter of Direction as written and is not responsible for confirming Directing Party's underlying reasons for giving it.
+
+7. GOVERNING LAW
+This Letter of Direction is governed by the laws of the State of [STATE].
+
+8. SIGNATURES
+By signing below (or electronically consenting), Directing Party confirms the instruction above and Recipient's reliance on it.
+
+[This is a starting-point draft, not legal advice. Confirm with the Recipient (bank, escrow company, etc.) that they will accept a letter in this form before relying on it, and have counsel review before using it for a high-value transfer.]`,
+  },
+  {
+    name: "Loan-Out Services Agreement", genre: "Letters", tier: "everyday", reviewNeeded: true,
+    desc: "An agreement where a performer or contractor provides services through their own personal-services company rather than as an individual.",
+    keywords: "loan-out loanout personal services corporation entertainment talent",
+    body: `LOAN-OUT SERVICES AGREEMENT
+
+This Loan-Out Services Agreement is entered into as of [DATE] by and between [LOAN-OUT COMPANY NAME] ("Loan-Out Company"), [LOAN-OUT COMPANY'S] personal-services company for [INDIVIDUAL'S NAME] ("Individual"), and [HIRING PARTY NAME] ("Hiring Party").
+
+This agreement is used when someone performs services (common in entertainment, consulting, or other personal-services work) through their own company instead of being hired directly as an individual. Hiring Party pays the Loan-Out Company, which in turn pays and employs the Individual.
+
+WHEN TO USE THIS: Use this when an individual has formed their own company specifically to provide their personal services, and that company — not the individual directly — is entering into the deal with the Hiring Party. WHEN NOT TO USE THIS: Don't use this if the individual is being hired directly in their own name — use a standard services or employment agreement instead, since loan-out structures carry their own tax and legal considerations.
+
+1. SERVICES
+Loan-Out Company will furnish the services of Individual to perform: [DESCRIBE SERVICES — e.g., acting, consulting, creative direction] (the "Services"), on the schedule described in [EXHIBIT / SECTION].
+
+2. WARRANTY OF AUTHORITY
+Loan-Out Company warrants that: (a) it has an exclusive agreement with Individual authorizing it to furnish Individual's services as described in this Agreement; (b) Individual is available to perform the Services during the engagement period; and (c) Individual will comply with the terms of this Agreement as if Individual were a direct party to it.
+
+3. COMPENSATION
+Hiring Party will pay Loan-Out Company [AMOUNT/RATE AND SCHEDULE] for the Services. Loan-Out Company, not Hiring Party, is responsible for paying Individual and withholding any applicable taxes from that payment.
+
+4. INDEPENDENT CONTRACTOR STATUS
+Loan-Out Company is an independent contractor of Hiring Party, not an employee, agent, or partner. Nothing in this Agreement creates an employment relationship between Hiring Party and Individual.
+
+5. [OPTIONAL] EXCLUSIVITY
+(Include this section only if Hiring Party needs Individual's services exclusively during the engagement.) During the term of this Agreement, Loan-Out Company will not furnish Individual's services of the type described in Section 1 to any other party without Hiring Party's prior written consent.
+
+6. CREDIT AND APPROVALS
+(If applicable) Individual will receive credit as follows: [DESCRIBE CREDIT, IF ANY]. Any approvals Individual is entitled to (e.g., over use of likeness, final cut) are described in [EXHIBIT / SECTION].
+
+7. TERM AND TERMINATION
+This Agreement runs from [START DATE] through [END DATE / COMPLETION OF SERVICES], and may be terminated earlier by either party on [NUMBER] days' written notice for [DESCRIBE GROUNDS, e.g., Individual's unavailability or material breach].
+
+8. INDEMNIFICATION
+Loan-Out Company will indemnify Hiring Party for any breach of the warranty in Section 2, including any claim that Loan-Out Company lacked authority to furnish Individual's services.
+
+9. GOVERNING LAW
+This Agreement is governed by the laws of the State of [STATE].
+
+10. SIGNATURES
+By signing below (or electronically consenting), Loan-Out Company and Hiring Party agree to be bound by the terms of this Agreement, and Loan-Out Company confirms Individual's agreement to perform the Services as described.
+
+[This is a starting-point draft, not legal advice. Loan-out arrangements carry state-specific tax, labor, and (in entertainment work) guild/union implications — have counsel review before use.]`,
+  },
+  {
+    name: "Demand Letter", genre: "Letters", tier: "everyday", reviewNeeded: true,
+    desc: "A formal letter demanding payment or corrective action, with a stated deadline and the consequences of not complying.",
+    keywords: "demand letter collection payment owed default notice",
+    body: `DEMAND LETTER
+
+NOT LEGAL ADVICE: This is a template for a formal demand, not legal advice about your specific situation. A demand letter is often the step right before a lawsuit or formal dispute — have a licensed attorney in your state review this before you send it, especially for anything beyond a small, straightforward amount.
+
+This letter is from [SENDER NAME] ("Sender") to [RECIPIENT NAME] ("Recipient"), dated [DATE], demanding that Recipient take the action described below.
+
+This is a formal, written demand — not a casual request — meant to put the Recipient on clear notice of what Sender wants, by when, and what may happen if they don't comply. Sending one can be a required or strategically useful step before pursuing a claim further.
+
+WHEN TO USE THIS: Use this when you've already tried to resolve something directly and need a formal, documented demand before considering further action (such as small claims court or hiring a collections agency). WHEN NOT TO USE THIS: Don't use this for your first attempt at resolving a simple misunderstanding — try a direct conversation first — and don't send one over a large or legally complex matter without a lawyer's review, since an inaccurate or overreaching demand letter can hurt your position later.
+
+1. BACKGROUND
+[DESCRIBE THE UNDERLYING SITUATION — e.g., the agreement or events giving rise to the demand, dates, and amounts involved, in factual, non-exaggerated terms].
+
+2. DEMAND
+Sender demands that Recipient, no later than [DEADLINE DATE]: [DESCRIBE THE SPECIFIC ACTION DEMANDED — e.g., pay $[AMOUNT], return [PROPERTY], or correct (DESCRIBE)].
+
+3. BASIS FOR THE DEMAND
+This demand is based on: [DESCRIBE THE AGREEMENT, LAW, OR OBLIGATION THE RECIPIENT IS BELIEVED TO HAVE VIOLATED].
+
+4. [OPTIONAL] SUPPORTING DOCUMENTATION
+(Include this section if you're attaching proof.) Copies of [DESCRIBE DOCUMENTS — e.g., the invoice, signed agreement, correspondence] are enclosed in support of this demand.
+
+5. CONSEQUENCES OF NON-COMPLIANCE
+If Recipient does not comply by the deadline above, Sender may pursue further action, which may include [DESCRIBE — e.g., filing a claim in small claims court, referring the matter to an attorney, or other lawful remedies available to Sender].
+
+6. RESERVATION OF RIGHTS
+Nothing in this letter waives any of Sender's rights or remedies, all of which are expressly reserved.
+
+7. RESPONSE
+Please direct any response to this letter to [SENDER CONTACT INFORMATION] by the deadline stated above.
+
+8. SIGNATURE
+Sincerely,
+
+[SENDER NAME]
+[SENDER TITLE, IF APPLICABLE]
+
+[This is a starting-point draft, not legal advice. Review every factual claim for accuracy before sending — an inaccurate demand letter can undermine your position — and have a licensed attorney in your state review it, especially before demanding a specific dollar amount or legal consequence.]`,
+  },
+  {
+    name: "Cease-and-Desist Letter", genre: "Letters", tier: "everyday", reviewNeeded: true,
+    desc: "A formal letter demanding that the recipient stop a specific activity, such as infringement or harassment, with a deadline and stated consequences.",
+    keywords: "cease and desist stop infringement harassment violation notice",
+    body: `CEASE-AND-DESIST LETTER
+
+NOT LEGAL ADVICE: This is a template for a formal cease-and-desist demand, not legal advice about your specific situation. These letters are often sent right before legal action and can themselves carry legal risk if the underlying claim is wrong — have a licensed attorney in your state review this before you send it.
+
+This letter is from [SENDER NAME] ("Sender") to [RECIPIENT NAME] ("Recipient"), dated [DATE], demanding that Recipient immediately stop the activity described below.
+
+This is a formal written demand that someone stop doing something specific — like using your trademark, copying your content, or violating the terms of an agreement — rather than a casual complaint. It puts the Recipient on clear, dated notice.
+
+WHEN TO USE THIS: Use this when you have a good-faith, factually supportable basis to believe someone is infringing your rights or violating an agreement, and you want to formally demand they stop before pursuing further action. WHEN NOT TO USE THIS: Don't send this over a claim you're not confident is accurate — a baseless cease-and-desist letter can expose the sender to its own liability (for example, for bad-faith claims or, in some areas like trademark/copyright, for "overreach") — get it reviewed first.
+
+1. BACKGROUND
+[DESCRIBE THE ACTIVITY AT ISSUE — e.g., the specific use, statements, or conduct Sender objects to, with dates and specifics].
+
+2. BASIS FOR THIS DEMAND
+Sender believes this activity violates: [DESCRIBE — e.g., Sender's trademark/copyright rights, a specific agreement between the parties, or applicable law].
+
+3. DEMAND
+Sender demands that Recipient immediately cease and desist from: [DESCRIBE THE SPECIFIC ACTIVITY TO STOP], and confirm in writing by [DEADLINE DATE] that Recipient has done so.
+
+4. [OPTIONAL] ADDITIONAL REMEDIAL ACTION
+(Include this section if you're asking for more than just stopping — e.g., removing content, returning materials.) In addition to ceasing the activity described above, Sender also demands that Recipient: [DESCRIBE — e.g., remove the infringing content, destroy copies, issue a correction].
+
+5. CONSEQUENCES OF NON-COMPLIANCE
+If Recipient does not comply by the deadline above, Sender may pursue further legal action, which may include seeking an injunction, damages, or other remedies available under applicable law.
+
+6. RESERVATION OF RIGHTS
+Nothing in this letter waives any of Sender's rights or remedies, all of which are expressly reserved.
+
+7. RESPONSE
+Please direct any response to this letter to [SENDER CONTACT INFORMATION] by the deadline stated above.
+
+8. SIGNATURE
+Sincerely,
+
+[SENDER NAME]
+[SENDER TITLE, IF APPLICABLE]
+
+[This is a starting-point draft, not legal advice. Confirm every factual and legal claim with counsel before sending — cease-and-desist letters sent on a weak or inaccurate basis can create liability for the sender — and have a licensed attorney in your state review it first.]`,
+  },
 ];
 
 function buildBody(t) {
@@ -1660,6 +1909,12 @@ const TEMPLATE_CONTENT_ADDITIONS = [
   "Change Order",
   "Statement of Work",
   "Purchase Order",
+  "Letter of Intent",
+  "Memorandum of Understanding",
+  "Letter of Direction",
+  "Loan-Out Services Agreement",
+  "Demand Letter",
+  "Cease-and-Desist Letter",
 ];
 
 function applyTemplateContentUpdates(db) {

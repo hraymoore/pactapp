@@ -1460,7 +1460,7 @@
         try {
           await apiJson(`/api/contracts/${editingId}/attachments/reference`, {
             method: "POST",
-            body: JSON.stringify({ referenceFormId: Number(btn.dataset.attachForm) }),
+            body: JSON.stringify({ referenceFormId: btn.dataset.attachForm }),
           });
           await renderAttachments();
           btn.textContent = "Attached ✓";

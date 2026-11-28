@@ -68,8 +68,11 @@
         <input id="formSearch" type="text" placeholder="Search forms — try “contractor”, “employee”, “1099”…">
       </div>
     </div>
-    <div class="filter-row" id="agencyFilterRow">
+    <div class="filter-row" id="agencyFilterRow" style="margin-bottom:10px;">
       <button class="chip active" data-agency="All">All Agencies</button>
+    </div>
+    <div class="filter-row" id="categoryFilterRow">
+      <button class="chip active" data-category="All">All Categories</button>
     </div>
     <p id="resultCount" style="font-size:0.85rem;margin:-6px 0 20px;"></p>
     <div class="grid grid-3" id="formGrid"></div>
@@ -99,6 +102,7 @@
 <script src="js/app.js"></script>
 <script>
   let CURRENT_AGENCY = "All";
+  let CURRENT_CATEGORY = "All";
   let CURRENT_QUERY = "";
 
   function debounce(fn, wait) {
@@ -124,10 +128,29 @@
     });
   }
 
+  function renderCategoryFilters(categories) {
+    const row = document.getElementById("categoryFilterRow");
+    categories.forEach(c => {
+      const chip = document.createElement("button");
+      chip.className = "chip";
+      chip.dataset.category = c;
+      chip.textContent = c;
+      row.appendChild(chip);
+    });
+    row.addEventListener("click", (e) => {
+      if (!e.target.classList.contains("chip")) return;
+      row.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+      e.target.classList.add("active");
+      CURRENT_CATEGORY = e.target.dataset.category;
+      renderGrid();
+    });
+  }
+
   async function renderGrid() {
     const grid = document.getElementById("formGrid");
     const params = new URLSearchParams();
     if (CURRENT_AGENCY !== "All") params.set("agency", CURRENT_AGENCY);
+    if (CURRENT_CATEGORY !== "All") params.set("category", CURRENT_CATEGORY);
     if (CURRENT_QUERY) params.set("q", CURRENT_QUERY);
     const { forms } = await apiJson(`/api/reference-forms?${params.toString()}`);
 
@@ -147,9 +170,9 @@
         </div>
         <div class="icon icon-gold">&#128196;</div>
         <h3 style="font-size:1.05rem;">${f.name}</h3>
-        <p style="font-size:0.88rem;">${f.description}</p>
-        <p style="font-size:0.76rem;color:var(--silver);margin:-4px 0 10px;">${formatVerified(f.last_verified)}</p>
-        <a href="${f.official_url}" target="_blank" rel="noopener" class="btn btn-ghost-dark btn-sm">View on ${f.agency === "IRS" ? "IRS.gov" : f.agency === "USCIS" ? "USCIS.gov" : "official site"} &rarr;</a>
+        <p style="font-size:0.88rem;">${f.shortDescription}</p>
+        <p style="font-size:0.76rem;color:var(--silver);margin:-4px 0 10px;">${formatVerified(f.lastVerified)}</p>
+        <a href="${f.officialUrl}" target="_blank" rel="noopener" class="btn btn-ghost-dark btn-sm">View on ${f.agency === "IRS" ? "IRS.gov" : f.agency === "USCIS" ? "USCIS.gov" : "official site"} &rarr;</a>
       </div>`).join("");
   }
 
@@ -161,8 +184,12 @@
   }
 
   (async () => {
-    const { agencies } = await apiJson("/api/reference-forms/agencies");
+    const [{ agencies }, { categories }] = await Promise.all([
+      apiJson("/api/reference-forms/agencies"),
+      apiJson("/api/reference-forms/categories"),
+    ]);
     renderAgencyFilters(agencies);
+    renderCategoryFilters(categories);
 
     const searchInput = document.getElementById("formSearch");
     searchInput.addEventListener("input", debounce(() => {

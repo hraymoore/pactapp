@@ -2,6 +2,7 @@ const db = require("../db");
 const { sendMail, mailerConfigured } = require("./mailer");
 const { logAudit } = require("./signing");
 const { logArchiveAudit } = require("./archive");
+const { isReminderEnabled } = require("./calendar-reminder-prefs");
 
 // Fires once per threshold crossed, not once per fixed window — a daily
 // job checks "is this subject's date within N days and have we not yet
@@ -91,7 +92,7 @@ function runReminderSweep() {
       type: "contract",
       rows: db
         .prepare(
-          `SELECT c.id, c.name, c.expires_at, c.auto_renews, u.name as owner_name, u.email as owner_email FROM contracts c
+          `SELECT c.id, c.name, c.expires_at, c.auto_renews, u.id as owner_user_id, u.name as owner_name, u.email as owner_email FROM contracts c
            JOIN users u ON u.id = c.owner_id
            WHERE c.expires_at IS NOT NULL`
         )
@@ -101,7 +102,7 @@ function runReminderSweep() {
       type: "archive_item",
       rows: db
         .prepare(
-          `SELECT a.id, a.title as name, a.expiration_date as expires_at, a.auto_renews, u.name as owner_name, u.email as owner_email FROM archive_items a
+          `SELECT a.id, a.title as name, a.expiration_date as expires_at, a.auto_renews, u.id as owner_user_id, u.name as owner_name, u.email as owner_email FROM archive_items a
            JOIN users u ON u.id = a.owner_user_id
            WHERE a.expiration_date IS NOT NULL AND a.deleted_at IS NULL`
         )
@@ -125,6 +126,8 @@ function runReminderSweep() {
         (intervalDays) => remaining <= intervalDays && !hasReminderBeenSent(type, row.id, intervalDays)
       );
       if (applicable.length === 0) continue;
+      // The Compliance Calendar's per-item "turn off" switch (B7).
+      if (!isReminderEnabled(row.owner_user_id, type, row.id)) continue;
       const intervalDays = Math.min(...applicable);
 
       sendMail({

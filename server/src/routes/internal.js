@@ -36,4 +36,9 @@ router.post("/run-archive-purge", requireInternalSecret, (req, res) => {
   res.json({ ok: true, ...run() });
 });
 
+router.post("/run-compliance-reminders", requireInternalSecret, (req, res) => {
+  const { run } = require("../../scripts/send-compliance-reminders");
+  res.json({ ok: true, ...run() });
+});
+
 module.exports = router;

@@ -1,0 +1,132 @@
+[
+  {
+    "id": "1099-nec-due",
+    "title": "File Form 1099-NEC",
+    "description": "File Form 1099-NEC with the IRS and furnish a copy to each contractor you paid $2,000 or more for services in the year, by January 31.",
+    "relatedFormId": "1099-nec",
+    "recurrence": { "month": 1, "day": 31 },
+    "source": "https://www.irs.gov/forms-pubs/about-form-1099-nec",
+    "lastVerified": "2026-11-28",
+    "notes": "If January 31 falls on a weekend or legal holiday, the deadline moves to the next business day — this calendar shows the plain January 31 date; confirm the exact date for the filing year with the IRS."
+  },
+  {
+    "id": "w2-due",
+    "title": "File Form W-2",
+    "description": "File W-2s with the Social Security Administration and furnish a copy to each employee, by January 31.",
+    "relatedFormId": "w2",
+    "recurrence": { "month": 1, "day": 31 },
+    "source": "https://www.ssa.gov/employer/filing.htm",
+    "lastVerified": "2026-11-28",
+    "notes": "If January 31 falls on a weekend or legal holiday, the deadline moves to the next business day."
+  },
+  {
+    "id": "940-annual-due",
+    "title": "File Form 940 (annual FUTA return)",
+    "description": "File Form 940 to report and pay federal unemployment (FUTA) tax for the prior year, by January 31. If every FUTA deposit was made on time and in full, the filing window extends to February 10.",
+    "relatedFormId": "940",
+    "recurrence": { "month": 1, "day": 31 },
+    "source": "https://www.irs.gov/taxtopics/tc759",
+    "lastVerified": "2026-11-28",
+    "notes": "If January 31 falls on a weekend or legal holiday, the deadline moves to the next business day."
+  },
+  {
+    "id": "941-q1-due",
+    "title": "File Form 941 — Quarter 1",
+    "description": "File Form 941 for wages paid January–March, by April 30. If every deposit was made on time and in full, the filing window extends to May 10.",
+    "relatedFormId": "941",
+    "recurrence": { "month": 4, "day": 30 },
+    "source": "https://www.irs.gov/businesses/small-businesses-self-employed/employment-tax-due-dates",
+    "lastVerified": "2026-11-28",
+    "notes": "If the due date falls on a weekend or legal holiday, the deadline moves to the next business day."
+  },
+  {
+    "id": "941-q2-due",
+    "title": "File Form 941 — Quarter 2",
+    "description": "File Form 941 for wages paid April–June, by July 31. If every deposit was made on time and in full, the filing window extends to August 10.",
+    "relatedFormId": "941",
+    "recurrence": { "month": 7, "day": 31 },
+    "source": "https://www.irs.gov/businesses/small-businesses-self-employed/employment-tax-due-dates",
+    "lastVerified": "2026-11-28",
+    "notes": "If the due date falls on a weekend or legal holiday, the deadline moves to the next business day."
+  },
+  {
+    "id": "941-q3-due",
+    "title": "File Form 941 — Quarter 3",
+    "description": "File Form 941 for wages paid July–September, by October 31. If every deposit was made on time and in full, the filing window extends to November 10.",
+    "relatedFormId": "941",
+    "recurrence": { "month": 10, "day": 31 },
+    "source": "https://www.irs.gov/businesses/small-businesses-self-employed/employment-tax-due-dates",
+    "lastVerified": "2026-11-28",
+    "notes": "If the due date falls on a weekend or legal holiday, the deadline moves to the next business day."
+  },
+  {
+    "id": "941-q4-due",
+    "title": "File Form 941 — Quarter 4",
+    "description": "File Form 941 for wages paid October–December, by January 31 of the following year. If every deposit was made on time and in full, the filing window extends to February 10.",
+    "relatedFormId": "941",
+    "recurrence": { "month": 1, "day": 31 },
+    "source": "https://www.irs.gov/businesses/small-businesses-self-employed/employment-tax-due-dates",
+    "lastVerified": "2026-11-28",
+    "notes": "If the due date falls on a weekend or legal holiday, the deadline moves to the next business day."
+  },
+  {
+    "id": "1040-es-q1-due",
+    "title": "Pay Q1 estimated tax",
+    "description": "Pay estimated tax on income from January 1–March 31, by April 15.",
+    "relatedFormId": "1040-es",
+    "recurrence": { "month": 4, "day": 15 },
+    "source": "https://www.irs.gov/node/19296",
+    "lastVerified": "2026-11-28",
+    "notes": "If the due date falls on a weekend or legal holiday, the payment is on time if made the next business day."
+  },
+  {
+    "id": "1040-es-q2-due",
+    "title": "Pay Q2 estimated tax",
+    "description": "Pay estimated tax on income from April 1–May 31, by June 15.",
+    "relatedFormId": "1040-es",
+    "recurrence": { "month": 6, "day": 15 },
+    "source": "https://www.irs.gov/node/19296",
+    "lastVerified": "2026-11-28",
+    "notes": "If the due date falls on a weekend or legal holiday, the payment is on time if made the next business day."
+  },
+  {
+    "id": "1040-es-q3-due",
+    "title": "Pay Q3 estimated tax",
+    "description": "Pay estimated tax on income from June 1–August 31, by September 15.",
+    "relatedFormId": "1040-es",
+    "recurrence": { "month": 9, "day": 15 },
+    "source": "https://www.irs.gov/node/19296",
+    "lastVerified": "2026-11-28",
+    "notes": "If the due date falls on a weekend or legal holiday, the payment is on time if made the next business day."
+  },
+  {
+    "id": "1040-es-q4-due",
+    "title": "Pay Q4 estimated tax",
+    "description": "Pay estimated tax on income from September 1–December 31, by January 15 of the following year.",
+    "relatedFormId": "1040-es",
+    "recurrence": { "month": 1, "day": 15 },
+    "source": "https://www.irs.gov/node/19296",
+    "lastVerified": "2026-11-28",
+    "notes": "If the due date falls on a weekend or legal holiday, the payment is on time if made the next business day."
+  },
+  {
+    "id": "ar-annual-franchise-report-due",
+    "title": "File Arkansas Annual Franchise Tax Report",
+    "description": "Arkansas LLCs and corporations file this report and pay the flat franchise tax, by May 1 each year. No extensions are available.",
+    "relatedFormId": "ar-annual-franchise-report",
+    "recurrence": { "month": 5, "day": 1 },
+    "source": "https://www.sos.arkansas.gov/business-commercial-services-bcs/franchise-tax",
+    "lastVerified": "2026-11-28",
+    "notes": "Sources disagree on whether a weekend/holiday shifts this date — confirm with the Arkansas Secretary of State if May 1 falls on one."
+  },
+  {
+    "id": "tx-franchise-tax-report-due",
+    "title": "File Texas Franchise Tax Report",
+    "description": "Texas business entities file this report through the Comptroller's Webfile system, by May 15 each year.",
+    "relatedFormId": "tx-franchise-tax",
+    "recurrence": { "month": 5, "day": 15 },
+    "source": "https://comptroller.texas.gov/taxes/franchise/",
+    "lastVerified": "2026-11-28",
+    "notes": "If May 15 falls on a weekend or legal holiday, the deadline moves to the next business day."
+  }
+]

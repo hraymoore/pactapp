@@ -2470,6 +2470,251 @@ By signing below (or electronically consenting), both parties agree to be bound 
 
 [This is a starting-point draft, not legal advice. Delete any module you don't need before using this document. Pet, smoking, and guest policies can interact with fair housing, disability (service/support animal), and local law — have counsel review before relying on this Addendum, especially for the Pet Policy Module.]`,
   },
+
+  // ---- Construction (B4 expansion of the existing Construction & Trades genre) ----
+  {
+    name: "Conditional Waiver and Release on Progress Payment", genre: "Construction & Trades", tier: "everyday", reviewNeeded: true,
+    desc: "Waives lien rights for a specific progress payment, but only once that payment actually clears.",
+    keywords: "conditional lien waiver progress payment release construction",
+    body: `CONDITIONAL WAIVER AND RELEASE ON PROGRESS PAYMENT
+
+This document waives a contractor, subcontractor, or supplier's lien rights for a specific progress payment — but only once that payment actually clears. If the payment doesn't clear, this waiver has no effect.
+
+WHEN TO USE THIS: Use this when you're being paid for a progress payment (not the final one) and want to give the paying party a waiver they can rely on, while protecting yourself in case the check bounces or the payment is reversed. WHEN NOT TO USE THIS: If you've already confirmed the payment cleared and want to give an immediate, no-strings waiver, use the Unconditional Waiver and Release on Progress Payment instead. If this is the project's final payment, use the final-payment version of this waiver instead.
+
+This Conditional Waiver and Release is given as of [DATE] by [CLAIMANT NAME] ("Claimant") in connection with the project at [PROJECT ADDRESS] (the "Project"), regarding a progress payment from [PAYING PARTY NAME] ("Paying Party").
+
+1. PAYMENT COVERED
+This waiver applies only to the progress payment in the amount of $[AMOUNT], covering work and/or materials furnished through [THROUGH DATE] (the "Payment").
+
+2. CONDITIONAL RELEASE
+Upon Claimant's actual receipt of payment in full for the Payment described above, Claimant releases any mechanic's lien, stop notice, or bond claim rights against the Project to the extent of the Payment only. If the Payment is not actually received — for example, if a check is returned unpaid — this release has no effect and Claimant's rights are fully preserved.
+
+3. NOT A FULL RELEASE
+This waiver does NOT release Claimant's rights for: (a) retention being withheld from this Payment, if any; (b) extras, change orders, or other amounts not yet billed; or (c) any future payment, including the final payment.
+
+4. [OPTIONAL] TEXAS/ARKANSAS STATUTORY FORM NOTE
+(Include this section as a reminder when the Project is in a state with its own required lien waiver wording.) Texas law (Property Code Chapter 53) prescribes specific statutory language for a valid conditional waiver and release in some circumstances; Arkansas does not mandate an identical statutory form but has its own lien-notice and lien-filing deadlines. Confirm which applies to the Project's location before relying on this document as written.
+
+5. SIGNATURES
+By signing below (or electronically consenting), Claimant confirms this Conditional Waiver and Release is accurate and given voluntarily.
+
+[This is a starting-point draft, not legal advice. Several states — Texas most notably — require lien waivers to use specific statutory wording to be valid; using the wrong form can make a waiver ineffective or, worse, leave you without the lien protection you thought you had. Confirm the Project's state requirements and have counsel review before relying on this document for a high-value payment.]`,
+  },
+  {
+    name: "Unconditional Waiver and Release on Progress Payment", genre: "Construction & Trades", tier: "everyday", reviewNeeded: true,
+    desc: "Immediately waives lien rights for a specific progress payment already confirmed received — no payment-clearing condition attached.",
+    keywords: "unconditional lien waiver progress payment release construction",
+    body: `UNCONDITIONAL WAIVER AND RELEASE ON PROGRESS PAYMENT
+
+This document immediately waives a contractor, subcontractor, or supplier's lien rights for a specific progress payment — with no condition attached. Because it takes effect right away, it should only be signed once the payment has actually been received and confirmed (for example, a check that has cleared, not one still in transit).
+
+WHEN TO USE THIS: Use this only after you've actually confirmed the progress payment cleared, when the paying party needs an unconditional waiver on file. WHEN NOT TO USE THIS: If the payment hasn't cleared yet, use the Conditional Waiver and Release on Progress Payment instead — signing this one before payment clears gives up your lien rights for that amount even if the payment later fails.
+
+This Unconditional Waiver and Release is given as of [DATE] by [CLAIMANT NAME] ("Claimant") in connection with the project at [PROJECT ADDRESS] (the "Project"), regarding a progress payment from [PAYING PARTY NAME] ("Paying Party").
+
+1. PAYMENT COVERED
+Claimant confirms having actually received payment in full in the amount of $[AMOUNT], covering work and/or materials furnished through [THROUGH DATE] (the "Payment").
+
+2. UNCONDITIONAL RELEASE
+Claimant unconditionally and immediately releases any mechanic's lien, stop notice, or bond claim rights against the Project to the extent of the Payment described above, effective upon signing — regardless of any later issue with how the Payment was made.
+
+3. NOT A FULL RELEASE
+This waiver does NOT release Claimant's rights for: (a) retention being withheld from this Payment, if any; (b) extras, change orders, or other amounts not yet billed; or (c) any future payment, including the final payment.
+
+4. [OPTIONAL] TEXAS/ARKANSAS STATUTORY FORM NOTE
+(Include this section as a reminder when the Project is in a state with its own required lien waiver wording.) Texas law (Property Code Chapter 53) prescribes specific statutory language for a valid unconditional waiver and release in some circumstances; Arkansas does not mandate an identical statutory form but has its own lien-notice and lien-filing deadlines. Confirm which applies to the Project's location before relying on this document as written.
+
+5. SIGNATURES
+By signing below (or electronically consenting), Claimant confirms having actually received the Payment described above and that this Unconditional Waiver and Release is given voluntarily.
+
+[This is a starting-point draft, not legal advice. An unconditional waiver gives up your lien rights immediately, with no safety net if payment fails — never sign one before confirming the payment actually cleared. Several states, especially Texas, also require specific statutory wording for a valid waiver — confirm the Project's state requirements and have counsel review before relying on this document.]`,
+  },
+  {
+    name: "Conditional Waiver and Release on Final Payment", genre: "Construction & Trades", tier: "everyday", reviewNeeded: true,
+    desc: "Waives all remaining lien rights on a project in exchange for final payment, but only once that final payment actually clears.",
+    keywords: "conditional lien waiver final payment release construction",
+    body: `CONDITIONAL WAIVER AND RELEASE ON FINAL PAYMENT
+
+This document waives a contractor, subcontractor, or supplier's remaining lien rights on a project in exchange for the final payment that closes it out — but only once that final payment actually clears. If it doesn't clear, this waiver has no effect.
+
+WHEN TO USE THIS: Use this when you're receiving the last payment on a project and want to give the paying party a waiver they can rely on, while protecting yourself in case that final check bounces. WHEN NOT TO USE THIS: If you've already confirmed the final payment cleared, use the Unconditional Waiver and Release on Final Payment instead. If this is a progress payment, not the final one, use the progress-payment version instead.
+
+This Conditional Waiver and Release is given as of [DATE] by [CLAIMANT NAME] ("Claimant") in connection with the project at [PROJECT ADDRESS] (the "Project"), regarding the final payment from [PAYING PARTY NAME] ("Paying Party").
+
+1. PAYMENT COVERED
+This waiver applies to the final payment in the amount of $[AMOUNT], which represents full and final payment for all work and/or materials Claimant furnished to the Project through [THROUGH DATE] (the "Final Payment").
+
+2. CONDITIONAL RELEASE
+Upon Claimant's actual receipt of the Final Payment in full, Claimant releases any and all mechanic's lien, stop notice, or bond claim rights against the Project. If the Final Payment is not actually received — for example, if a check is returned unpaid — this release has no effect and Claimant's rights are fully preserved.
+
+3. [OPTIONAL] CARVE-OUT FOR DISPUTED EXTRAS
+(Include this section only if there's a specific unresolved item Claimant does NOT intend to release.) This release does not cover the following disputed or unbilled item(s), which Claimant expressly reserves: [DESCRIBE — e.g., a specific pending change order].
+
+4. [OPTIONAL] TEXAS/ARKANSAS STATUTORY FORM NOTE
+(Include this section as a reminder when the Project is in a state with its own required lien waiver wording.) Texas law (Property Code Chapter 53) prescribes specific statutory language for a valid conditional waiver and release on final payment in some circumstances; Arkansas does not mandate an identical statutory form but has its own lien-notice and lien-filing deadlines. Confirm which applies to the Project's location before relying on this document as written.
+
+5. SIGNATURES
+By signing below (or electronically consenting), Claimant confirms this Conditional Waiver and Release is accurate and given voluntarily.
+
+[This is a starting-point draft, not legal advice. A final-payment waiver gives up ALL remaining lien rights on the project — make sure every amount you're owed is actually included in the Final Payment (or carved out in Section 3) before signing. Several states, especially Texas, also require specific statutory wording for a valid waiver — confirm the Project's state requirements and have counsel review before relying on this document.]`,
+  },
+  {
+    name: "Unconditional Waiver and Release on Final Payment", genre: "Construction & Trades", tier: "everyday", reviewNeeded: true,
+    desc: "Immediately and permanently waives all remaining lien rights on a project, for use only after the final payment is confirmed received.",
+    keywords: "unconditional lien waiver final payment release construction",
+    body: `UNCONDITIONAL WAIVER AND RELEASE ON FINAL PAYMENT
+
+This document immediately and permanently waives a contractor, subcontractor, or supplier's remaining lien rights on a project, in exchange for final payment. Because it closes out lien rights on the whole project with no condition attached, it should only be signed after the final payment has actually been received and confirmed.
+
+WHEN TO USE THIS: Use this only after you've actually confirmed the final payment cleared, when the paying party needs an unconditional, final close-out waiver on file. WHEN NOT TO USE THIS: If the final payment hasn't cleared yet, use the Conditional Waiver and Release on Final Payment instead — this document gives up all remaining lien rights on the project immediately, with no recourse if the payment later fails.
+
+This Unconditional Waiver and Release is given as of [DATE] by [CLAIMANT NAME] ("Claimant") in connection with the project at [PROJECT ADDRESS] (the "Project"), regarding the final payment from [PAYING PARTY NAME] ("Paying Party").
+
+1. PAYMENT COVERED
+Claimant confirms having actually received the final payment in full, in the amount of $[AMOUNT], representing full and final payment for all work and/or materials Claimant furnished to the Project through [THROUGH DATE] (the "Final Payment").
+
+2. UNCONDITIONAL RELEASE
+Claimant unconditionally and immediately releases any and all mechanic's lien, stop notice, or bond claim rights against the Project, effective upon signing — regardless of any later issue with how the Final Payment was made.
+
+3. [OPTIONAL] CARVE-OUT FOR DISPUTED EXTRAS
+(Include this section only if there's a specific unresolved item Claimant does NOT intend to release.) This release does not cover the following disputed or unbilled item(s), which Claimant expressly reserves: [DESCRIBE — e.g., a specific pending change order].
+
+4. [OPTIONAL] TEXAS/ARKANSAS STATUTORY FORM NOTE
+(Include this section as a reminder when the Project is in a state with its own required lien waiver wording.) Texas law (Property Code Chapter 53) prescribes specific statutory language for a valid unconditional waiver and release on final payment in some circumstances; Arkansas does not mandate an identical statutory form but has its own lien-notice and lien-filing deadlines. Confirm which applies to the Project's location before relying on this document as written.
+
+5. SIGNATURES
+By signing below (or electronically consenting), Claimant confirms having actually received the Final Payment described above and that this is Claimant's full and final release of lien rights against the Project.
+
+[This is a starting-point draft, not legal advice. This waiver gives up ALL remaining lien rights on the project, immediately and permanently — never sign it before confirming the final payment actually cleared, and make sure every amount owed is included or carved out first. Several states, especially Texas, also require specific statutory wording for a valid waiver — confirm the Project's state requirements and have counsel review before relying on this document.]`,
+  },
+  {
+    name: "Preliminary Notice (Notice to Owner)", genre: "Construction & Trades", tier: "everyday", reviewNeeded: true,
+    desc: "An early notice a contractor, subcontractor, or supplier sends to preserve lien rights on a project.",
+    keywords: "preliminary notice notice to owner lien rights construction deadline",
+    body: `PRELIMINARY NOTICE (NOTICE TO OWNER)
+
+This document is an early, formal notice that a contractor, subcontractor, or supplier sends to a property owner (and sometimes the general contractor) to preserve lien rights — informing them that the sender is furnishing labor or materials to a project. Sending it is often a required first step to later being able to file a valid lien if you don't get paid.
+
+WHEN TO USE THIS: Use this early — many states require it within a specific, often short, number of days after you first furnish labor or materials to a project. Don't wait until you have a payment problem to send it; by then it may be too late. WHEN NOT TO USE THIS: If you're the general contractor with a direct contract with the owner, some states don't require (or treat differently) a preliminary notice from you — confirm your state's rule for your specific role on the project before assuming this applies to you.
+
+This Preliminary Notice is given as of [DATE] by [SENDER NAME] ("Sender") to [OWNER NAME] ("Owner") [AND, IF APPLICABLE, GENERAL CONTRACTOR NAME], regarding the project at [PROJECT ADDRESS] (the "Project").
+
+1. NOTICE OF FURNISHING
+Sender is furnishing or has agreed to furnish the following labor, services, equipment, or materials to the Project: [DESCRIBE SCOPE], under a contract with [NAME OF PARTY SENDER CONTRACTED WITH — e.g., the general contractor].
+
+2. ESTIMATED VALUE
+The estimated total value of what Sender is furnishing to the Project is $[AMOUNT], which may change as work progresses.
+
+3. PURPOSE OF THIS NOTICE
+This notice is sent to preserve Sender's right to file a mechanic's lien or make a bond claim against the Project if Sender is not paid, as allowed under applicable law. This notice is not a claim that Sender has not been paid, and does not mean a dispute currently exists.
+
+4. [OPTIONAL] FIRST DATE OF FURNISHING
+(Include this section if your state's deadline runs from the date you first furnished labor/materials.) Sender first furnished labor or materials to the Project on [DATE], which may be relevant to the deadline for this notice under applicable law.
+
+5. CONTACT FOR FUTURE NOTICES
+Future notices regarding this Project and Sender's claim rights should be sent to: [SENDER'S MAILING ADDRESS / CONTACT].
+
+6. SIGNATURES
+This is a formal notice rather than a new agreement to sign, but recording acknowledgment of receipt is good practice: by signing below (or electronically consenting), Owner acknowledges receipt of this Preliminary Notice.
+
+[This is a starting-point draft, not legal advice. Preliminary notice deadlines, required recipients, and required content vary significantly by state and are often strictly enforced — missing the deadline can permanently bar your lien rights for a project. Confirm your state's specific requirements (and consider sending by a method that proves delivery) before relying on this document, and have counsel review for a high-value project.]`,
+  },
+  {
+    name: "Notice to Proceed", genre: "Construction & Trades", tier: "starter", reviewNeeded: false,
+    desc: "A formal notice authorizing a contractor to begin work, starting the contract and schedule clock.",
+    keywords: "notice to proceed start work schedule authorization construction",
+    body: `NOTICE TO PROCEED
+
+This document is a formal notice from an owner or general contractor authorizing a contractor to begin work on a project. It officially starts the clock on the contract's schedule and deadlines.
+
+WHEN TO USE THIS: Use this when a construction contract is signed but work shouldn't start until a specific trigger — like permits, financing, or site readiness — is confirmed, and you want a clear, dated record of exactly when the schedule clock started. WHEN NOT TO USE THIS: If your contract already says work starts on a fixed calendar date with no need for a separate authorization, you may not need this document at all.
+
+This Notice to Proceed is given as of [DATE] by [OWNER/GC NAME] ("Issuing Party") to [CONTRACTOR NAME] ("Contractor"), under the contract dated [CONTRACT DATE] for the project at [PROJECT ADDRESS] (the "Project").
+
+1. AUTHORIZATION TO PROCEED
+Issuing Party authorizes Contractor to begin work on the Project effective [START DATE] (the "Commencement Date").
+
+2. SCHEDULE
+The Commencement Date starts the schedule under the contract. Contractor's substantial completion date is [DATE], or [NUMBER] days from the Commencement Date, as set out in the contract.
+
+3. [OPTIONAL] CONDITIONS SATISFIED
+(Include this section if the contract required specific conditions — e.g., permits, financing — to be met before work could start.) Issuing Party confirms the following conditions have been satisfied, clearing the way for work to begin: [DESCRIBE — e.g., permits issued, site access confirmed].
+
+4. NO OTHER CHANGES
+This Notice does not change any other term of the contract between the parties.
+
+5. SIGNATURES
+This is a formal notice rather than a new agreement to sign, but recording acknowledgment is good practice: by signing below (or electronically consenting), Contractor acknowledges receipt of this Notice to Proceed and confirms the Commencement Date above.
+
+[This is a starting-point draft, not legal advice. Make sure the Commencement Date and schedule here match what the underlying contract actually requires, and have counsel review for a high-value project.]`,
+  },
+  {
+    name: "Punch List", genre: "Construction & Trades", tier: "starter", reviewNeeded: false,
+    desc: "A structured checklist of specific items to complete or correct before a construction project is considered finished.",
+    keywords: "punch list completion checklist construction defects final",
+    body: `PUNCH LIST
+
+This is a structured checklist — not a narrative contract — listing the specific, usually minor, items that still need to be completed or corrected before a construction project is considered fully finished.
+
+WHEN TO USE THIS: Use this near the end of a project to document exactly what's left to do, by whom, and to track when each item is actually completed. WHEN NOT TO USE THIS: This checklist doesn't replace the underlying construction contract — use it alongside a Construction Contract or Subcontractor Agreement, not instead of one.
+
+Project: [PROJECT NAME/ADDRESS]      Date of Walkthrough: [DATE]
+Prepared By: [NAME]      Attendees: [NAMES/ROLES]
+
+1. ITEMS BY LOCATION / TRADE
+
+Location/Area: [E.G., "KITCHEN"]
+| Item Description | Trade Responsible | Target Date | Completed? (Y/N, Date) |
+[DESCRIBE EACH ITEM — e.g., "Touch-up paint on north wall" — Trade: Painting — Target: DATE — Completed: ]
+[Repeat rows and location headers as needed for each area/trade.]
+
+2. [OPTIONAL] PHOTOS/DOCUMENTATION
+(Include this section if photos are being used to document punch list items.) Photos of each item are attached/stored separately, referenced by item number above.
+
+3. COMPLETION CONFIRMATION
+As items are completed, the responsible trade should initial and date the "Completed?" column above. This punch list is considered closed out when all items are marked complete and confirmed by [OWNER/GC NAME].
+
+4. FINAL SIGN-OFF
+By signing below (or electronically consenting), the parties confirm all items on this Punch List have been completed to their satisfaction as of the date below, or that any remaining open item is specifically noted as an exception.
+
+Contractor Signature: ______________________      Date: __________
+Owner/GC Signature: ______________________      Date: __________
+
+[This is a starting-point draft, not legal advice. A clear, dated punch list with sign-off helps avoid disputes over what "finished" means on a project — but it doesn't by itself resolve warranty obligations or retention release terms, which are governed by the underlying contract and, in some states, specific statutes.]`,
+  },
+  {
+    name: "Certificate of Insurance Request", genre: "Construction & Trades", tier: "starter", reviewNeeded: false,
+    desc: "A request asking a contractor, subcontractor, or vendor to provide proof of specified insurance coverage before starting work.",
+    keywords: "certificate of insurance coi request coverage subcontractor construction",
+    body: `CERTIFICATE OF INSURANCE REQUEST
+
+This document is a request asking another party — commonly a subcontractor or vendor — to provide proof of insurance coverage meeting specific requirements before they start work on a project.
+
+WHEN TO USE THIS: Use this before work begins, to confirm a contractor, subcontractor, or vendor actually carries the insurance coverage your contract (or your own risk management practice) requires. WHEN NOT TO USE THIS: This request doesn't replace the insurance requirements that should already be written into your actual contract with that party — use this alongside those contract terms to collect the proof, not as a substitute for requiring the coverage in the first place.
+
+This Certificate of Insurance Request is sent as of [DATE] by [REQUESTING PARTY NAME] ("Requesting Party") to [RECIPIENT NAME] ("Recipient"), in connection with [PROJECT NAME/DESCRIPTION] (the "Project").
+
+1. REQUIRED COVERAGE
+Before starting work on the Project, Recipient must provide a current certificate of insurance showing the following coverage, at these minimum limits: [DESCRIBE — e.g., Commercial General Liability $[AMOUNT] per occurrence, Workers' Compensation as required by law, Auto Liability $[AMOUNT]].
+
+2. ADDITIONAL INSURED STATUS
+[CHOOSE ONE: Requesting Party must be named as an additional insured on Recipient's Commercial General Liability policy, as evidenced on the certificate. / No additional insured endorsement is required for this Project.]
+
+3. CERTIFICATE HOLDER AND DELIVERY
+The certificate should list [REQUESTING PARTY NAME AND ADDRESS] as certificate holder, and should be delivered to [CONTACT/EMAIL] no later than [DEADLINE — e.g., before work begins].
+
+4. [OPTIONAL] NOTICE OF CANCELLATION
+(Include this section if you want advance notice if Recipient's coverage lapses.) Recipient will provide Requesting Party at least [NUMBER] days' notice before any required policy is canceled or materially changed.
+
+5. CONSEQUENCE OF NON-COMPLIANCE
+Recipient may not begin work on the Project until a certificate meeting these requirements has been received and accepted by Requesting Party.
+
+6. SIGNATURES
+This is a request rather than a new agreement to sign, but recording acknowledgment is good practice: by signing below (or electronically consenting), Recipient acknowledges receipt of these insurance requirements.
+
+[This is a starting-point draft, not legal advice. Insurance requirements and additional-insured language should match what your actual contract and risk tolerance require — have your insurance advisor and counsel review the specific limits and endorsements for a high-value project.]`,
+  },
 ];
 
 function buildBody(t) {
@@ -2600,6 +2845,14 @@ const TEMPLATE_CONTENT_ADDITIONS = [
   "Farm and Ranch Lease Agreement",
   "Move-In / Move-Out Checklist",
   "Lease Addendum (Pet / Parking / Smoke-Free / Guest)",
+  "Conditional Waiver and Release on Progress Payment",
+  "Unconditional Waiver and Release on Progress Payment",
+  "Conditional Waiver and Release on Final Payment",
+  "Unconditional Waiver and Release on Final Payment",
+  "Preliminary Notice (Notice to Owner)",
+  "Notice to Proceed",
+  "Punch List",
+  "Certificate of Insurance Request",
 ];
 
 function applyTemplateContentUpdates(db) {

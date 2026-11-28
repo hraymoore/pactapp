@@ -51,7 +51,7 @@ router.get("/", (req, res) => {
   const where = clauses.length ? `WHERE ${clauses.join(" AND ")}` : "";
   const rows = db
     .prepare(
-      `SELECT id, name, genre, min_tier, description, keywords, state, ai_restricted FROM templates ${where} ORDER BY genre, name`
+      `SELECT id, name, genre, min_tier, description, keywords, state, ai_restricted, version, review_needed FROM templates ${where} ORDER BY genre, name`
     )
     .all(params);
   res.json({ templates: rows });

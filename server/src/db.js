@@ -584,6 +584,21 @@ for (const stmt of [
   // check, which only confirms the link still loads, not that the copy is
   // still accurate.
   "ALTER TABLE reference_forms ADD COLUMN last_verified TEXT",
+  // Per-template metadata for the B4 template-library expansion. `state`
+  // (added above) already covers rule 7's "states[] (or all)" concept —
+  // one row per state variant, same pattern as "Arkansas Residential Lease
+  // Agreement" vs the generic one — so it isn't duplicated here. `version`
+  // is a simple version string Pact bumps when a template's body changes
+  // in a way worth tracking; `review_needed` flags a template whose
+  // content depends enough on state law that a reader should have an
+  // attorney check it before relying on it in their state, separate from
+  // `ai_restricted` (which limits AI-assisted edits, not human review).
+  "ALTER TABLE templates ADD COLUMN version TEXT NOT NULL DEFAULT '1.0'",
+  "ALTER TABLE templates ADD COLUMN review_needed INTEGER NOT NULL DEFAULT 0",
+  // ISO date a human last reviewed this template's legal soundness —
+  // distinct from last_verified on reference_forms, which tracks an
+  // external agency's own page instead of Pact's own original wording.
+  "ALTER TABLE templates ADD COLUMN last_reviewed TEXT",
 ]) {
   try {
     db.exec(stmt);

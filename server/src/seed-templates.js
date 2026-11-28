@@ -1802,6 +1802,219 @@ Sincerely,
 
 [This is a starting-point draft, not legal advice. Confirm every factual and legal claim with counsel before sending — cease-and-desist letters sent on a weak or inaccurate basis can create liability for the sender — and have a licensed attorney in your state review it first.]`,
   },
+
+  // ---- Employment (joins the existing HR & Employment genre) ----
+  {
+    name: "Remote Work Agreement", genre: "HR & Employment", tier: "starter", reviewNeeded: false,
+    desc: "Sets expectations for an employee working remotely, including equipment, expenses, availability, and data security.",
+    keywords: "remote work from home telecommute equipment expenses availability",
+    body: `REMOTE WORK AGREEMENT
+
+This Remote Work Agreement is entered into as of [DATE] by and between [EMPLOYER NAME] ("Employer") and [EMPLOYEE NAME] ("Employee") to set expectations for Employee's remote work arrangement.
+
+This document spells out the practical details of working away from a company office — what equipment is provided, who pays for what, when Employee needs to be reachable, and how to keep company information secure outside the office. It supplements, rather than replaces, Employee's existing offer letter or employment agreement.
+
+WHEN TO USE THIS: Use this when an employee will work remotely some or all of the time and you want clear, written expectations around equipment, expenses, hours, and security. WHEN NOT TO USE THIS: Don't use this as a substitute for an actual employment agreement or offer letter — it only covers the remote-work logistics layered on top of that underlying relationship.
+
+1. WORK LOCATION
+Employee will perform work primarily from: [ADDRESS OR "ANY LOCATION EMPLOYEE CHOOSES, SUBJECT TO SECTION 5"]. Employee will notify Employer before changing their primary work location, including moving to a different state or country, since that can affect tax and legal obligations.
+
+2. EQUIPMENT
+Employer will provide: [LIST EQUIPMENT — e.g., laptop, monitor, software licenses]. Equipment provided by Employer remains Employer's property and must be returned on request or at the end of employment.
+
+3. EXPENSES
+[DESCRIBE WHICH EXPENSES EMPLOYER REIMBURSES — e.g., home internet, a portion of utilities — AND ANY REIMBURSEMENT PROCESS OR DOLLAR LIMIT]. Expenses not listed here are Employee's responsibility unless Employer agrees otherwise in writing.
+
+4. AVAILABILITY AND HOURS
+Employee is expected to be reachable and working during: [CORE HOURS OR SCHEDULE EXPECTATIONS], using [PRIMARY COMMUNICATION TOOLS — e.g., email, chat, video calls].
+
+5. [OPTIONAL] WORKING FROM ANOTHER STATE OR COUNTRY
+(Include this section only if Employee may work from a different jurisdiction than Employer's main office.) If Employee works from a state or country other than [EMPLOYER'S PRIMARY JURISDICTION], Employee will give Employer advance notice so Employer can address any resulting tax, benefits, or legal registration requirements.
+
+6. DATA SECURITY
+Employee will keep company information secure while working remotely, including: using only approved devices and networks for company work, keeping devices locked when unattended, and not storing company data on personal, unsecured devices or accounts, except as approved in writing.
+
+7. PRODUCTIVITY AND PERFORMANCE
+Employee remains subject to the same performance standards and expectations that would apply if working from Employer's office, and remote status does not change Employee's at-will status or other terms of employment unless stated otherwise in writing.
+
+8. ENDING THE ARRANGEMENT
+Employer may end or modify this remote work arrangement at any time, with [NOTICE PERIOD, IF ANY] notice, requiring Employee to work from a specified location going forward.
+
+9. GOVERNING LAW
+This Agreement is governed by the laws of the State of [STATE].
+
+10. SIGNATURES
+By signing below (or electronically consenting), both parties agree to be bound by the terms of this Agreement.
+
+[This is a starting-point draft, not legal advice. Remote work across state or national lines can trigger tax, payroll, and employment-law obligations in the employee's location — have counsel review before approving out-of-state or international remote work.]`,
+  },
+  {
+    name: "Internship Agreement", genre: "HR & Employment", tier: "everyday", reviewNeeded: true,
+    desc: "Sets the terms of a paid or unpaid internship, with a clear flag that unpaid arrangements carry real legal risk and need extra care.",
+    keywords: "internship intern unpaid paid student training program",
+    body: `INTERNSHIP AGREEMENT
+
+This Internship Agreement is entered into as of [DATE] by and between [COMPANY NAME] ("Company") and [INTERN NAME] ("Intern") to set the terms of Intern's internship with Company.
+
+This document covers what the internship involves, how long it lasts, and whether it's paid or unpaid. If unpaid, it also explains why the relationship is structured as a learning experience rather than a job.
+
+WHEN TO USE THIS: Use this for a defined-term internship, whether paid or unpaid, where the Intern is gaining training or experience. WHEN NOT TO USE THIS: Don't use the unpaid version of this template without legal review first — many jurisdictions apply a specific legal test to decide whether an "intern" is really an employee entitled to wages, and getting it wrong can create real wage-and-hour liability for Company.
+
+1. INTERNSHIP DESCRIPTION
+Intern will participate in [DESCRIBE THE INTERNSHIP PROGRAM AND LEARNING OBJECTIVES], under the supervision of [SUPERVISOR NAME/TITLE].
+
+2. TERM
+This internship runs from [START DATE] to [END DATE], and may end earlier by either party giving [NOTICE PERIOD, IF ANY].
+
+3. COMPENSATION
+[CHOOSE ONE AND COMPLETE:] (a) This is a PAID internship: Intern will be paid [RATE] for hours worked, subject to Company's standard payroll practices and applicable wage laws. (b) This is an UNPAID internship: Intern will receive no wages. Company and Intern confirm the internship is structured primarily for Intern's educational benefit, as described in Section 4, consistent with the legal standard that applies in Company's jurisdiction for treating an internship as unpaid.
+
+4. [OPTIONAL] UNPAID-INTERNSHIP BASIS
+(Include and complete this section only if the internship is unpaid — see the warning in Section 3(b) above.) This internship is primarily for Intern's benefit because: [DESCRIBE — e.g., the work closely resembles training Intern would receive in an educational environment, does not displace a paid employee's regular duties, and does not entitle Intern to a job at the end of the internship]. Company has reviewed this structure against the legal test that applies in its jurisdiction before offering this internship unpaid.
+
+5. ACADEMIC CREDIT
+(If applicable) Intern [IS / IS NOT] receiving academic credit for this internship through [SCHOOL/PROGRAM NAME].
+
+6. SCHEDULE
+Intern's expected schedule is [DESCRIBE HOURS/DAYS], subject to change by mutual agreement.
+
+7. NOT A JOB OFFER
+Nothing in this Agreement is a promise or guarantee of future employment with Company.
+
+8. CONFIDENTIALITY
+Intern will keep confidential any non-public Company information encountered during the internship, both during and after its term.
+
+9. GOVERNING LAW
+This Agreement is governed by the laws of the State of [STATE].
+
+10. SIGNATURES
+By signing below (or electronically consenting), both parties agree to be bound by the terms of this Agreement.
+
+[This is a starting-point draft, not legal advice. Whether an unpaid internship is legally permissible depends on a jurisdiction-specific test (for example, the U.S. Department of Labor's "primary beneficiary" test, or a state-specific standard) — have counsel confirm an unpaid structure is defensible in your jurisdiction before using Section 3(b)/4, and reconsider paying Intern if there's any doubt.]`,
+  },
+  {
+    name: "Volunteer Agreement", genre: "HR & Employment", tier: "everyday", reviewNeeded: false,
+    desc: "Sets expectations for an unpaid volunteer, including a liability waiver and confirmation that no employment relationship is created.",
+    keywords: "volunteer nonprofit unpaid waiver liability charity",
+    body: `VOLUNTEER AGREEMENT
+
+This Volunteer Agreement is entered into as of [DATE] by and between [ORGANIZATION NAME] ("Organization") and [VOLUNTEER NAME] ("Volunteer") to set the terms of Volunteer's unpaid volunteer work with Organization.
+
+This document confirms Volunteer is donating their time and effort without pay, describes what the role involves, and covers basic liability and safety expectations. It's meant for genuine volunteer work, not as a way to get free labor for what is really a job.
+
+WHEN TO USE THIS: Use this for a genuine volunteer role — commonly at a nonprofit, community group, or event — where the person is donating their time and not expecting pay. WHEN NOT TO USE THIS: Don't use this if the "volunteer" is actually doing the regular, ongoing work of a paid position, especially at a for-profit business — that can create real wage-law exposure, and a paid role or proper internship structure should be used instead.
+
+1. VOLUNTEER ROLE
+Volunteer will assist with: [DESCRIBE VOLUNTEER ACTIVITIES], under the direction of [SUPERVISOR/COORDINATOR NAME].
+
+2. NO COMPENSATION; NOT AN EMPLOYEE
+Volunteer understands and agrees that: (a) Volunteer will not receive wages, benefits, or other compensation for volunteering; (b) this Agreement does not create an employment relationship; and (c) Volunteer may stop volunteering, and Organization may end Volunteer's role, at any time, for any reason.
+
+3. SCHEDULE
+Volunteer's expected time commitment is [DESCRIBE — e.g., hours per week, specific event dates], which may be adjusted by mutual agreement.
+
+4. [OPTIONAL] EXPENSE REIMBURSEMENT
+(Include this section only if Organization will reimburse specific out-of-pocket costs.) Organization will reimburse Volunteer for the following pre-approved expenses: [DESCRIBE — e.g., mileage, approved supplies], submitted with receipts within [NUMBER] days.
+
+5. SAFETY AND CONDUCT
+Volunteer will follow Organization's safety rules and conduct guidelines, and will promptly report any injury, incident, or safety concern to [CONTACT].
+
+6. ASSUMPTION OF RISK AND RELEASE
+Volunteer understands that volunteer activities may carry some risk of injury or loss. To the fullest extent allowed by law, Volunteer releases Organization from liability for ordinary injuries or losses arising from Volunteer's activities, except where caused by Organization's gross negligence or intentional misconduct.
+
+7. CONFIDENTIALITY
+Volunteer will keep confidential any non-public information about Organization, its clients, or the people it serves, encountered while volunteering.
+
+8. GOVERNING LAW
+This Agreement is governed by the laws of the State of [STATE].
+
+9. SIGNATURES
+By signing below (or electronically consenting), both parties agree to be bound by the terms of this Agreement.
+
+[This is a starting-point draft, not legal advice. Liability-waiver language enforceability varies significantly by state, especially for activities with real physical risk — have counsel review Section 6 before use, particularly for any volunteer work involving physical activity, minors, or vulnerable populations.]`,
+  },
+  {
+    name: "Employee Invention Assignment Agreement", genre: "HR & Employment", tier: "everyday", reviewNeeded: true,
+    desc: "Assigns an employee's work-related inventions and IP to the employer, with a carve-out for inventions made entirely on the employee's own time.",
+    keywords: "invention assignment ip intellectual property patent employee",
+    body: `EMPLOYEE INVENTION ASSIGNMENT AGREEMENT
+
+This Employee Invention Assignment Agreement is entered into as of [DATE] by and between [EMPLOYER NAME] ("Employer") and [EMPLOYEE NAME] ("Employee").
+
+This document says that inventions and other intellectual property Employee creates as part of their job belong to Employer, not Employee personally. It also carves out inventions Employee makes entirely on their own time and without using Employer's resources, which in many states legally remain Employee's own.
+
+WHEN TO USE THIS: Use this when hiring or employing someone whose role may involve creating inventions, designs, software, or other intellectual property you need the company to own. WHEN NOT TO USE THIS: Don't use this to try to claim ownership over everything an employee ever creates — several states legally require the personal-time/no-company-resources carve-out in Section 3, and omitting it (or writing it too narrowly) can make the whole assignment unenforceable in those states.
+
+1. ASSIGNMENT OF INVENTIONS
+Employee assigns to Employer all right, title, and interest in any invention, discovery, design, work of authorship, or other intellectual property ("Invention") that Employee creates, alone or with others, during Employee's employment, if the Invention: (a) relates to Employer's actual or reasonably anticipated business, research, or development; (b) results from work Employee performed for Employer; or (c) was created using Employer's equipment, supplies, facilities, or confidential information.
+
+2. DISCLOSURE
+Employee will promptly disclose to Employer any Invention covered by Section 1 so Employer can determine its ownership rights.
+
+3. CARVE-OUT FOR INDEPENDENT INVENTIONS
+This Agreement does NOT apply to an Invention that Employee develops entirely on their own time, without using any of Employer's equipment, supplies, facilities, or confidential information, UNLESS that Invention either: (a) relates to Employer's business or actual or demonstrably anticipated research or development, or (b) results from work Employee performed for Employer. [STATE-SPECIFIC NOTE: several states, including California (Labor Code Section 2870), legally require this carve-out, and the exact wording of the exceptions in (a)-(b) must match that state's statute to be enforceable — confirm the wording for Employee's state before relying on this section.]
+
+4. ASSISTANCE WITH PROTECTION
+At Employer's request and expense, Employee will sign documents and otherwise reasonably assist Employer in obtaining and enforcing patents, copyrights, or other protection for an Invention assigned under Section 1, both during and after employment.
+
+5. [OPTIONAL] PRIOR INVENTIONS
+(Include this section only if Employee wants to list inventions they already owned before starting this job, to exclude them from this Agreement.) Employee has listed, in [EXHIBIT A], any invention Employee created before starting employment that Employee wants excluded from this Agreement. If no list is attached, Employee confirms there are no inventions to exclude.
+
+6. NOT AN EMPLOYMENT GUARANTEE
+This Agreement does not change Employee's at-will status or guarantee employment for any period.
+
+7. GOVERNING LAW
+This Agreement is governed by the laws of the State of [STATE].
+
+8. SIGNATURES
+By signing below (or electronically consenting), both parties agree to be bound by the terms of this Agreement.
+
+[This is a starting-point draft, not legal advice. The carve-out in Section 3 is legally required, in specific statutory wording, in several states (e.g., California, Washington, Illinois, Minnesota, Kansas, North Carolina, Delaware) — have counsel confirm and, if needed, adapt that wording for Employee's actual state before use.]`,
+  },
+  {
+    name: "Termination Letter", genre: "HR & Employment", tier: "starter", reviewNeeded: false,
+    desc: "A formal letter notifying an employee their employment is ending, covering last day, final pay, benefits, and return of company property.",
+    keywords: "termination letter layoff separation last day final pay",
+    body: `TERMINATION LETTER
+
+This letter is from [EMPLOYER NAME] ("Company") to [EMPLOYEE NAME] ("Employee"), dated [DATE], notifying Employee that their employment with Company is ending.
+
+This is a formal, written notice confirming the end of someone's employment and the practical details that go with it — last day, final pay, benefits, and returning company property. It's written in a plain, professional tone and does not admit any wrongdoing by either side.
+
+WHEN TO USE THIS: Use this to formally document the end of an employment relationship, whether the departure is voluntary, a layoff, or a for-cause termination. WHEN NOT TO USE THIS: Don't use this alone for a termination that may involve legal risk (such as a potential discrimination, retaliation, or whistleblower claim, or one involving a severance payment in exchange for a release) — have counsel review the letter and consider a separate severance agreement in those situations.
+
+1. NOTICE OF TERMINATION
+Employee's employment with Company will end effective [LAST DAY OF EMPLOYMENT] (the "Separation Date").
+
+2. REASON
+[CHOOSE ONE OR DESCRIBE BRIEFLY AND FACTUALLY: position elimination/layoff, performance, policy violation, voluntary resignation accepted, end of a fixed term, etc. Keep this factual and professional — avoid characterizations that could be disputed.]
+
+3. FINAL PAY
+Employee will receive final pay for all hours worked through the Separation Date, including any accrued and unused [PAID TIME OFF / VACATION, IF REQUIRED IN YOUR STATE], paid on [DATE], consistent with applicable law.
+
+4. BENEFITS
+Employee's [HEALTH/OTHER] benefits will end on [DATE]. Employee will separately receive information about any right to continue health coverage at their own cost, and about any other benefit continuation or conversion rights that may apply.
+
+5. RETURN OF COMPANY PROPERTY
+Employee must return all Company property — including [LIST: LAPTOP, KEYS, BADGE, DOCUMENTS, ETC.] — no later than the Separation Date or as otherwise instructed by Company.
+
+6. [OPTIONAL] SEVERANCE REFERENCE
+(Include this section only if Employee is also being offered severance under a separate agreement.) Company is separately offering Employee severance benefits, described in the enclosed Severance Agreement, which Employee should review before signing anything.
+
+7. ONGOING OBLIGATIONS
+Employee remains bound by any confidentiality, non-solicitation, or similar obligations in prior agreements with Company that survive the end of employment.
+
+8. CONTACT
+Questions about this letter or the separation process should be directed to [HR CONTACT NAME AND INFORMATION].
+
+9. SIGNATURE
+Sincerely,
+
+[SENDER NAME]
+[SENDER TITLE]
+
+[This is a starting-point draft, not legal advice. If there is any risk of a legal claim arising from this termination, or if severance is being offered in exchange for a release of claims, have counsel review this letter and any related severance agreement before it's sent.]`,
+  },
 ];
 
 function buildBody(t) {
@@ -1915,6 +2128,11 @@ const TEMPLATE_CONTENT_ADDITIONS = [
   "Loan-Out Services Agreement",
   "Demand Letter",
   "Cease-and-Desist Letter",
+  "Remote Work Agreement",
+  "Internship Agreement",
+  "Volunteer Agreement",
+  "Employee Invention Assignment Agreement",
+  "Termination Letter",
 ];
 
 function applyTemplateContentUpdates(db) {

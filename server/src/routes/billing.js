@@ -162,7 +162,11 @@ router.post("/checkout", requireAuth, async (req, res) => {
 // tier_expires_at (set in applyAnnualPass / the direct-mode fallback
 // below) is what scripts/send-annual-pass-reminders.js reads to remind
 // before, and downgrade to Free after, that window closes.
-const ANNUAL_PASS_PRICE_CENTS = { pro: 19900, business: 38900 };
+// Priced at ~15% off the monthly-equivalent annual total (standard SaaS
+// annual-discount range), not an arbitrary flat number — the old Enterprise
+// price ($389) worked out to a 64% discount off monthly billing, wildly out
+// of line with Professional's discount and with the rest of the market.
+const ANNUAL_PASS_PRICE_CENTS = { pro: 21900, business: 89900 };
 
 router.post("/checkout-annual", requireAuth, async (req, res) => {
   const { tier } = req.body || {};

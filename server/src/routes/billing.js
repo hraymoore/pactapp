@@ -28,7 +28,7 @@ const {
 // all, paid or not, so it's validated separately from TIER_PRICE_CENTS
 // rather than added to it as 0 (a falsy price would break the `!TIER_
 // PRICE_CENTS[tier]` unknown-tier check below).
-const TIER_PRICE_CENTS = { starter: 799, everyday: 1199, pro: 2099, business: 8999 };
+const TIER_PRICE_CENTS = { starter: 999, everyday: 1599, pro: 2799, business: 12999 };
 
 // Stripe requires the raw body for signature verification, so this route is
 // registered with express.raw() ahead of the global express.json() parser
@@ -162,11 +162,11 @@ router.post("/checkout", requireAuth, async (req, res) => {
 // tier_expires_at (set in applyAnnualPass / the direct-mode fallback
 // below) is what scripts/send-annual-pass-reminders.js reads to remind
 // before, and downgrade to Free after, that window closes.
-// Priced at ~15% off the monthly-equivalent annual total (standard SaaS
-// annual-discount range), not an arbitrary flat number — the old Enterprise
-// price ($389) worked out to a 64% discount off monthly billing, wildly out
-// of line with Professional's discount and with the rest of the market.
-const ANNUAL_PASS_PRICE_CENTS = { pro: 21900, business: 89900 };
+// Priced at ~15-17% off the monthly-equivalent annual total (standard SaaS
+// annual-discount range), recomputed off TIER_PRICE_CENTS whenever that
+// changes — keeping annual a fixed dollar figure while monthly rises would
+// silently widen the discount past what was ever intended.
+const ANNUAL_PASS_PRICE_CENTS = { pro: 27900, business: 129900 };
 
 router.post("/checkout-annual", requireAuth, async (req, res) => {
   const { tier } = req.body || {};

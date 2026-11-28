@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compliance Calendar — Pact</title>
+<meta name="description" content="A per-user calendar of deadlines derived from your contracts and packets: contractor and employee tax filings, quarterly payroll and estimated tax, state annual reports, lease renewals, and contract end dates — with email and in-app reminders you can turn off individually.">
+<link rel="canonical" href="https://www.pactappstore.com/calendar.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Pact">
+<meta property="og:title" content="Compliance Calendar — Pact">
+<meta property="og:description" content="A per-user calendar of deadlines derived from your contracts and packets.">
+<meta property="og:url" content="https://www.pactappstore.com/calendar.html">
+<meta property="og:image" content="https://www.pactappstore.com/static/brand/pact-og-card.png?v=2">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://www.pactappstore.com/static/brand/pact-og-card.png?v=2">
+<meta name="theme-color" content="#0b0c0f">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="/static/brand/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="/static/brand/favicon.ico?v=2" sizes="any">
+<link rel="icon" href="/static/brand/favicon-32.png?v=2" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/static/brand/apple-touch-icon.png?v=2">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="wrap">
+    <a href="index.html" class="brand"><img src="/static/brand/pact-logo.svg?v=2" alt="Pact" width="34" height="34"> Pact</a>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="templates.html">Templates</a>
+      <a href="forms.html">Forms</a>
+      <a href="packets.html">Packets</a>
+      <a href="document-requests.html">Requests</a>
+      <a href="calendar.html" class="active">Calendar</a>
+      <a href="pricing.html">Pricing</a>
+      <a href="features.html">Security &amp; AI</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+    </div>
+    <div class="nav-actions">
+      <div data-auth="out" style="display:flex;gap:12px;">
+        <a href="login.html" class="btn btn-ghost-dark btn-sm">Log In</a>
+        <a href="signup.html" class="btn btn-gold btn-sm">Create Profile</a>
+      </div>
+      <div data-auth="in" style="display:none;align-items:center;gap:12px;">
+        <span class="tier-pill" data-user-tier>Starter</span>
+        <a href="dashboard.html" class="avatar" data-user-avatar>P</a>
+      </div>
+    </div>
+    <button class="nav-toggle" aria-label="Menu">&#9776;</button>
+  </div>
+</nav>
+
+<header class="hero" style="padding:80px 0 50px;">
+  <div class="wrap">
+    <div class="eyebrow">Compliance Calendar</div>
+    <h1 style="max-width:700px;">Every deadline that matters to you, in one place</h1>
+    <p style="max-width:620px;">Pulled from your own contracts and the packets you've started: contractor and employee tax filings, quarterly payroll and estimated tax, state annual reports, lease renewals, and contract end dates. Each one links to the matching form. You get both an email reminder and this in-app view — turn either off per item.</p>
+  </div>
+</header>
+
+<section class="section" id="loggedOutSection" data-auth="out" style="display:none;padding-top:10px;">
+  <div class="wrap">
+    <div class="alert alert-ruby show">Create a free profile to see your Compliance Calendar.</div>
+    <a href="signup.html" class="btn btn-gold">Create Profile &rarr;</a>
+  </div>
+</section>
+
+<section class="section" data-auth="in" style="display:none;padding-top:10px;" id="mainSection">
+  <div class="wrap">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px;">
+      <h2 style="margin:0;">Upcoming</h2>
+      <div style="display:flex;gap:10px;">
+        <button class="chip active" data-horizon="30">Next 30 days</button>
+        <button class="chip" data-horizon="90">Next 90 days</button>
+        <button class="chip" data-horizon="all">Everything</button>
+      </div>
+    </div>
+    <div class="alert alert-ruby show" style="margin-bottom:20px;">Pact links to official forms for convenience. This is not tax or legal advice. Confirm which forms apply to you with a tax professional or attorney.</div>
+    <div id="calendarList"></div>
+    <p id="calendarEmptyState" style="display:none;color:var(--silver);">Nothing here yet — deadlines appear once you start a packet (like "Hire a Contractor") or set a contract's expiration date.</p>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div><div class="brand" style="margin-bottom:14px;"><img src="/static/brand/pact-logo.svg?v=2" alt="Pact" width="34" height="34"> Pact</div><p style="max-width:280px;">The contract platform built for how modern business actually gets agreed to.</p></div>
+      <div><h4>Product</h4><a href="templates.html">Templates</a><a href="forms.html">Tax &amp; Government Forms</a><a href="packets.html">Packets</a><a href="document-requests.html">Requests</a><a href="calendar.html">Calendar</a><a href="pricing.html">Pricing</a><a href="features.html">Security &amp; AI</a></div>
+      <div><h4>Company</h4><a href="about.html">About</a><a href="contact.html">Contact</a><a href="signup.html">Create a Profile</a><a href="login.html">Log In</a></div>
+      <div><h4>Legal</h4><a href="terms.html">Terms of Service</a><a href="privacy.html">Privacy Policy</a><a href="security.html">Security</a><a href="esignature-disclosure.html">e-Signature Disclosure</a></div>
+    </div>
+    <div class="footer-bottom"><span>&copy; 2026 Pact. All rights reserved.</span><span>Free &middot; Starter &middot; Everyday &middot; Professional &middot; Enterprise</span></div>
+  </div>
+</footer>
+
+<script src="js/app.js"></script>
+<script>
+  let CURRENT_USER = null;
+  let ALL_ITEMS = [];
+  let HORIZON = 30;
+
+  function groupLabel(daysUntil) {
+    if (daysUntil < 0) return "Overdue";
+    if (daysUntil <= 7) return "This week";
+    if (daysUntil <= 30) return "This month";
+    if (daysUntil <= 90) return "Next 90 days";
+    return "Later";
+  }
+
+  function itemIcon(itemType) {
+    return { contract: "&#128196;", archive_item: "&#128194;", compliance: "&#128197;" }[itemType] || "&#128197;";
+  }
+
+  async function toggleReminder(itemType, itemKey, enabled) {
+    try {
+      await apiJson("/api/calendar/reminder-prefs", { method: "PATCH", body: JSON.stringify({ itemType, itemKey, enabled }) });
+    } catch (err) {
+      alert(err.message);
+    }
+  }
+
+  function buildItemRow(item) {
+    const row = document.createElement("div");
+    row.className = "card";
+    row.style.marginBottom = "12px";
+    row.style.padding = "16px 20px";
+
+    const overdue = item.daysUntil < 0;
+    const dateLabel = overdue ? `${Math.abs(item.daysUntil)} day${Math.abs(item.daysUntil) === 1 ? "" : "s"} overdue` : `in ${item.daysUntil} day${item.daysUntil === 1 ? "" : "s"}`;
+
+    const linkHtml = item.linkUrl
+      ? item.itemType === "compliance"
+        ? `<a href="${item.linkUrl}" target="_blank" rel="noopener" class="btn btn-ghost-dark btn-sm">${item.linkLabel || "View form"} &rarr;</a>`
+        : `<a href="${item.linkUrl}" class="btn btn-ghost-dark btn-sm">${item.linkLabel || "Open"} &rarr;</a>`
+      : "";
+
+    const sourceHtml = item.itemType === "compliance"
+      ? `<p style="font-size:0.78rem;color:var(--silver);margin:6px 0 0;">Verified ${item.lastVerified} &middot; <a href="${item.source}" target="_blank" rel="noopener" style="color:var(--silver);">Source</a>${item.viaPacketName ? ` &middot; via packet "${item.viaPacketName}"` : ""}</p>`
+      : "";
+
+    row.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;">
+        <div style="flex:1;min-width:220px;">
+          <span style="margin-right:8px;">${itemIcon(item.itemType)}</span>
+          <strong>${item.title}</strong>
+          <span class="mini-tag" style="margin-left:8px;${overdue ? "border-color:var(--ruby);color:var(--ruby-bright);" : ""}">${dateLabel}</span>
+          <p style="font-size:0.85rem;color:var(--silver);margin:6px 0 0;">${item.date}${item.description ? " — " + item.description : ""}</p>
+          ${sourceHtml}
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          ${linkHtml}
+          <label style="display:flex;align-items:center;gap:6px;font-weight:400;font-size:0.8rem;white-space:nowrap;">
+            <input type="checkbox" data-reminder-toggle ${item.remindersEnabled ? "checked" : ""}> Remind me
+          </label>
+        </div>
+      </div>`;
+
+    row.querySelector("[data-reminder-toggle]").addEventListener("change", (e) => {
+      toggleReminder(item.itemType, item.key, e.target.checked);
+    });
+
+    return row;
+  }
+
+  function render() {
+    const list = document.getElementById("calendarList");
+    list.innerHTML = "";
+    const filtered = HORIZON === "all" ? ALL_ITEMS : ALL_ITEMS.filter((i) => i.daysUntil <= HORIZON);
+    document.getElementById("calendarEmptyState").style.display = filtered.length ? "none" : "";
+
+    let currentGroup = null;
+    filtered.forEach((item) => {
+      const group = groupLabel(item.daysUntil);
+      if (group !== currentGroup) {
+        currentGroup = group;
+        const heading = document.createElement("h3");
+        heading.textContent = group;
+        heading.style.marginTop = "22px";
+        heading.style.fontSize = "1rem";
+        list.appendChild(heading);
+      }
+      list.appendChild(buildItemRow(item));
+    });
+  }
+
+  async function loadCalendar() {
+    document.getElementById("mainSection").style.display = "";
+    const { items } = await apiJson("/api/calendar");
+    ALL_ITEMS = items;
+    render();
+  }
+
+  (async () => {
+    CURRENT_USER = await paintNav();
+    document.getElementById("loggedOutSection").style.display = CURRENT_USER ? "none" : "";
+    if (!CURRENT_USER) return;
+
+    document.querySelectorAll("[data-horizon]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-horizon]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        HORIZON = btn.dataset.horizon === "all" ? "all" : Number(btn.dataset.horizon);
+        render();
+      });
+    });
+
+    await loadCalendar();
+  })();
+</script>
+</body>
+</html>

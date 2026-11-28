@@ -593,6 +593,42 @@ CREATE TABLE IF NOT EXISTS document_request_views (
   field_key TEXT NOT NULL,
   viewed_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+-- "User can turn each off" (B7) — one row per calendar item a user has
+-- explicitly muted, across every item type the Compliance Calendar
+-- shows (a contract/lease renewal, an archived upload's expiration, or
+-- a recurring compliance deadline). item_key is that subject's id for
+-- 'contract'/'archive_item', or the compliance-deadlines.json entry id
+-- for 'compliance' — muting a compliance deadline is by its id alone,
+-- not per-packet-instance, since turning off "1099-NEC reminders" means
+-- turning it off regardless of which packet surfaced it. Absence of a
+-- row means reminders are on (the default) — a row only ever exists to
+-- record an opt-out, never an explicit opt-in.
+CREATE TABLE IF NOT EXISTS calendar_reminder_prefs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES users(id),
+  item_type TEXT NOT NULL CHECK (item_type IN ('contract', 'archive_item', 'compliance')),
+  item_key TEXT NOT NULL,
+  reminders_enabled INTEGER NOT NULL DEFAULT 1,
+  updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE (user_id, item_type, item_key)
+);
+
+-- Threshold-crossed tracking for compliance-deadline email reminders,
+-- the compliance-deadline counterpart to renewal_reminders_sent. Unlike
+-- a contract's expiration date, a compliance deadline recurs every
+-- year, so occurrence_date is part of the uniqueness key — each year's
+-- occurrence gets its own fresh set of 90/60/30/7-day reminders rather
+-- than being permanently "already sent" after the first year.
+CREATE TABLE IF NOT EXISTS compliance_reminders_sent (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES users(id),
+  deadline_id TEXT NOT NULL,
+  packet_instance_id INTEGER NOT NULL REFERENCES packet_instances(id),
+  occurrence_date TEXT NOT NULL,
+  interval_days INTEGER NOT NULL,
+  UNIQUE (user_id, deadline_id, packet_instance_id, occurrence_date, interval_days)
+);
 `);
 
 // Migrations for columns added after the initial CREATE TABLE (existing

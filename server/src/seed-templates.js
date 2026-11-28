@@ -504,6 +504,61 @@ const TEMPLATE_SEED = [
   { name: "Loan Agreement (Personal/Business)", genre: "Finance & Lending", tier: "everyday", desc: "Principal, interest rate, repayment schedule and default terms.", keywords: "loan money lender borrower" },
   { name: "Investment / SAFE Agreement", genre: "Finance & Lending", tier: "pro", desc: "Convertible investment terms for early-stage fundraising.", keywords: "startup investor fundraising equity" },
   { name: "Consulting & Advisory Agreement", genre: "Finance & Lending", tier: "everyday", desc: "Advisory scope, equity or cash compensation and confidentiality.", keywords: "advisor consultant" },
+  {
+    name: "Letter of Inducement",
+    genre: "Finance & Lending",
+    tier: "everyday",
+    desc: "Written representations given to induce a lender, buyer, or counterparty to proceed with a closing, loan, or deal — paired with an indemnity if those representations turn out false.",
+    keywords: "inducement indemnity closing lender title lien representation warranty",
+    body: [
+      "LETTER OF INDUCEMENT",
+      "",
+      "This Letter of Inducement (\"Letter\") is given as of [DATE] by [INDUCING PARTY NAME], of [ADDRESS] " +
+        "(\"Inducing Party\") to [RECIPIENT NAME], of [ADDRESS] (\"Recipient\"), to induce Recipient to " +
+        "[DESCRIBE THE ACTION BEING INDUCED — e.g., close on the purchase of the property at [PROPERTY ADDRESS], " +
+        "extend the loan described below, or enter into the [NAME OF AGREEMENT] dated [DATE]].",
+      "",
+      "1. BACKGROUND",
+      "[DESCRIBE THE UNDERLYING TRANSACTION AND WHY THIS LETTER IS NEEDED — e.g., \"Recipient has agreed to " +
+        "[fund a loan to / purchase property from / enter into a contract with] Inducing Party, conditioned on " +
+        "the assurances in this Letter regarding [DESCRIBE THE SPECIFIC ISSUE — a pending lien, an open permit, " +
+        "a title exception, an unresolved dispute, etc.].\"]",
+      "",
+      "2. REPRESENTATIONS",
+      "To induce Recipient to proceed, Inducing Party represents and warrants that:",
+      "(a) [REPRESENTATION 1 — e.g., \"the lien described above will be satisfied and released within [NUMBER] " +
+        "days of closing\"];",
+      "(b) [REPRESENTATION 2];",
+      "(c) [REPRESENTATION 3]; and",
+      "(d) Inducing Party has full right and authority to make these representations.",
+      "",
+      "3. INDEMNIFICATION",
+      "Inducing Party agrees to indemnify, defend and hold Recipient harmless from any loss, cost, claim or " +
+        "expense (including reasonable attorneys' fees) arising from any representation in Section 2 proving " +
+        "false, or from Inducing Party's failure to perform as represented.",
+      "",
+      "4. RELIANCE",
+      "Inducing Party acknowledges that Recipient is relying on this Letter in deciding to proceed with the " +
+        "transaction described above, and would not do so without it.",
+      "",
+      "5. NO WAIVER OF OTHER RIGHTS",
+      "This Letter does not replace, limit, or waive any right or remedy Recipient has under the underlying " +
+        "transaction documents — it is an additional assurance, not a substitute for them.",
+      "",
+      "6. GOVERNING LAW",
+      "This Letter is governed by the laws of the State of [STATE], without regard to conflict-of-law " +
+        "principles.",
+      "",
+      "7. SIGNATURE",
+      "By signing below (or electronically consenting), Inducing Party confirms the truth of the representations " +
+        "above and agrees to the indemnification terms stated.",
+      "",
+      "[This is a starting-point draft, not legal advice. A letter of inducement is often tied to a specific " +
+        "closing, loan, or title requirement with its own required language (a title company, for example, " +
+        "frequently has its own mandatory indemnity form) — have this reviewed by a licensed attorney before " +
+        "relying on it, especially in a real estate or lending closing.]",
+    ].join("\n"),
+  },
 
   // ---- Legal Services ----
   { name: "Attorney-Client Engagement Agreement", genre: "Legal Services", tier: "everyday", desc: "Scope of representation, fees and responsibilities between a lawyer and an individual client.", keywords: "lawyer attorney client legal counsel" },
@@ -1056,6 +1111,7 @@ const TEMPLATE_CONTENT_ADDITIONS = [
   "Collaboration / Feature Agreement",
   "Model Release Agreement",
   "Equipment Rental Agreement",
+  "Letter of Inducement",
 ];
 
 function applyTemplateContentUpdates(db) {

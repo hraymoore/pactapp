@@ -29,6 +29,25 @@ CREATE TABLE IF NOT EXISTS templates (
   keywords TEXT NOT NULL DEFAULT ''
 );
 
+-- Official government/tax forms (W-9, 1099-NEC, I-9, etc.) — deliberately
+-- NOT templates: a template is something Pact lets you draft, edit and
+-- e-sign; these are fixed-layout forms issued by a government agency, filed
+-- with that agency (or kept on file, in the I-9's case) under rules Pact
+-- doesn't control, and revised on the agency's own schedule. Pact never
+-- hosts a copy of the PDF itself — official_url always points straight at
+-- the issuing agency's own current version, so a form here is never stale
+-- the way a locally-cached copy would eventually become. See
+-- seed-reference-forms.js and routes/reference-forms.js.
+CREATE TABLE IF NOT EXISTS reference_forms (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  agency TEXT NOT NULL,
+  category TEXT NOT NULL,
+  description TEXT NOT NULL,
+  official_url TEXT NOT NULL,
+  keywords TEXT NOT NULL DEFAULT ''
+);
+
 CREATE TABLE IF NOT EXISTS contracts (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   owner_id INTEGER NOT NULL REFERENCES users(id),
@@ -553,6 +572,12 @@ for (const stmt of [
   // fields, nothing reads them to drive logic.
   "ALTER TABLE contracts ADD COLUMN closed_reason TEXT",
   "ALTER TABLE contracts ADD COLUMN reopened_reason TEXT",
+  // Set on a contract_attachments row created by POST /:id/attachments/
+  // reference (routes/contracts.js) instead of a real file upload —
+  // storage_path holds the reference_forms row's official_url (an external
+  // https:// link) rather than a filename under UPLOAD_DIR, so the download
+  // route redirects instead of trying to serve a local file.
+  "ALTER TABLE contract_attachments ADD COLUMN is_reference_link INTEGER NOT NULL DEFAULT 0",
 ]) {
   try {
     db.exec(stmt);

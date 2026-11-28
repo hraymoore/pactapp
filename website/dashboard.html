@@ -33,6 +33,7 @@
     <div class="nav-links">
       <a href="index.html">Home</a>
       <a href="templates.html">Templates</a>
+      <a href="forms.html">Forms</a>
       <a href="pricing.html">Pricing</a>
       <a href="features.html">Security &amp; AI</a>
       <a href="about.html">About</a>
@@ -439,6 +440,12 @@
         <button class="btn btn-ghost-dark btn-sm" id="addAttachmentBtn">Add</button>
       </div>
       <p id="attachmentError" class="alert alert-ruby" style="margin-top:10px;"></p>
+      <button class="btn btn-ghost-dark btn-sm" id="attachFormToggleBtn" type="button" style="margin-top:10px;">Attach a government form (W-9, 1099, I-9…)</button>
+      <div id="attachFormPicker" style="display:none;margin-top:10px;">
+        <input id="attachFormSearch" type="text" placeholder="Search — W-9, 1099, I-9…" style="width:100%;margin-bottom:8px;padding:8px 10px;border-radius:var(--radius-s);border:1px solid var(--border-dark);background:var(--obsidian);color:var(--silver);">
+        <div id="attachFormResults" style="max-height:220px;overflow-y:auto;"></div>
+        <p style="font-size:0.78rem;color:var(--silver);margin-top:8px;">Attaches a link to the official, current version on the issuing agency's own site — Pact never hosts a copy. <a href="forms.html" target="_blank" style="color:var(--gold-bright);">Browse the full directory</a>.</p>
+      </div>
     </div>
 
     <div style="margin-top:22px;padding-top:18px;border-top:1px solid var(--border-dark);">
@@ -919,6 +926,8 @@
     document.getElementById("saveEditBtn").style.display = readOnly ? "none" : "";
     document.getElementById("addAttachmentBtn").style.display = readOnly ? "none" : "";
     document.getElementById("attachmentFile").style.display = readOnly ? "none" : "";
+    document.getElementById("attachFormToggleBtn").style.display = readOnly ? "none" : "";
+    if (readOnly) document.getElementById("attachFormPicker").style.display = "none";
     document.getElementById("editorNote").textContent = readOnly
       ? "You have view access to this contract — you can read it and download attachments, but not edit it."
       : contract.status === "signed"
@@ -1396,9 +1405,10 @@
     attachments.forEach(a => {
       const row = document.createElement("div");
       row.style.cssText = "display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-size:0.85rem;";
+      const sizeNote = a.is_reference_link ? "linked, official site" : `${(a.size_bytes / 1024).toFixed(0)} KB`;
       row.innerHTML = `
-        <span>${a.is_original_source ? "📎 " : ""}${a.original_filename} <span style="color:var(--silver);">&middot; ${(a.size_bytes / 1024).toFixed(0)} KB &middot; ${a.uploader_name}</span></span>
-        <a href="/api/contracts/${editingId}/attachments/${a.id}/download" class="icon-btn" title="Download">⬇</a>`;
+        <span>${a.is_reference_link ? "🔗 " : a.is_original_source ? "📎 " : ""}${a.original_filename} <span style="color:var(--silver);">&middot; ${sizeNote} &middot; ${a.uploader_name}</span></span>
+        <a href="/api/contracts/${editingId}/attachments/${a.id}/download" class="icon-btn" title="${a.is_reference_link ? "View on official site" : "Download"}" target="${a.is_reference_link ? "_blank" : "_self"}">${a.is_reference_link ? "↗" : "⬇"}</a>`;
       wrap.appendChild(row);
     });
   }
@@ -1425,6 +1435,55 @@
       errBox.classList.add("show");
     }
   });
+
+  // ---- attach a government/tax reference form (W-9, 1099, I-9, etc.) ----
+  let attachFormPickerLoaded = false;
+  async function renderAttachFormResults(query) {
+    const results = document.getElementById("attachFormResults");
+    const params = new URLSearchParams();
+    if (query) params.set("q", query);
+    const { forms } = await apiJson(`/api/reference-forms?${params.toString()}`);
+    results.innerHTML = forms.length
+      ? ""
+      : "<p style='margin:0;font-size:0.82rem;'>No forms match that search.</p>";
+    forms.forEach(f => {
+      const row = document.createElement("div");
+      row.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border-dark);font-size:0.85rem;";
+      row.innerHTML = `
+        <span>${f.name} <span class="mini-tag" style="margin-left:4px;">${f.agency}</span></span>
+        <button class="btn btn-ghost-dark btn-sm" data-attach-form="${f.id}">Attach</button>`;
+      results.appendChild(row);
+    });
+    results.querySelectorAll("[data-attach-form]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        btn.disabled = true;
+        try {
+          await apiJson(`/api/contracts/${editingId}/attachments/reference`, {
+            method: "POST",
+            body: JSON.stringify({ referenceFormId: Number(btn.dataset.attachForm) }),
+          });
+          await renderAttachments();
+          btn.textContent = "Attached ✓";
+        } catch (err) {
+          alert(err.message);
+          btn.disabled = false;
+        }
+      });
+    });
+  }
+
+  document.getElementById("attachFormToggleBtn").addEventListener("click", async () => {
+    const picker = document.getElementById("attachFormPicker");
+    const opening = picker.style.display === "none";
+    picker.style.display = opening ? "" : "none";
+    if (opening && !attachFormPickerLoaded) {
+      attachFormPickerLoaded = true;
+      await renderAttachFormResults("");
+    }
+  });
+  document.getElementById("attachFormSearch").addEventListener("input", debounce((e) => {
+    renderAttachFormResults(e.target.value.trim());
+  }, 250));
   document.getElementById("closeEditor").addEventListener("click", () => editorModal.classList.remove("show"));
   document.getElementById("toggleMaximizeEditor").addEventListener("click", () => {
     const box = editorModal.querySelector(".editor-modal");

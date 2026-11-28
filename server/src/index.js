@@ -6,10 +6,12 @@ const cookieParser = require("cookie-parser");
 
 const db = require("./db");
 const { seedTemplates, applyTemplateContentUpdates } = require("./seed-templates");
+const { seedReferenceForms } = require("./seed-reference-forms");
 const { attachUser } = require("./middleware/auth");
 
 seedTemplates(db);
 applyTemplateContentUpdates(db);
+seedReferenceForms(db);
 
 const app = express();
 app.disable("x-powered-by");
@@ -25,6 +27,7 @@ app.use(attachUser);
 
 app.use("/api/auth", require("./routes/auth"));
 app.use("/api/templates", require("./routes/templates"));
+app.use("/api/reference-forms", require("./routes/reference-forms"));
 app.use("/api/template-requests", require("./routes/template-requests"));
 app.use("/api/contracts", require("./routes/contracts"));
 app.use("/api/sign", require("./routes/sign"));

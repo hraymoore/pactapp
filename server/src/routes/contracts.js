@@ -475,6 +475,29 @@ router.post("/:id/attachments", handleUpload, (req, res) => {
   res.status(201).json({ ok: true });
 });
 
+// Attaches a reference to one of the curated government/tax forms
+// (reference_forms — see db.js and seed-reference-forms.js) instead of an
+// uploaded file. Pact never copies the PDF itself: storage_path holds the
+// form's official_url, and is_reference_link tells the download route
+// below to redirect there rather than serve a local file, so the attached
+// copy is always whatever the issuing agency currently publishes.
+router.post("/:id/attachments/reference", (req, res) => {
+  const contract = loadAuthorizedContract(req, res, { requireEdit: true });
+  if (!contract) return;
+  const { referenceFormId } = req.body || {};
+  const form = db.prepare("SELECT * FROM reference_forms WHERE id = ?").get(referenceFormId);
+  if (!form) return res.status(404).json({ error: "Form not found." });
+
+  db.prepare(
+    `INSERT INTO contract_attachments
+       (contract_id, uploaded_by_user_id, original_filename, mime_type, size_bytes, storage_path, is_original_source, is_reference_link)
+     VALUES (?, ?, ?, 'application/pdf', 0, ?, 0, 1)`
+  ).run(contract.id, req.user.id, form.name, form.official_url);
+
+  logAudit(contract.id, req.user, "attachment_added", `${req.user.name} attached a reference to "${form.name}" (${form.agency}).`);
+  res.status(201).json({ ok: true });
+});
+
 router.get("/:id/attachments/:attachmentId/download", (req, res) => {
   const contract = loadAuthorizedContract(req, res);
   if (!contract) return;
@@ -482,6 +505,10 @@ router.get("/:id/attachments/:attachmentId/download", (req, res) => {
     .prepare("SELECT * FROM contract_attachments WHERE id = ? AND contract_id = ?")
     .get(req.params.attachmentId, contract.id);
   if (!attachment) return res.status(404).json({ error: "Attachment not found." });
+
+  if (attachment.is_reference_link) {
+    return res.redirect(attachment.storage_path);
+  }
 
   const filePath = path.join(UPLOAD_DIR, attachment.storage_path);
   res.download(filePath, attachment.original_filename, (err) => {

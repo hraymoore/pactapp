@@ -225,14 +225,29 @@ p { margin: 0 0 1em; color: var(--silver); }
      desktop "More" sub-menu un-nests here: its toggle disappears and
      its links render flat, in place, indistinguishable from their
      siblings — nothing is hidden, it just stops being a second,
-     nested dropdown inside the first. */
+     nested dropdown inside the first.
+
+     The opacity/visibility override used to apply unconditionally,
+     not scoped to .nav-links.open — and `visibility: visible` on a
+     child overrides an ancestor's `visibility: hidden` even though
+     opacity doesn't cascade the same way. So with the hamburger
+     panel closed, .nav-links sat there invisible (opacity: 0) but
+     this unnested menu's links were still visibility: visible, i.e.
+     still present and clickable, sitting absolutely positioned right
+     over whatever page content was underneath — on the signup page,
+     that meant tapping "Create Profile" could actually hit the
+     invisible "Suggestions" link and land on the wishlist page
+     instead. Scoping the override to .nav-links.open fixes it: the
+     unnested menu is only visible/interactive exactly when the
+     hamburger panel itself is open, same invariant the desktop
+     dropdown already had via .nav-dropdown.open. */
   .nav-dropdown { position: static; }
   .nav-dropdown-toggle { display: none; }
   .nav-dropdown-menu {
-    position: static; display: flex;
-    opacity: 1; visibility: visible; transform: none;
+    position: static; display: flex; transform: none;
     background: none; border: none; box-shadow: none; padding: 0; min-width: 0;
   }
+  .nav-links.open .nav-dropdown-menu { opacity: 1; visibility: visible; }
 }
 
 /* ---------- Footer ---------- */

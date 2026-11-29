@@ -399,7 +399,16 @@ p { margin: 0 0 1em; color: var(--silver); }
 .alert-ruby { background: rgba(156,31,59,0.15); border: 1px solid var(--ruby); color: var(--ruby-bright); }
 
 /* ---------- Dashboard ---------- */
-.dash-shell { display: grid; grid-template-columns: 260px 1fr; min-height: calc(100vh - 74px); }
+/* minmax(0, 1fr), not a bare 1fr: a grid track's implicit min-width is
+   `auto`, meaning it won't shrink below the intrinsic min-content width
+   of whatever's inside it — on the single-column mobile layout below,
+   .dash-main's content (the contract-row grid, un-wrapped labels, etc.)
+   was wide enough to force that column past the viewport width and
+   overflow the whole page horizontally. minmax(0, ...) overrides that
+   implicit minimum so the track actually shrinks to fit, letting
+   individual children handle their own overflow instead of the whole
+   shell doing it. */
+.dash-shell { display: grid; grid-template-columns: 260px minmax(0, 1fr); min-height: calc(100vh - 74px); }
 .dash-side { border-right: 1px solid var(--border-dark); background: var(--obsidian-2); padding: 28px 20px; }
 .dash-side .who { display: flex; align-items: center; gap: 12px; margin-bottom: 30px; padding-bottom: 20px; border-bottom: 1px solid var(--border-dark); }
 .dash-side .who strong { display: block; font-size: 0.92rem; }
@@ -463,7 +472,7 @@ p { margin: 0 0 1em; color: var(--silver); }
 .dash-mobile-toggle { display: none; }
 
 @media (max-width: 860px) {
-  .dash-shell { grid-template-columns: 1fr; }
+  .dash-shell { grid-template-columns: minmax(0, 1fr); }
   /* Collapsed to an off-canvas drawer, not just hidden outright — every
      dash-nav link (Settings included) was previously unreachable below
      this width, with no toggle anywhere to bring it back. */

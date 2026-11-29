@@ -1,12 +1,16 @@
 // Loads the recurring compliance-deadline registry from
-// data/compliance-deadlines.json (repo root) — the single source of
+// server/data-static/compliance-deadlines.json — the single source of
 // truth, same "data file, not hard-coded" pattern as forms-registry.js
 // and packets-registry.js. This module is a thin read layer: it never
 // writes to the file.
+//
+// Deliberately NOT under server/data/ — see forms-registry.js's comment
+// on why (that path is Render's mounted persistent disk, which starts
+// empty and never contains whatever was baked into the deployed image).
 const fs = require("fs");
 const path = require("path");
 
-const DEADLINES_PATH = path.join(__dirname, "..", "..", "data", "compliance-deadlines.json");
+const DEADLINES_PATH = path.join(__dirname, "..", "data-static", "compliance-deadlines.json");
 
 function loadDeadlines() {
   const raw = fs.readFileSync(DEADLINES_PATH, "utf8");

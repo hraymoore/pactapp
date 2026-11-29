@@ -1,12 +1,20 @@
-// Loads the government/tax forms registry from data/forms.json (repo root)
-// — the single source of truth per the forms-registry rules. This module is
-// a thin read layer: it never writes to the file. See scripts/check-forms.js
-// (repo root) for the separate, automated "does the URL still load" check,
-// which writes its own report rather than editing this registry.
+// Loads the government/tax forms registry from server/data-static/
+// forms.json — the single source of truth per the forms-registry rules.
+// This module is a thin read layer: it never writes to the file. See
+// scripts/check-forms.js (repo root) for the separate, automated "does
+// the URL still load" check, which writes its own report rather than
+// editing this registry.
+//
+// Deliberately NOT under server/data/ — that path is Render's mounted
+// persistent disk (also where pact.sqlite and uploaded files live), and
+// a disk mount starts empty and never gets anything baked into the
+// deployed image, so a git-tracked read-only file placed there is
+// invisible at runtime (confirmed in production: ENOENT on this exact
+// file, which is why the forms/packets pages came back empty).
 const fs = require("fs");
 const path = require("path");
 
-const FORMS_PATH = path.join(__dirname, "..", "..", "data", "forms.json");
+const FORMS_PATH = path.join(__dirname, "..", "data-static", "forms.json");
 
 function loadForms() {
   const raw = fs.readFileSync(FORMS_PATH, "utf8");

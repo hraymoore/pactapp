@@ -485,6 +485,36 @@
       <div id="viewList" style="font-size:0.85rem;"></div>
     </div>
 
+    <div id="approvalPanel" style="display:none;margin-top:22px;padding-top:18px;border-top:1px solid var(--border-dark);">
+      <label style="display:block;font-size:0.8rem;color:var(--silver);font-family:var(--font-mono);margin-bottom:10px;">INTERNAL APPROVAL</label>
+
+      <div id="approvalNoChainBox" style="display:none;">
+        <p style="margin:0 0 10px;font-size:0.82rem;color:var(--silver);">Require sign-off from teammates in this organization before this contract can be sent for signature.</p>
+        <button class="btn btn-ghost-dark btn-sm" id="approvalStartToggleBtn">Require Internal Approval</button>
+        <div id="approvalStartForm" style="display:none;margin-top:12px;">
+          <label style="display:block;margin-bottom:6px;font-size:0.82rem;">Approvers, in order</label>
+          <div id="approverRows"></div>
+          <button class="btn btn-ghost-dark btn-sm" id="addApproverBtn" type="button" style="margin:6px 0 10px;">+ Add an approver</button>
+          <div id="approvalStartAlert" class="alert alert-ruby" style="margin-bottom:10px;"></div>
+          <button class="btn btn-gold btn-sm" id="confirmApprovalStartBtn">Request Approval</button>
+        </div>
+      </div>
+
+      <div id="approvalChainBox" style="display:none;">
+        <div id="approvalStepsList" style="margin-bottom:12px;"></div>
+        <div id="approvalDecideBox" style="display:none;margin-bottom:12px;">
+          <p style="margin:0 0 8px;font-size:0.85rem;">Your approval is requested on this contract.</p>
+          <textarea id="approvalComment" rows="2" placeholder="Comment (optional)" style="margin-bottom:8px;"></textarea>
+          <div style="display:flex;gap:10px;">
+            <button class="btn btn-gold btn-sm" id="approvalApproveBtn">Approve</button>
+            <button class="btn btn-ghost-dark btn-sm" id="approvalRejectBtn" style="border-color:var(--ruby);color:var(--ruby-bright);">Reject</button>
+          </div>
+        </div>
+        <button class="btn btn-ghost-dark btn-sm" id="approvalCancelBtn" style="display:none;">Cancel Approval Request</button>
+        <button class="btn btn-ghost-dark btn-sm" id="approvalRestartBtn" style="display:none;">Request Approval Again</button>
+      </div>
+    </div>
+
     <div id="paymentPanel" style="display:none;margin-top:22px;padding-top:18px;border-top:1px solid var(--border-dark);">
       <label style="display:block;font-size:0.8rem;color:var(--silver);font-family:var(--font-mono);margin-bottom:10px;">PAYMENT</label>
 
@@ -986,6 +1016,7 @@
     await renderVersionList();
     await renderReviewStatus();
     await renderViewList();
+    await renderApprovalPanel(contract);
     await renderPaymentPanel();
   }
 
@@ -1160,6 +1191,163 @@
     refunded: "Refund issued", dispute_created: "Dispute opened", dispute_won: "Dispute resolved (won by payee)",
     dispute_lost: "Dispute resolved (lost by payee)", off_platform_confirmed: "Paid, confirmed by both parties (off-platform)",
   };
+
+  const APPROVAL_STEP_PILL_CLASS = { pending: "status-draft", approved: "status-signed", rejected: "status-ruby" };
+  let APPROVAL_ORG_MEMBERS = [];
+  let APPROVER_ROW_SEQ = 0;
+
+  function approverRowOptionsHtml(excludeIds) {
+    return APPROVAL_ORG_MEMBERS
+      .filter((m) => !excludeIds.includes(m.user_id))
+      .map((m) => `<option value="${m.user_id}">${m.name}</option>`)
+      .join("");
+  }
+
+  function refreshApproverRowOptions() {
+    const rows = [...document.querySelectorAll("#approverRows > div")];
+    const chosen = rows.map((r) => Number(r.querySelector("select").value)).filter(Boolean);
+    rows.forEach((row) => {
+      const select = row.querySelector("select");
+      const prev = select.value;
+      const excludeIds = chosen.filter((id) => id !== Number(prev));
+      select.innerHTML = approverRowOptionsHtml(excludeIds);
+      if ([...select.options].some((o) => o.value === prev)) select.value = prev;
+    });
+  }
+
+  function addApproverRow() {
+    const id = `approverRow${APPROVER_ROW_SEQ++}`;
+    const row = document.createElement("div");
+    row.style.display = "flex";
+    row.style.gap = "8px";
+    row.style.marginBottom = "8px";
+    row.id = id;
+    const chosen = [...document.querySelectorAll("#approverRows > div select")].map((s) => Number(s.value)).filter(Boolean);
+    row.innerHTML = `
+      <select style="flex:1;min-width:0;">${approverRowOptionsHtml(chosen)}</select>
+      <button type="button" class="btn btn-ghost-dark btn-sm" data-remove-approver="${id}">&times;</button>
+    `;
+    document.getElementById("approverRows").appendChild(row);
+    row.querySelector("select").addEventListener("change", refreshApproverRowOptions);
+    row.querySelector("[data-remove-approver]").addEventListener("click", () => { row.remove(); refreshApproverRowOptions(); });
+  }
+
+  async function openApprovalStartForm(organizationId) {
+    const { members } = await apiJson(`/api/organizations/${organizationId}`);
+    APPROVAL_ORG_MEMBERS = members.filter((m) => m.user_id !== CURRENT_USER.id);
+    document.getElementById("approverRows").innerHTML = "";
+    document.getElementById("approvalStartAlert").classList.remove("show");
+    if (APPROVAL_ORG_MEMBERS.length === 0) {
+      document.getElementById("approvalStartAlert").textContent = "There's no one else in this organization yet to approve this contract.";
+      document.getElementById("approvalStartAlert").classList.add("show");
+    } else {
+      addApproverRow();
+    }
+    document.getElementById("approvalStartForm").style.display = "";
+  }
+
+  async function confirmApprovalStart() {
+    const alertBox = document.getElementById("approvalStartAlert");
+    alertBox.classList.remove("show");
+    const approverUserIds = [...document.querySelectorAll("#approverRows > div select")].map((s) => Number(s.value)).filter(Boolean);
+    try {
+      await apiJson(`/api/contracts/${editingId}/approvals`, { method: "POST", body: JSON.stringify({ approverUserIds }) });
+      document.getElementById("approvalStartForm").style.display = "none";
+      const { contract } = await apiJson(`/api/contracts/${editingId}`);
+      await renderApprovalPanel(contract);
+    } catch (err) {
+      alertBox.textContent = err.message;
+      alertBox.classList.add("show");
+    }
+  }
+
+  async function decideApprovalStep(approvalId, stepId, decision) {
+    try {
+      await apiJson(`/api/contracts/${editingId}/approvals/${approvalId}/steps/${stepId}/decide`, {
+        method: "POST",
+        body: JSON.stringify({ decision, comment: document.getElementById("approvalComment").value.trim() || undefined }),
+      });
+      const { contract } = await apiJson(`/api/contracts/${editingId}`);
+      await renderApprovalPanel(contract);
+    } catch (err) {
+      alert(err.message);
+    }
+  }
+
+  async function cancelApprovalRequest(approvalId) {
+    if (!confirm("Cancel this approval request?")) return;
+    try {
+      await apiJson(`/api/contracts/${editingId}/approvals/${approvalId}/cancel`, { method: "POST" });
+      const { contract } = await apiJson(`/api/contracts/${editingId}`);
+      await renderApprovalPanel(contract);
+    } catch (err) {
+      alert(err.message);
+    }
+  }
+
+  async function renderApprovalPanel(contract) {
+    const panel = document.getElementById("approvalPanel");
+    if (!contract.organization_id) {
+      panel.style.display = "none";
+      return;
+    }
+    panel.style.display = "";
+    const isOwner = contract.owner_id === CURRENT_USER.id;
+    const canStart = isOwner && contract.status !== "signed";
+
+    const data = await apiJson(`/api/contracts/${editingId}/approvals`);
+    const noChainBox = document.getElementById("approvalNoChainBox");
+    const chainBox = document.getElementById("approvalChainBox");
+
+    if (!data.approval) {
+      noChainBox.style.display = canStart ? "" : "none";
+      chainBox.style.display = "none";
+      document.getElementById("approvalStartForm").style.display = "none";
+      return;
+    }
+
+    noChainBox.style.display = "none";
+    chainBox.style.display = "";
+    renderApprovalSteps(data, isOwner, canStart);
+  }
+
+  function renderApprovalSteps(data, isOwner, canStart) {
+    const { approval, steps, currentStep } = data;
+    const list = document.getElementById("approvalStepsList");
+    list.innerHTML = steps.map((s) => {
+      const pillClass = APPROVAL_STEP_PILL_CLASS[s.status] || "status-draft";
+      const label = s.status === "pending" ? "Waiting" : s.status.charAt(0).toUpperCase() + s.status.slice(1);
+      return `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border-dark);font-size:0.85rem;">
+          <span>${s.approver_name}${s.comment ? ` <span style="color:var(--silver);">— "${s.comment}"</span>` : ""}</span>
+          <span class="status-pill ${pillClass}">${label}</span>
+        </div>`;
+    }).join("");
+
+    const decideBox = document.getElementById("approvalDecideBox");
+    const isMyTurn = approval.status === "pending" && currentStep && currentStep.approver_user_id === CURRENT_USER.id;
+    decideBox.style.display = isMyTurn ? "" : "none";
+    if (isMyTurn) document.getElementById("approvalComment").value = "";
+
+    document.getElementById("approvalCancelBtn").style.display = isOwner && approval.status === "pending" ? "" : "none";
+    document.getElementById("approvalRestartBtn").style.display = isOwner && canStart && approval.status !== "pending" ? "" : "none";
+
+    document.getElementById("approvalApproveBtn").onclick = () => decideApprovalStep(approval.id, currentStep.id, "approve");
+    document.getElementById("approvalRejectBtn").onclick = () => decideApprovalStep(approval.id, currentStep.id, "reject");
+    document.getElementById("approvalCancelBtn").onclick = () => cancelApprovalRequest(approval.id);
+    document.getElementById("approvalRestartBtn").onclick = async () => {
+      document.getElementById("approvalChainBox").style.display = "none";
+      document.getElementById("approvalNoChainBox").style.display = "";
+      await openApprovalStartForm((await apiJson(`/api/contracts/${editingId}`)).contract.organization_id);
+    };
+  }
+
+  document.getElementById("approvalStartToggleBtn").addEventListener("click", async () => {
+    const { contract } = await apiJson(`/api/contracts/${editingId}`);
+    await openApprovalStartForm(contract.organization_id);
+  });
+  document.getElementById("addApproverBtn").addEventListener("click", addApproverRow);
+  document.getElementById("confirmApprovalStartBtn").addEventListener("click", confirmApprovalStart);
 
   async function renderPaymentPanel() {
     const panel = document.getElementById("paymentPanel");

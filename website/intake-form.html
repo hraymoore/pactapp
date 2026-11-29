@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intake Form — Pact</title>
+<meta name="description" content="Fill out an intake form someone sent you through Pact.">
+<link rel="canonical" href="https://www.pactappstore.com/intake-form.html">
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Pact">
+<meta property="og:title" content="Intake Form — Pact">
+<meta property="og:description" content="Fill out an intake form someone sent you through Pact.">
+<meta property="og:url" content="https://www.pactappstore.com/intake-form.html">
+<meta property="og:image" content="https://www.pactappstore.com/static/brand/pact-og-card.png?v=2">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://www.pactappstore.com/static/brand/pact-og-card.png?v=2">
+<meta name="theme-color" content="#0b0c0f">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="/static/brand/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="/static/brand/favicon.ico?v=2" sizes="any">
+<link rel="icon" href="/static/brand/favicon-32.png?v=2" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/static/brand/apple-touch-icon.png?v=2">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="wrap">
+    <a href="index.html" class="brand"><img src="/static/brand/pact-logo.svg?v=2" alt="Pact" width="34" height="34"> Pact</a>
+    <div class="nav-links"></div>
+    <div class="nav-actions">
+      <a href="index.html" class="btn btn-ghost-dark btn-sm">What is Pact?</a>
+    </div>
+  </div>
+</nav>
+
+<div class="auth-shell" style="align-items:flex-start;padding-top:60px;">
+  <div class="auth-card" style="max-width:680px;" id="formCard">
+    <div class="eyebrow" style="justify-content:center;display:flex;">Intake form</div>
+    <h2 class="center" id="formTitle">Loading form&hellip;</h2>
+    <p class="center" id="fromLine" style="font-size:0.9rem;"></p>
+
+    <div id="loadError" class="alert alert-ruby"></div>
+    <div id="statusNotice" class="alert alert-ruby"></div>
+
+    <div id="formBody" style="display:none;">
+      <p id="descriptionText" style="display:none;font-size:0.88rem;color:var(--silver);"></p>
+      <form id="intakeForm"></form>
+      <div id="submitAlert" class="alert alert-ruby" style="margin:14px 0;"></div>
+      <button type="button" class="btn btn-gold btn-block" id="submitBtn">Submit</button>
+      <p style="font-size:0.78rem;text-align:center;margin-top:16px;">This information is sent securely to the sender; sensitive fields are encrypted and only revealed by the sender when needed.</p>
+    </div>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+<script>
+  const token = new URLSearchParams(window.location.search).get("token");
+  const errorBox = document.getElementById("loadError");
+  const statusBox = document.getElementById("statusNotice");
+  let FORM_FIELDS = [];
+  // Which fields' visibility depends on a given trigger field's key, so a
+  // single change listener on the trigger can recompute just its own
+  // dependents instead of rescanning every field on every keystroke.
+  let DEPENDENTS_BY_TRIGGER = {};
+
+  function fieldRowId(key) { return `field_${key}`; }
+
+  function renderField(f) {
+    const wrap = document.createElement("div");
+    wrap.className = "field";
+    wrap.id = fieldRowId(f.key);
+    if (f.showIfFieldKey) wrap.style.display = "none";
+
+    const label = document.createElement("label");
+    label.setAttribute("for", `input_${f.key}`);
+    label.textContent = f.label + (f.required ? " *" : "");
+    wrap.appendChild(label);
+
+    let input;
+    if (f.fieldType === "textarea") {
+      input = document.createElement("textarea");
+      input.rows = 3;
+    } else if (f.fieldType === "select") {
+      input = document.createElement("select");
+      input.appendChild(new Option("Select one...", ""));
+      f.options.forEach((o) => input.appendChild(new Option(o, o)));
+    } else if (f.fieldType === "radio" || f.fieldType === "checkbox") {
+      input = document.createElement("div");
+      input.style.display = "flex";
+      input.style.gap = "16px";
+      const choices = f.fieldType === "checkbox" ? ["Yes", "No"] : f.options;
+      choices.forEach((o) => {
+        const optLabel = document.createElement("label");
+        optLabel.style.display = "flex";
+        optLabel.style.alignItems = "center";
+        optLabel.style.gap = "6px";
+        optLabel.style.fontWeight = "400";
+        optLabel.style.textTransform = "none";
+        optLabel.style.letterSpacing = "0";
+        const radio = document.createElement("input");
+        radio.type = "radio";
+        radio.name = `input_${f.key}`;
+        radio.value = o;
+        radio.style.width = "auto";
+        radio.addEventListener("change", () => onFieldChanged(f.key));
+        optLabel.appendChild(radio);
+        optLabel.appendChild(document.createTextNode(o));
+        input.appendChild(optLabel);
+      });
+      wrap.appendChild(input);
+      return wrap;
+    } else {
+      input = document.createElement("input");
+      input.type = f.fieldType === "date" ? "date" : "text";
+    }
+    input.id = `input_${f.key}`;
+    input.addEventListener("input", () => onFieldChanged(f.key));
+    input.addEventListener("change", () => onFieldChanged(f.key));
+    wrap.appendChild(input);
+    return wrap;
+  }
+
+  function currentAnswers() {
+    const answers = {};
+    FORM_FIELDS.forEach((f) => {
+      if (f.fieldType === "radio" || f.fieldType === "checkbox") {
+        const checked = document.querySelector(`input[name="input_${f.key}"]:checked`);
+        answers[f.key] = checked ? checked.value : "";
+      } else {
+        const el = document.getElementById(`input_${f.key}`);
+        answers[f.key] = el ? el.value : "";
+      }
+    });
+    return answers;
+  }
+
+  function recomputeVisibility(triggerKey) {
+    const deps = DEPENDENTS_BY_TRIGGER[triggerKey] || [];
+    const answers = currentAnswers();
+    deps.forEach((f) => {
+      const row = document.getElementById(fieldRowId(f.key));
+      const shouldShow = answers[f.showIfFieldKey] === f.showIfValue;
+      row.style.display = shouldShow ? "" : "none";
+    });
+  }
+
+  function onFieldChanged(key) {
+    recomputeVisibility(key);
+  }
+
+  function showTerminalStatus(message) {
+    document.getElementById("intakeForm").style.display = "none";
+    document.getElementById("submitBtn").style.display = "none";
+    statusBox.textContent = message;
+    statusBox.classList.add("show");
+  }
+
+  if (!token) {
+    document.getElementById("formTitle").textContent = "Missing form link";
+    errorBox.textContent = "This link is missing its form token. Ask the sender to resend it.";
+    errorBox.classList.add("show");
+  } else {
+    (async () => {
+      try {
+        const r = await fetch(`/api/intake-forms/by-token/${token}`);
+        const data = await r.json();
+        if (!r.ok) throw new Error(data.error || "Unable to load this form.");
+
+        document.getElementById("formTitle").textContent = data.form.title;
+        document.getElementById("fromLine").textContent = `Sent by ${data.owner.name} <${data.owner.email}> to ${data.link.recipientName}`;
+        if (data.form.description) {
+          const d = document.getElementById("descriptionText");
+          d.textContent = data.form.description;
+          d.style.display = "";
+        }
+
+        FORM_FIELDS = data.form.fields;
+        DEPENDENTS_BY_TRIGGER = {};
+        FORM_FIELDS.forEach((f) => {
+          if (f.showIfFieldKey) {
+            (DEPENDENTS_BY_TRIGGER[f.showIfFieldKey] = DEPENDENTS_BY_TRIGGER[f.showIfFieldKey] || []).push(f);
+          }
+        });
+
+        const formEl = document.getElementById("intakeForm");
+        FORM_FIELDS.forEach((f) => formEl.appendChild(renderField(f)));
+        document.getElementById("formBody").style.display = "";
+
+        if (data.link.status === "submitted") {
+          showTerminalStatus("You already submitted this form. Thanks!");
+        } else if (data.link.status === "revoked") {
+          showTerminalStatus("This form link was withdrawn by the sender.");
+        } else if (data.link.status === "expired") {
+          showTerminalStatus("This form link has expired. Ask the sender for a new one.");
+        }
+      } catch (err) {
+        document.getElementById("formTitle").textContent = "Can't load this form";
+        errorBox.textContent = err.message;
+        errorBox.classList.add("show");
+      }
+    })();
+
+    document.getElementById("submitBtn").addEventListener("click", async () => {
+      const alertBox = document.getElementById("submitAlert");
+      alertBox.classList.remove("show");
+      const answers = currentAnswers();
+      // Only send answers for fields that are actually visible right now
+      // — a value left over in a field the visitor's own later answer
+      // hid again is never submitted, matching the server's own rule.
+      const visibleKeys = new Set(
+        FORM_FIELDS.filter((f) => !f.showIfFieldKey || answers[f.showIfFieldKey] === f.showIfValue).map((f) => f.key)
+      );
+      const toSend = {};
+      Object.keys(answers).forEach((k) => { if (visibleKeys.has(k)) toSend[k] = answers[k]; });
+
+      const btn = document.getElementById("submitBtn");
+      btn.disabled = true;
+      btn.textContent = "Submitting…";
+      try {
+        const r = await fetch(`/api/intake-forms/by-token/${token}/submit`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ answers: toSend }),
+        });
+        const data = await r.json();
+        if (!r.ok) throw new Error(data.error || "Submission failed.");
+        showTerminalStatus("Submitted — thanks for filling this out!");
+      } catch (err) {
+        alertBox.textContent = err.message;
+        alertBox.classList.add("show");
+        btn.disabled = false;
+        btn.textContent = "Submit";
+      }
+    });
+  }
+</script>
+</body>
+</html>

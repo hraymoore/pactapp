@@ -49,4 +49,9 @@ router.post("/run-recurring-billing", requireInternalSecret, async (req, res) =>
   res.json({ ok: true, ...(await run()) });
 });
 
+router.post("/run-intake-form-purge", requireInternalSecret, (req, res) => {
+  const { run } = require("../../scripts/send-intake-form-purge");
+  res.json({ ok: true, ...run() });
+});
+
 module.exports = router;

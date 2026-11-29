@@ -16,7 +16,9 @@
     "compliance-reminders": "node scripts/ping-compliance-reminders.js",
     "compliance-reminders-local": "node scripts/send-compliance-reminders.js",
     "recurring-billing": "node scripts/ping-recurring-billing.js",
-    "recurring-billing-local": "node scripts/send-recurring-billing.js"
+    "recurring-billing-local": "node scripts/send-recurring-billing.js",
+    "intake-form-purge": "node scripts/ping-intake-form-purge.js",
+    "intake-form-purge-local": "node scripts/send-intake-form-purge.js"
   },
   "engines": {
     "node": ">=22.5.0"

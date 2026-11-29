@@ -14,7 +14,7 @@
 //
 // Bump CACHE_NAME whenever the shell asset list below changes, so old
 // entries don't linger under a stale key.
-const CACHE_NAME = "pact-shell-v3";
+const CACHE_NAME = "pact-shell-v4";
 const SHELL_ASSETS = [
   "/",
   "/index.html",
@@ -23,7 +23,7 @@ const SHELL_ASSETS = [
   "/templates.html",
   "/features.html",
   "/contact.html",
-  "/css/style.css",
+  "/css/style.css?v=3",
   "/js/app.js",
   "/manifest.json",
   "/static/brand/pact-logo.svg?v=2",

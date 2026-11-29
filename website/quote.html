@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quote — Pact</title>
+<meta name="description" content="Review and respond to a quote someone sent you through Pact.">
+<link rel="canonical" href="https://www.pactappstore.com/quote.html">
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Pact">
+<meta property="og:title" content="Quote — Pact">
+<meta property="og:description" content="Review and respond to a quote someone sent you through Pact.">
+<meta property="og:url" content="https://www.pactappstore.com/quote.html">
+<meta property="og:image" content="https://www.pactappstore.com/static/brand/pact-og-card.png?v=2">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://www.pactappstore.com/static/brand/pact-og-card.png?v=2">
+<meta name="theme-color" content="#0b0c0f">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="/static/brand/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="/static/brand/favicon.ico?v=2" sizes="any">
+<link rel="icon" href="/static/brand/favicon-32.png?v=2" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/static/brand/apple-touch-icon.png?v=2">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="wrap">
+    <a href="index.html" class="brand"><img src="/static/brand/pact-logo.svg?v=2" alt="Pact" width="34" height="34"> Pact</a>
+    <div class="nav-links"></div>
+    <div class="nav-actions">
+      <a href="index.html" class="btn btn-ghost-dark btn-sm">What is Pact?</a>
+    </div>
+  </div>
+</nav>
+
+<div class="auth-shell" style="align-items:flex-start;padding-top:60px;">
+  <div class="auth-card" style="max-width:680px;" id="quoteCard">
+    <div class="eyebrow" style="justify-content:center;display:flex;">Quote</div>
+    <h2 class="center" id="quoteTitle">Loading quote&hellip;</h2>
+    <p class="center" id="fromLine" style="font-size:0.9rem;"></p>
+
+    <div id="loadError" class="alert alert-ruby"></div>
+    <div id="statusNotice" class="alert alert-ruby"></div>
+
+    <div id="quoteBody" style="display:none;">
+      <p id="messageText" style="display:none;font-size:0.88rem;color:var(--silver);"></p>
+
+      <div class="doc-card" style="margin:20px 0;">
+        <div class="doc-head"><div class="dots"><span></span><span></span><span></span></div><span class="ts">Line items</span></div>
+        <div style="padding:14px 18px;">
+          <table style="width:100%;border-collapse:collapse;font-size:0.88rem;">
+            <thead>
+              <tr style="text-align:left;border-bottom:1px solid var(--border-dark);">
+                <th style="padding:6px 0;">Description</th>
+                <th style="padding:6px 0;text-align:right;">Qty</th>
+                <th style="padding:6px 0;text-align:right;">Unit price</th>
+                <th style="padding:6px 0;text-align:right;">Line total</th>
+              </tr>
+            </thead>
+            <tbody id="lineItemRows"></tbody>
+          </table>
+          <div style="display:flex;justify-content:space-between;margin-top:12px;padding-top:12px;border-top:1px solid var(--border-dark);font-weight:600;">
+            <span>Total</span>
+            <span id="quoteTotal"></span>
+          </div>
+        </div>
+      </div>
+
+      <p id="expiresNote" style="font-size:0.78rem;text-align:center;color:var(--silver);margin:14px 0;"></p>
+
+      <form id="respondForm">
+        <div class="field">
+          <label for="respondName">Your full name</label>
+          <input id="respondName" type="text" required placeholder="e.g. Jamie Acme">
+        </div>
+        <div class="field">
+          <label for="respondEmail">Your email</label>
+          <input id="respondEmail" type="email" required placeholder="name@example.com">
+        </div>
+        <div id="declineReasonField" class="field" style="display:none;">
+          <label for="declineReason">Reason (optional)</label>
+          <textarea id="declineReason" rows="2" placeholder="Let them know why, if you'd like."></textarea>
+        </div>
+        <div id="respondAlert" class="alert alert-ruby" style="margin-bottom:14px;"></div>
+        <div style="display:flex;gap:10px;">
+          <button type="submit" class="btn btn-gold btn-block" id="acceptBtn">Accept This Quote</button>
+          <button type="button" class="btn btn-ghost-dark btn-block" id="declineBtn">Decline</button>
+        </div>
+      </form>
+      <p style="font-size:0.78rem;text-align:center;margin-top:16px;">Accepting drafts a contract with these terms on Pact; the sender still needs to send it to you for signature before anything is binding.</p>
+    </div>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+<script>
+  const token = new URLSearchParams(window.location.search).get("token");
+  const errorBox = document.getElementById("loadError");
+  const statusBox = document.getElementById("statusNotice");
+  let CURRENCY = "usd";
+
+  function money(cents) {
+    return `${(cents / 100).toFixed(2)} ${CURRENCY.toUpperCase()}`;
+  }
+
+  function showTerminalStatus(message) {
+    document.getElementById("respondForm").style.display = "none";
+    statusBox.textContent = message;
+    statusBox.classList.add("show");
+  }
+
+  if (!token) {
+    document.getElementById("quoteTitle").textContent = "Missing quote link";
+    errorBox.textContent = "This link is missing its quote token. Ask the sender to resend it.";
+    errorBox.classList.add("show");
+  } else {
+    (async () => {
+      try {
+        const r = await fetch(`/api/quotes/by-token/${token}`);
+        const data = await r.json();
+        if (!r.ok) throw new Error(data.error || "Unable to load this quote.");
+
+        const q = data.quote;
+        CURRENCY = q.currency;
+        document.getElementById("quoteTitle").textContent = q.title;
+        document.getElementById("fromLine").textContent = `Sent by ${data.owner.name} <${data.owner.email}> to ${q.clientName}`;
+        if (q.message) {
+          const msg = document.getElementById("messageText");
+          msg.textContent = q.message;
+          msg.style.display = "";
+        }
+        document.getElementById("lineItemRows").innerHTML = q.lineItems.map((li) => `
+          <tr style="border-bottom:1px solid var(--border-dark);">
+            <td style="padding:8px 0;">${li.description}</td>
+            <td style="padding:8px 0;text-align:right;">${li.quantity}</td>
+            <td style="padding:8px 0;text-align:right;">${money(li.unitPriceCents)}</td>
+            <td style="padding:8px 0;text-align:right;">${money(li.lineTotalCents)}</td>
+          </tr>`).join("");
+        document.getElementById("quoteTotal").textContent = money(q.totalCents);
+        document.getElementById("respondName").value = q.clientName || "";
+        document.getElementById("respondEmail").value = q.clientEmail || "";
+        if (q.expiresAt) {
+          document.getElementById("expiresNote").textContent = `This quote expires ${new Date(q.expiresAt).toLocaleDateString()}.`;
+        }
+        document.getElementById("quoteBody").style.display = "";
+
+        if (q.status === "accepted") {
+          showTerminalStatus("You already accepted this quote. The sender has been notified and will send you the contract to sign.");
+        } else if (q.status === "declined") {
+          showTerminalStatus("You declined this quote.");
+        } else if (q.status === "revoked") {
+          showTerminalStatus("This quote was withdrawn by the sender.");
+        } else if (q.status === "expired") {
+          showTerminalStatus("This quote has expired. Ask the sender for a new one.");
+        }
+      } catch (err) {
+        document.getElementById("quoteTitle").textContent = "Can't load this quote";
+        errorBox.textContent = err.message;
+        errorBox.classList.add("show");
+      }
+    })();
+
+    async function respond(action) {
+      const alertBox = document.getElementById("respondAlert");
+      alertBox.classList.remove("show");
+      const name = document.getElementById("respondName").value.trim();
+      const email = document.getElementById("respondEmail").value.trim();
+      if (!name || !email) {
+        alertBox.textContent = "Your name and email are required.";
+        alertBox.classList.add("show");
+        return;
+      }
+      const buttons = document.querySelectorAll("#respondForm button");
+      buttons.forEach((b) => (b.disabled = true));
+      try {
+        const body = action === "accept"
+          ? { name, email }
+          : { reason: document.getElementById("declineReason").value.trim() || undefined };
+        const r = await fetch(`/api/quotes/by-token/${token}/${action}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+        const data = await r.json();
+        if (!r.ok) throw new Error(data.error || "That didn't work.");
+        showTerminalStatus(
+          action === "accept"
+            ? "Accepted! The sender has been notified and will send you the contract to sign shortly."
+            : "You declined this quote."
+        );
+      } catch (err) {
+        alertBox.textContent = err.message;
+        alertBox.classList.add("show");
+        buttons.forEach((b) => (b.disabled = false));
+      }
+    }
+
+    document.getElementById("respondForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      respond("accept");
+    });
+    document.getElementById("declineBtn").addEventListener("click", () => {
+      document.getElementById("declineReasonField").style.display = "";
+      if (!document.getElementById("declineBtn").dataset.confirmed) {
+        document.getElementById("declineBtn").dataset.confirmed = "1";
+        document.getElementById("declineBtn").textContent = "Confirm Decline";
+        return;
+      }
+      respond("decline");
+    });
+  }
+</script>
+</body>
+</html>

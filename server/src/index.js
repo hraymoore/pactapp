@@ -33,6 +33,7 @@ app.use("/api/packets", require("./routes/packets"));
 app.use("/api/document-requests", require("./routes/document-requests"));
 app.use("/api/template-requests", require("./routes/template-requests"));
 app.use("/api/wishlist", require("./routes/wishlist"));
+app.use("/api/quotes", require("./routes/quotes"));
 app.use("/api/contracts", require("./routes/contracts"));
 app.use("/api/sign", require("./routes/sign"));
 app.use("/api/ai", require("./routes/ai"));

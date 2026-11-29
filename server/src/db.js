@@ -667,6 +667,47 @@ CREATE TABLE IF NOT EXISTS wishlist_votes (
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   UNIQUE (wishlist_request_id, user_id)
 );
+
+-- Proposal/quote builder: a payee drafts an itemized quote and sends it
+-- to a prospective client who may not have a Pact account yet (same
+-- public-token-is-access shape as document_requests/contract_parties.
+-- sign_token). On acceptance, services/quotes.js spins up a real
+-- contract from the itemized total — see createContractFromQuote.
+-- total_cents is denormalized (recomputed from quote_line_items on every
+-- write) so reads don't need a JOIN, same convention as contracts.
+-- amount_paid_cents being denormalized elsewhere.
+CREATE TABLE IF NOT EXISTS quotes (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  owner_id INTEGER NOT NULL REFERENCES users(id),
+  organization_id INTEGER REFERENCES organizations(id),
+  title TEXT NOT NULL,
+  client_name TEXT NOT NULL,
+  client_email TEXT NOT NULL,
+  message TEXT,
+  state TEXT NOT NULL,
+  currency TEXT NOT NULL DEFAULT 'usd',
+  total_cents INTEGER NOT NULL DEFAULT 0,
+  status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'sent', 'opened', 'accepted', 'declined', 'expired', 'revoked')),
+  token TEXT UNIQUE,
+  decline_reason TEXT,
+  expires_at TEXT,
+  sent_at TEXT,
+  opened_at TEXT,
+  responded_at TEXT,
+  resulting_contract_id INTEGER REFERENCES contracts(id),
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS quote_line_items (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  quote_id INTEGER NOT NULL REFERENCES quotes(id) ON DELETE CASCADE,
+  position INTEGER NOT NULL DEFAULT 0,
+  description TEXT NOT NULL,
+  quantity INTEGER NOT NULL CHECK (quantity > 0),
+  unit_price_cents INTEGER NOT NULL CHECK (unit_price_cents >= 0),
+  line_total_cents INTEGER NOT NULL
+);
 `);
 
 // contract_payment_terms.structure's CHECK constraint can't be widened

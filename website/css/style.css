@@ -160,6 +160,35 @@ p { margin: 0 0 1em; color: var(--silver); }
 .nav-links a:hover, .nav-links a.active { color: var(--gold-bright); }
 .nav-actions { display: flex; align-items: center; gap: 12px; }
 .nav-toggle { display: none; background: none; border: none; color: var(--silver); font-size: 1.5rem; }
+
+/* The desktop "More" dropdown — same dark-card look as the mobile nav
+   panel below, just anchored under its own toggle instead of the
+   hamburger button, so the top-level header stays short (Home,
+   Templates, More, Pricing, About, Contact) while every other page is
+   still one click away. */
+.nav-dropdown { position: relative; }
+.nav-dropdown-toggle {
+  background: none; border: none; padding: 0; cursor: pointer;
+  display: flex; align-items: center; gap: 5px;
+  font-family: var(--font-body); font-size: 0.92rem; color: var(--silver);
+  transition: color .15s;
+}
+.nav-dropdown-toggle:hover, .nav-dropdown-toggle.active, .nav-dropdown.open .nav-dropdown-toggle { color: var(--gold-bright); }
+.nav-dropdown-caret { font-size: 0.65em; transition: transform .15s; }
+.nav-dropdown.open .nav-dropdown-caret { transform: rotate(180deg); }
+.nav-dropdown-menu {
+  position: absolute; top: calc(100% + 14px); left: 0;
+  display: flex; flex-direction: column; gap: 2px;
+  background: #050507; border: 1px solid var(--border-dark);
+  border-radius: var(--radius-m); box-shadow: var(--shadow);
+  padding: 10px; min-width: 190px;
+  opacity: 0; visibility: hidden; transform: translateY(-6px);
+  transition: opacity .15s ease, transform .15s ease, visibility .15s;
+  z-index: 110;
+}
+.nav-dropdown.open .nav-dropdown-menu { opacity: 1; visibility: visible; transform: translateY(0); }
+.nav-dropdown-menu a { padding: 9px 12px; border-radius: var(--radius-s); }
+.nav-dropdown-menu a:hover, .nav-dropdown-menu a.active { background: rgba(231, 199, 119, 0.1); color: var(--gold-bright); }
 .tier-pill {
   font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.08em;
   padding: 4px 10px; border-radius: 999px; text-transform: uppercase;
@@ -191,6 +220,19 @@ p { margin: 0 0 1em; color: var(--silver); }
   .nav-links a { padding: 11px 14px; border-radius: var(--radius-s); }
   .nav-links a:hover, .nav-links a.active { background: rgba(231, 199, 119, 0.1); }
   .nav-toggle { display: block; }
+
+  /* On a phone the hamburger panel already is the dropdown, so the
+     desktop "More" sub-menu un-nests here: its toggle disappears and
+     its links render flat, in place, indistinguishable from their
+     siblings — nothing is hidden, it just stops being a second,
+     nested dropdown inside the first. */
+  .nav-dropdown { position: static; }
+  .nav-dropdown-toggle { display: none; }
+  .nav-dropdown-menu {
+    position: static; display: flex;
+    opacity: 1; visibility: visible; transform: none;
+    background: none; border: none; box-shadow: none; padding: 0; min-width: 0;
+  }
 }
 
 /* ---------- Footer ---------- */

@@ -1,0 +1,137 @@
+{
+  "profileCardLink": { "label": "View profile", "href": "dashboard.html#contracts" },
+  "items": [
+    {
+      "id": "home",
+      "label": "Home",
+      "href": "index.html",
+      "icon": "🏠",
+      "requiresLogin": false,
+      "children": []
+    },
+    {
+      "id": "contracts",
+      "label": "My Contracts",
+      "href": "dashboard.html#contracts",
+      "icon": "📄",
+      "requiresLogin": true,
+      "children": []
+    },
+    {
+      "id": "library",
+      "label": "Library",
+      "href": null,
+      "icon": "📚",
+      "requiresLogin": false,
+      "children": [
+        { "id": "templates", "label": "Templates", "href": "templates.html", "icon": "📝", "requiresLogin": false, "children": [] },
+        { "id": "forms", "label": "Forms", "href": "forms.html", "icon": "🧾", "requiresLogin": false, "children": [] },
+        { "id": "packets", "label": "Packets", "href": "packets.html", "icon": "📦", "requiresLogin": false, "children": [] },
+        { "id": "archive", "label": "Archive", "href": "dashboard.html#archive", "icon": "📁", "requiresLogin": true, "children": [] },
+        { "id": "purchases", "label": "Purchases", "href": "dashboard.html#purchases", "icon": "🛒", "requiresLogin": true, "children": [] }
+      ]
+    },
+    {
+      "id": "send-collect",
+      "label": "Send & Collect",
+      "href": null,
+      "icon": "📤",
+      "requiresLogin": false,
+      "children": [
+        { "id": "quotes", "label": "Quotes", "href": "quotes.html", "icon": "💬", "requiresLogin": false, "children": [] },
+        { "id": "intake-forms", "label": "Intake Forms", "href": "intake-forms.html", "icon": "📋", "requiresLogin": false, "children": [] },
+        { "id": "requests", "label": "Requests", "href": "document-requests.html", "icon": "✉️", "requiresLogin": false, "children": [] }
+      ]
+    },
+    {
+      "id": "track",
+      "label": "Track",
+      "href": null,
+      "icon": "📈",
+      "requiresLogin": false,
+      "children": [
+        { "id": "calendar", "label": "Calendar", "href": "calendar.html", "icon": "🗓️", "requiresLogin": false, "children": [] },
+        { "id": "payment-tracker", "label": "Payment Tracker", "href": "contractor-payments.html", "icon": "💳", "requiresLogin": false, "children": [] },
+        { "id": "renewals", "label": "Renewals", "href": "dashboard.html#renewals", "icon": "🔔", "requiresLogin": true, "badge": "renewals", "children": [] },
+        { "id": "audit", "label": "Audit Trail", "href": "dashboard.html#audit", "icon": "🕓", "requiresLogin": true, "children": [] }
+      ]
+    },
+    {
+      "id": "pricing",
+      "label": "Pricing",
+      "href": "pricing.html",
+      "icon": "💰",
+      "requiresLogin": false,
+      "children": []
+    },
+    {
+      "id": "pact-ai",
+      "label": "Pact AI",
+      "href": "dashboard.html#ai",
+      "icon": "✨",
+      "requiresLogin": true,
+      "minTier": "pro",
+      "children": []
+    },
+    {
+      "id": "help-security",
+      "label": "Help & Security",
+      "href": null,
+      "icon": "🛟",
+      "requiresLogin": false,
+      "children": [
+        { "id": "suggestions", "label": "Suggestions", "href": "wishlist.html", "icon": "💡", "requiresLogin": false, "children": [] },
+        { "id": "security-ai", "label": "Security & AI", "href": "features.html", "icon": "🛡️", "requiresLogin": false, "children": [] },
+        { "id": "terms", "label": "Terms of Service", "href": "terms.html", "icon": "📜", "requiresLogin": false, "children": [] },
+        { "id": "privacy", "label": "Privacy Policy", "href": "privacy.html", "icon": "🔒", "requiresLogin": false, "children": [] },
+        { "id": "esignature", "label": "e-Signature Disclosure", "href": "esignature-disclosure.html", "icon": "✍️", "requiresLogin": false, "children": [] },
+        { "id": "about", "label": "About", "href": "about.html", "icon": "ℹ️", "requiresLogin": false, "children": [] },
+        { "id": "contact", "label": "Contact", "href": "contact.html", "icon": "📧", "requiresLogin": false, "children": [] }
+      ]
+    },
+    {
+      "id": "settings-account",
+      "label": "Settings & Account",
+      "href": null,
+      "icon": "⚙️",
+      "requiresLogin": true,
+      "children": [
+        { "id": "settings-profile", "label": "Profile", "href": "dashboard.html#settings/settings-profile", "icon": "👤", "requiresLogin": true, "children": [] },
+        {
+          "id": "settings-security",
+          "label": "Security",
+          "href": null,
+          "icon": "🔐",
+          "requiresLogin": true,
+          "children": [
+            { "id": "settings-password", "label": "Password", "href": "dashboard.html#settings/settings-password", "icon": null, "requiresLogin": true, "children": [] },
+            { "id": "settings-mfa", "label": "Two-Factor Authentication", "href": "dashboard.html#settings/settings-mfa", "icon": null, "requiresLogin": true, "children": [] },
+            { "id": "settings-identity", "label": "Identity Verification", "href": "dashboard.html#settings/settings-identity", "icon": null, "requiresLogin": true, "children": [] }
+          ]
+        },
+        {
+          "id": "settings-billing",
+          "label": "Billing & Payouts",
+          "href": null,
+          "icon": "💵",
+          "requiresLogin": true,
+          "children": [
+            { "id": "settings-plan", "label": "Plan & Invoices", "href": "dashboard.html#settings/settings-billing", "icon": null, "requiresLogin": true, "children": [] },
+            { "id": "settings-payouts", "label": "Payout Setup", "href": "dashboard.html#settings/settings-payouts", "icon": null, "requiresLogin": true, "children": [] }
+          ]
+        },
+        { "id": "settings-privacy", "label": "Privacy & Data", "href": "dashboard.html#settings/settings-profile", "icon": "🗂️", "requiresLogin": true, "children": [] },
+        { "id": "settings-business", "label": "Business", "href": "dashboard.html#business", "icon": "🏢", "requiresLogin": true, "children": [] },
+        { "id": "settings-close", "label": "Close account", "href": "dashboard.html#settings/settings-close", "icon": null, "requiresLogin": true, "children": [] }
+      ]
+    },
+    {
+      "id": "logout",
+      "label": "Log out",
+      "href": "#logout",
+      "icon": "↩",
+      "requiresLogin": true,
+      "children": []
+    }
+  ]
+}

@@ -496,17 +496,105 @@ p { margin: 0 0 1em; color: var(--silver); }
     overflow-y: auto; transform: translateX(-100%); transition: transform .25s ease;
   }
   .dash-side.open { transform: translateX(0); }
-  /* Stays above .dash-side (z-index 50) and pinned in place, so it's
-     still visible and clickable to close the drawer once it's open —
-     without this it sits in normal flow right where the open drawer's
-     own overlay covers it, making the only way to open the menu also
-     the thing blocking you from closing it again. */
-  .dash-mobile-toggle {
-    display: flex; align-items: center; gap: 8px; width: 100%; margin-bottom: 20px;
-    background: var(--obsidian-2); border: 1px solid var(--border-dark); border-radius: var(--radius-s);
-    color: var(--silver); font-size: 0.88rem; padding: 11px 14px;
-    position: sticky; top: 0; z-index: 51;
-  }
+  /* Superseded by the single unified mobile menu (js/mobile-menu.js),
+     reached from the avatar/hamburger in the top nav — every link this
+     drawer held, Settings included, is now in that one sheet instead.
+     Kept hidden rather than deleted so .dash-side's own content/behavior
+     is untouched for desktop, where it's a normal always-visible column. */
+  .dash-mobile-toggle { display: none !important; }
   .contract-row { grid-template-columns: 1fr; }
   .footer-grid { grid-template-columns: 1fr 1fr; }
+}
+
+/* =========================================================
+   Unified mobile menu — one sheet for every page and setting,
+   reached from the avatar (logged in) or hamburger (logged out).
+   Markup is injected by js/mobile-menu.js from data/menu.json;
+   this sheet itself is viewport-agnostic (only ever opened on
+   mobile — see MOBILE_MENU_BREAKPOINT in that file).
+   ========================================================= */
+.mm-overlay {
+  position: fixed; inset: 0; z-index: 200;
+  background: rgba(0, 0, 0, 0.5);
+  opacity: 0; transition: opacity .2s ease;
+}
+.mm-overlay.mm-open { opacity: 1; }
+body.mm-scroll-lock { overflow: hidden; }
+
+.mm-sheet {
+  position: absolute; top: 0; right: 0; bottom: 0;
+  width: min(360px, 100vw);
+  background: var(--obsidian-2);
+  border-left: 1px solid var(--border-dark);
+  overflow-y: auto;
+  transform: translateX(100%);
+  transition: transform .2s ease;
+  display: flex; flex-direction: column;
+  padding: 16px 0 24px;
+}
+.mm-overlay.mm-open .mm-sheet { transform: translateX(0); }
+@media (prefers-reduced-motion: reduce) {
+  .mm-overlay, .mm-sheet { transition: none; }
+}
+
+.mm-sheet-head { display: flex; justify-content: flex-end; padding: 0 16px 8px; }
+.mm-close-btn {
+  background: none; border: none; color: var(--silver);
+  font-size: 1.3rem; min-width: 44px; min-height: 44px;
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+}
+
+.mm-profile-card {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 16px 20px; margin-bottom: 8px;
+  border-bottom: 1px solid var(--border-dark);
+  text-decoration: none; color: var(--silver);
+}
+.mm-profile-avatar { width: 48px; height: 48px; font-size: 1.1rem; flex: none; }
+.mm-profile-info { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.mm-profile-name { font-size: 1rem; color: var(--silver); }
+.mm-profile-link { margin-left: auto; font-size: 0.82rem; color: var(--gold-bright); white-space: nowrap; }
+
+.mm-rows { display: flex; flex-direction: column; padding: 0 8px; }
+
+.mm-row {
+  display: flex; align-items: center; gap: 12px;
+  min-height: 48px; padding: 0 8px; border-radius: var(--radius-s);
+  font-size: 1rem; color: var(--silver); text-decoration: none;
+  background: none; border: none; width: 100%; text-align: left; cursor: pointer;
+}
+.mm-row:hover { background: rgba(231, 199, 119, 0.08); }
+.mm-row.mm-current { color: var(--gold-bright); box-shadow: inset 3px 0 0 var(--gold-bright); }
+.mm-icon { font-size: 1rem; width: 20px; text-align: center; flex: none; }
+.mm-label { flex: 1; min-width: 0; }
+.mm-chevron { color: var(--silver-soft); flex: none; }
+.mm-tier-badge {
+  font-family: var(--font-mono); font-size: 0.65rem; letter-spacing: 0.06em;
+  padding: 2px 8px; border-radius: 999px; border: 1px solid var(--gold); color: var(--gold-bright);
+  flex: none; white-space: nowrap;
+}
+.mm-badge-count {
+  font-size: 0.72rem; font-weight: 700; min-width: 20px; height: 20px; border-radius: 999px;
+  display: flex; align-items: center; justify-content: center; flex: none;
+}
+
+.mm-accordion-toggle[aria-expanded="true"] { color: var(--gold-bright); }
+.mm-panel[data-mm-depth], .mm-panel { padding-left: 0; }
+.mm-panel .mm-row[data-mm-depth="1"] { padding-left: 32px; }
+.mm-panel .mm-accordion[data-mm-depth="2"] { padding-left: 20px; border-left: 1px solid var(--border-dark); margin-left: 12px; }
+.mm-panel .mm-row[data-mm-depth="2"] { padding-left: 52px; }
+
+.mm-logout-btn {
+  margin: 16px 8px 0; width: calc(100% - 16px);
+  justify-content: center; background: var(--obsidian-3);
+  border: 1px solid var(--border-dark); color: var(--ruby-bright); font-weight: 600;
+}
+
+.mm-row.mm-close-account { color: var(--silver-soft); font-size: 0.92rem; }
+
+.mm-auth-footer { display: flex; gap: 10px; padding: 16px; margin-top: auto; }
+.mm-auth-footer .btn { flex: 1; text-align: center; }
+
+@media (min-width: 881px) {
+  .mm-overlay { display: none; }
 }

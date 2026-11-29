@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quotes &amp; Proposals — Pact</title>
+<meta name="description" content="Build an itemized quote, send it to a prospective client, and have Pact draft a contract with payment terms pre-filled the moment they accept.">
+<link rel="canonical" href="https://www.pactappstore.com/quotes.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Pact">
+<meta property="og:title" content="Quotes &amp; Proposals — Pact">
+<meta property="og:description" content="Build an itemized quote and have Pact draft the contract the moment it's accepted.">
+<meta property="og:url" content="https://www.pactappstore.com/quotes.html">
+<meta property="og:image" content="https://www.pactappstore.com/static/brand/pact-og-card.png?v=2">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://www.pactappstore.com/static/brand/pact-og-card.png?v=2">
+<meta name="theme-color" content="#0b0c0f">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="/static/brand/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="/static/brand/favicon.ico?v=2" sizes="any">
+<link rel="icon" href="/static/brand/favicon-32.png?v=2" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/static/brand/apple-touch-icon.png?v=2">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="wrap">
+    <a href="index.html" class="brand"><img src="/static/brand/pact-logo.svg?v=2" alt="Pact" width="34" height="34"> Pact</a>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="templates.html">Templates</a>
+      <div class="nav-dropdown">
+        <button class="nav-dropdown-toggle active" type="button">More <span class="nav-dropdown-caret">&#9662;</span></button>
+        <div class="nav-dropdown-menu">
+          <a href="forms.html">Forms</a>
+          <a href="packets.html">Packets</a>
+          <a href="quotes.html" class="active">Quotes</a>
+          <a href="document-requests.html">Requests</a>
+          <a href="calendar.html">Calendar</a>
+          <a href="contractor-payments.html">Payment Tracker</a>
+          <a href="wishlist.html">Suggestions</a>
+          <a href="features.html">Security &amp; AI</a>
+        </div>
+      </div>
+      <a href="pricing.html">Pricing</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+    </div>
+    <div class="nav-actions">
+      <div data-auth="out" style="display:flex;gap:12px;">
+        <a href="login.html" class="btn btn-ghost-dark btn-sm">Log In</a>
+        <a href="signup.html" class="btn btn-gold btn-sm">Create Profile</a>
+      </div>
+      <div data-auth="in" style="display:none;align-items:center;gap:12px;">
+        <span class="tier-pill" data-user-tier>Starter</span>
+        <a href="dashboard.html" class="avatar" data-user-avatar>P</a>
+      </div>
+    </div>
+    <button class="nav-toggle" aria-label="Menu">&#9776;</button>
+  </div>
+</nav>
+
+<header class="hero" style="padding:80px 0 50px;">
+  <div class="wrap">
+    <div class="eyebrow">Quotes &amp; Proposals</div>
+    <h1 style="max-width:700px;">Quote a job, send it, get paid faster</h1>
+    <p style="max-width:620px;">Build an itemized quote — description, quantity, unit price — and send it to a prospective client. They don't need a Pact account to review and accept it. The moment they do, Pact drafts a contract from the itemized total with payment terms already filled in, ready for you to review and send for signature.</p>
+  </div>
+</header>
+
+<section class="section" id="loggedOutSection" data-auth="out" style="display:none;padding-top:10px;">
+  <div class="wrap">
+    <div class="alert alert-ruby show">Create a free profile to build and send a quote.</div>
+    <a href="signup.html" class="btn btn-gold">Create Profile &rarr;</a>
+  </div>
+</section>
+
+<section class="section" data-auth="in" style="display:none;padding-top:10px;" id="mainSection">
+  <div class="wrap">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px;">
+      <h2 style="margin:0;">Your quotes</h2>
+      <button class="btn btn-gold btn-sm" id="newQuoteBtn" type="button">New Quote &rarr;</button>
+    </div>
+    <div id="quotesList"></div>
+  </div>
+</section>
+
+<section id="detailSection" style="display:none;">
+  <div class="section">
+    <div class="wrap">
+      <a href="quotes.html" class="btn btn-ghost-dark btn-sm" style="margin-bottom:18px;">&larr; All quotes</a>
+      <div id="detailContent"></div>
+    </div>
+  </div>
+</section>
+
+<section class="section-paper center" id="newModalBackdrop" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:50;padding:40px 16px;overflow:auto;">
+  <div class="wrap" style="max-width:640px;">
+    <div class="card" style="text-align:left;padding:28px;">
+      <h3 style="margin-top:0;" id="newModalHeading">New Quote</h3>
+
+      <div class="field">
+        <label for="newTitle">Title</label>
+        <input id="newTitle" type="text" placeholder="e.g. Website Redesign">
+      </div>
+      <div style="display:flex;gap:12px;">
+        <div class="field" style="flex:1;">
+          <label for="newClientName">Client name</label>
+          <input id="newClientName" type="text" placeholder="e.g. Acme Co">
+        </div>
+        <div class="field" style="flex:1;">
+          <label for="newClientEmail">Client email</label>
+          <input id="newClientEmail" type="email" placeholder="name@example.com">
+        </div>
+      </div>
+      <div class="field">
+        <label for="newState">Governing state</label>
+        <select id="newState"></select>
+      </div>
+      <div class="field">
+        <label for="newMessage">Note to client (optional)</label>
+        <textarea id="newMessage" rows="2" placeholder="A short note shown alongside the quote."></textarea>
+      </div>
+
+      <label style="display:block;margin-bottom:6px;">Line items</label>
+      <div id="lineItemRows"></div>
+      <button class="btn btn-ghost-dark btn-sm" id="addLineItemBtn" type="button" style="margin:6px 0 14px;">+ Add a line item</button>
+      <div style="display:flex;justify-content:space-between;font-weight:600;margin-bottom:14px;">
+        <span>Total</span>
+        <span id="newTotalPreview">0.00</span>
+      </div>
+
+      <div id="newModalAlert" class="alert alert-ruby" style="margin-bottom:14px;"></div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button class="btn btn-ghost-dark btn-sm" id="newModalCancel" type="button">Cancel</button>
+        <button class="btn btn-gold btn-sm" id="newModalConfirm" type="button">Save Quote</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div><div class="brand" style="margin-bottom:14px;"><img src="/static/brand/pact-logo.svg?v=2" alt="Pact" width="34" height="34"> Pact</div><p style="max-width:280px;">The contract platform built for how modern business actually gets agreed to.</p></div>
+      <div><h4>Product</h4><a href="templates.html">Templates</a><a href="forms.html">Tax &amp; Government Forms</a><a href="packets.html">Packets</a><a href="quotes.html">Quotes</a><a href="document-requests.html">Requests</a><a href="calendar.html">Calendar</a><a href="contractor-payments.html">Payment Tracker</a><a href="wishlist.html">Suggestions</a><a href="pricing.html">Pricing</a><a href="features.html">Security &amp; AI</a></div>
+      <div><h4>Company</h4><a href="about.html">About</a><a href="contact.html">Contact</a><a href="signup.html">Create a Profile</a><a href="login.html">Log In</a></div>
+      <div><h4>Legal</h4><a href="terms.html">Terms of Service</a><a href="privacy.html">Privacy Policy</a><a href="security.html">Security</a><a href="esignature-disclosure.html">e-Signature Disclosure</a></div>
+    </div>
+    <div class="footer-bottom"><span>&copy; 2026 Pact. All rights reserved.</span><span>Free &middot; Starter &middot; Everyday &middot; Professional &middot; Enterprise</span></div>
+  </div>
+</footer>
+
+<script src="js/app.js"></script>
+<script>
+  let CURRENT_USER = null;
+  let LINE_ITEM_SEQ = 0;
+  let EDITING_QUOTE_ID = null;
+
+  function statusMeta(s) {
+    return {
+      draft: { label: "Draft", cls: "alert-gold" },
+      sent: { label: "Sent — waiting to be opened", cls: "alert-gold" },
+      opened: { label: "Opened — waiting on a response", cls: "alert-gold" },
+      accepted: { label: "Accepted", cls: "alert-emerald" },
+      declined: { label: "Declined", cls: "alert-ruby" },
+      revoked: { label: "Revoked", cls: "alert-ruby" },
+      expired: { label: "Expired", cls: "alert-ruby" },
+    }[s] || { label: s, cls: "alert-gold" };
+  }
+
+  function money(cents) { return (Number(cents || 0) / 100).toFixed(2); }
+
+  function recomputeTotalPreview() {
+    let total = 0;
+    document.querySelectorAll("#lineItemRows > div").forEach((row) => {
+      const qty = Number(row.querySelector("[data-li-qty]").value) || 0;
+      const price = Number(row.querySelector("[data-li-price]").value) || 0;
+      total += qty * Math.round(price * 100);
+    });
+    document.getElementById("newTotalPreview").textContent = money(total);
+  }
+
+  function addLineItemRow(description, quantity, unitPrice) {
+    const id = `liRow${LINE_ITEM_SEQ++}`;
+    const row = document.createElement("div");
+    row.style.display = "flex";
+    row.style.gap = "8px";
+    row.style.marginBottom = "8px";
+    row.style.alignItems = "center";
+    row.id = id;
+    row.innerHTML = `
+      <input type="text" data-li-desc placeholder="Description" value="${description || ""}" style="flex:3;">
+      <input type="number" data-li-qty placeholder="Qty" min="1" step="1" value="${quantity || 1}" style="flex:1;width:70px;">
+      <input type="number" data-li-price placeholder="Unit price" min="0" step="0.01" value="${unitPrice || ""}" style="flex:1;width:100px;">
+      <button type="button" class="btn btn-ghost-dark btn-sm" data-remove-li="${id}">&times;</button>
+    `;
+    document.getElementById("lineItemRows").appendChild(row);
+    row.querySelector("[data-remove-li]").addEventListener("click", () => { row.remove(); recomputeTotalPreview(); });
+    row.querySelectorAll("[data-li-qty], [data-li-price]").forEach((el) => el.addEventListener("input", recomputeTotalPreview));
+  }
+
+  function collectLineItems() {
+    return [...document.querySelectorAll("#lineItemRows > div")].map((row) => ({
+      description: row.querySelector("[data-li-desc]").value.trim(),
+      quantity: Number(row.querySelector("[data-li-qty]").value),
+      unitPriceCents: Math.round(Number(row.querySelector("[data-li-price]").value) * 100),
+    }));
+  }
+
+  function openNewModal(quote) {
+    EDITING_QUOTE_ID = quote ? quote.id : null;
+    document.getElementById("newModalHeading").textContent = quote ? "Edit Quote" : "New Quote";
+    document.getElementById("newTitle").value = quote ? quote.title : "";
+    document.getElementById("newClientName").value = quote ? quote.client_name : "";
+    document.getElementById("newClientEmail").value = quote ? quote.client_email : "";
+    document.getElementById("newMessage").value = quote && quote.message ? quote.message : "";
+    if (quote && quote.state) document.getElementById("newState").value = quote.state;
+    document.getElementById("lineItemRows").innerHTML = "";
+    if (quote && quote.lineItems && quote.lineItems.length) {
+      quote.lineItems.forEach((li) => addLineItemRow(li.description, li.quantity, li.unit_price_cents / 100));
+    } else {
+      addLineItemRow();
+    }
+    recomputeTotalPreview();
+    document.getElementById("newModalAlert").classList.remove("show");
+    document.getElementById("newModalBackdrop").style.display = "block";
+  }
+
+  function closeNewModal() {
+    document.getElementById("newModalBackdrop").style.display = "none";
+  }
+
+  async function confirmNewQuote() {
+    const alertBox = document.getElementById("newModalAlert");
+    alertBox.classList.remove("show");
+    const payload = {
+      title: document.getElementById("newTitle").value.trim(),
+      clientName: document.getElementById("newClientName").value.trim(),
+      clientEmail: document.getElementById("newClientEmail").value.trim(),
+      state: document.getElementById("newState").value,
+      message: document.getElementById("newMessage").value.trim() || undefined,
+      lineItems: collectLineItems(),
+    };
+    try {
+      if (EDITING_QUOTE_ID) {
+        await apiJson(`/api/quotes/${EDITING_QUOTE_ID}`, { method: "PUT", body: JSON.stringify(payload) });
+        closeNewModal();
+        await renderQuoteDetail(EDITING_QUOTE_ID);
+      } else {
+        const { quote } = await apiJson("/api/quotes", { method: "POST", body: JSON.stringify(payload) });
+        closeNewModal();
+        window.location.href = `quotes.html?quote=${quote.id}`;
+      }
+    } catch (err) {
+      alertBox.textContent = err.message;
+      alertBox.classList.add("show");
+    }
+  }
+
+  async function renderQuotesList() {
+    document.getElementById("mainSection").style.display = "";
+    const { quotes } = await apiJson("/api/quotes");
+    const list = document.getElementById("quotesList");
+    if (quotes.length === 0) {
+      list.innerHTML = `<p style="font-size:0.9rem;color:var(--silver);">You haven't built a quote yet — start one above.</p>`;
+      return;
+    }
+    list.innerHTML = quotes.map((q) => {
+      const meta = statusMeta(q.status);
+      return `
+      <a href="quotes.html?quote=${q.id}" class="card" style="display:block;margin-bottom:14px;padding:18px 22px;text-decoration:none;color:inherit;">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;">
+          <div>
+            <strong>${q.title}</strong>
+            <p style="font-size:0.82rem;color:var(--silver);margin:4px 0 0;">To ${q.client_name} &middot; ${q.currency.toUpperCase()} ${money(q.total_cents)}</p>
+          </div>
+          <span class="mini-tag">${meta.label}</span>
+        </div>
+      </a>`;
+    }).join("");
+  }
+
+  async function sendQuote(quoteId) {
+    try {
+      await apiJson(`/api/quotes/${quoteId}/send`, { method: "POST" });
+      await renderQuoteDetail(quoteId);
+    } catch (err) {
+      alert(err.message);
+    }
+  }
+
+  async function revokeQuote(quoteId) {
+    if (!confirm("Revoke this quote? The client's link will stop working immediately.")) return;
+    try {
+      await apiJson(`/api/quotes/${quoteId}/revoke`, { method: "POST" });
+      await renderQuoteDetail(quoteId);
+    } catch (err) {
+      alert(err.message);
+    }
+  }
+
+  async function deleteQuote(quoteId) {
+    if (!confirm("Delete this draft quote? This can't be undone.")) return;
+    try {
+      await apiJson(`/api/quotes/${quoteId}`, { method: "DELETE" });
+      window.location.href = "quotes.html";
+    } catch (err) {
+      alert(err.message);
+    }
+  }
+
+  async function renderQuoteDetail(quoteId) {
+    document.getElementById("mainSection").style.display = "none";
+    document.getElementById("detailSection").style.display = "";
+    const { quote: q } = await apiJson(`/api/quotes/${quoteId}`);
+    const meta = statusMeta(q.status);
+
+    const lineItemsHtml = q.lineItems.map((li) => `
+      <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border-dark);">
+        <span>${li.description} &times; ${li.quantity}</span>
+        <span>${q.currency.toUpperCase()} ${money(li.line_total_cents)}</span>
+      </div>`).join("");
+
+    let actionsHtml = "";
+    if (q.status === "draft") {
+      actionsHtml = `
+        <button class="btn btn-gold btn-sm" id="editBtn">Edit</button>
+        <button class="btn btn-gold btn-sm" id="sendBtn">Send to Client</button>
+        <button class="btn btn-ghost-dark btn-sm" id="deleteBtn">Delete</button>`;
+    } else if (q.status === "sent" || q.status === "opened") {
+      actionsHtml = `<button class="btn btn-ghost-dark btn-sm" id="revokeBtn">Revoke</button>`;
+    } else if (q.status === "accepted" && q.resulting_contract_id) {
+      actionsHtml = `<a href="dashboard.html?contract=${q.resulting_contract_id}" class="btn btn-gold btn-sm">Open the Drafted Contract &rarr;</a>`;
+    }
+
+    document.getElementById("detailContent").innerHTML = `
+      <div class="eyebrow">Quote</div>
+      <h2 style="margin-bottom:4px;">${q.title}</h2>
+      <p style="color:var(--silver);margin-top:0;">To ${q.client_name} &lt;${q.client_email}&gt;</p>
+      <div style="margin:14px 0;"><span class="mini-tag ${meta.cls}">${meta.label}</span></div>
+      ${q.message ? `<p>${q.message}</p>` : ""}
+      ${q.status === "declined" && q.decline_reason ? `<p style="color:var(--silver);font-size:0.85rem;">Reason given: ${q.decline_reason}</p>` : ""}
+      <div class="card" style="padding:18px 22px;margin:18px 0;">
+        ${lineItemsHtml}
+        <div style="display:flex;justify-content:space-between;margin-top:12px;padding-top:12px;border-top:1px solid var(--border-dark);font-weight:600;">
+          <span>Total</span><span>${q.currency.toUpperCase()} ${money(q.total_cents)}</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">${actionsHtml}</div>
+    `;
+
+    const editBtn = document.getElementById("editBtn");
+    if (editBtn) editBtn.addEventListener("click", () => openNewModal(q));
+    const sendBtn = document.getElementById("sendBtn");
+    if (sendBtn) sendBtn.addEventListener("click", () => sendQuote(q.id));
+    const revokeBtn = document.getElementById("revokeBtn");
+    if (revokeBtn) revokeBtn.addEventListener("click", () => revokeQuote(q.id));
+    const deleteBtn = document.getElementById("deleteBtn");
+    if (deleteBtn) deleteBtn.addEventListener("click", () => deleteQuote(q.id));
+  }
+
+  (async () => {
+    CURRENT_USER = await paintNav();
+    document.getElementById("loggedOutSection").style.display = CURRENT_USER ? "none" : "";
+
+    const { states } = await apiJson("/api/templates/states");
+    const stateSelect = document.getElementById("newState");
+    states.filter((s) => s.code !== "All").forEach((s) => {
+      const opt = document.createElement("option");
+      opt.value = s.code;
+      opt.textContent = s.name;
+      stateSelect.appendChild(opt);
+    });
+
+    document.getElementById("newQuoteBtn").addEventListener("click", () => openNewModal(null));
+    document.getElementById("newModalCancel").addEventListener("click", closeNewModal);
+    document.getElementById("newModalConfirm").addEventListener("click", confirmNewQuote);
+    document.getElementById("addLineItemBtn").addEventListener("click", () => addLineItemRow());
+
+    if (!CURRENT_USER) return;
+
+    const quoteId = new URLSearchParams(window.location.search).get("quote");
+    if (quoteId) {
+      await renderQuoteDetail(quoteId);
+    } else {
+      await renderQuotesList();
+    }
+  })();
+</script>
+</body>
+</html>

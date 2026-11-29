@@ -204,14 +204,15 @@ function recordPaymentEvent({
   payeeUserId = null,
   rawStatus = null,
   source = "stripe",
+  method = null,
   createdByUserId = null,
   createdByIp = null,
 }) {
   const info = db
     .prepare(
       `INSERT INTO payment_events
-         (contract_id, event_type, stripe_event_id, stripe_payment_intent_id, amount_cents, currency, payer_user_id, payee_user_id, raw_status, source, created_by_user_id, created_by_ip)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+         (contract_id, event_type, stripe_event_id, stripe_payment_intent_id, amount_cents, currency, payer_user_id, payee_user_id, raw_status, source, method, created_by_user_id, created_by_ip)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     )
     .run(
       contractId,
@@ -224,6 +225,7 @@ function recordPaymentEvent({
       payeeUserId,
       rawStatus,
       source,
+      method,
       createdByUserId,
       createdByIp
     );
@@ -451,10 +453,22 @@ function handleDisputeClosed(dispute, stripeEventId) {
 
 // ---- "Paid outside Pact" mutual confirmation ----
 
-function proposeOffPlatformPayment(contract, actingUser, { amountCents, note }) {
+const OFF_PLATFORM_METHODS = new Set(["ach", "check", "other"]);
+
+function proposeOffPlatformPayment(contract, actingUser, { amountCents, note, method }) {
   const amt = Number(amountCents);
   if (!Number.isInteger(amt) || amt <= 0) {
     const err = new Error("Amount must be a positive whole number of cents.");
+    err.status = 400;
+    throw err;
+  }
+  // Defaults to 'other' rather than requiring every caller to pick —
+  // this is what lets the Contractor Payment Tracker (B8) separate ACH
+  // and check from a generic cash/other bucket without breaking any
+  // existing proposal flow that doesn't know about method yet.
+  const resolvedMethod = method || "other";
+  if (!OFF_PLATFORM_METHODS.has(resolvedMethod)) {
+    const err = new Error("method must be 'ach', 'check', or 'other'.");
     err.status = 400;
     throw err;
   }
@@ -465,9 +479,9 @@ function proposeOffPlatformPayment(contract, actingUser, { amountCents, note }) 
     throw err;
   }
   db.prepare(
-    "INSERT INTO off_platform_payment_confirmations (contract_id, proposed_by_user_id, amount_cents, note) VALUES (?, ?, ?, ?)"
-  ).run(contract.id, actingUser.id, amt, note || null);
-  logAudit(contract.id, actingUser, "off_platform_payment_proposed", `${actingUser.name} proposed marking ${(amt / 100).toFixed(2)} as paid outside Pact.`);
+    "INSERT INTO off_platform_payment_confirmations (contract_id, proposed_by_user_id, amount_cents, note, method) VALUES (?, ?, ?, ?, ?)"
+  ).run(contract.id, actingUser.id, amt, note || null, resolvedMethod);
+  logAudit(contract.id, actingUser, "off_platform_payment_proposed", `${actingUser.name} proposed marking ${(amt / 100).toFixed(2)} as paid outside Pact (${resolvedMethod}).`);
 }
 
 function confirmOffPlatformPayment(contract, actingUser) {
@@ -491,7 +505,10 @@ function confirmOffPlatformPayment(contract, actingUser) {
     eventType: "off_platform_confirmed",
     amountCents: proposal.amount_cents,
     currency: (getPaymentTerms(contract.id) || {}).currency || "usd",
+    payerUserId: proposal.proposed_by_user_id,
+    payeeUserId: actingUser.id,
     source: "off_platform_confirmed",
+    method: proposal.method || "other",
     createdByUserId: actingUser.id,
   });
   recomputeContractPaymentStatus(contract.id);

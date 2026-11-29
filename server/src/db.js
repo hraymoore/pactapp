@@ -742,6 +742,13 @@ for (const stmt of [
   // distinct from last_verified on reference_forms, which tracks an
   // external agency's own page instead of Pact's own original wording.
   "ALTER TABLE templates ADD COLUMN last_reviewed TEXT",
+  // The Contractor Payment Tracker (B8) needs to tell ACH/check/other-
+  // off-platform payments apart, not just lump them all under
+  // 'off_platform_confirmed' — card/payment-network payments stay
+  // distinguishable by source='stripe' alone, so method is only ever set
+  // for the off-platform rows. See services/contractor-payment-tracker.js.
+  "ALTER TABLE off_platform_payment_confirmations ADD COLUMN method TEXT CHECK (method IN ('ach', 'check', 'other'))",
+  "ALTER TABLE payment_events ADD COLUMN method TEXT CHECK (method IN ('ach', 'check', 'other'))",
 ]) {
   try {
     db.exec(stmt);

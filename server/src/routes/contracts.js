@@ -542,6 +542,45 @@ router.post("/:id/payment-terms", (req, res) => {
   }
 });
 
+// Pause/resume/cancel a recurring contract's future billing cycles —
+// deliberately not gated behind requireEdit/contract.status, since these
+// only make sense (and are only ever used) on an already-signed contract
+// whose payment terms are otherwise locked. Authorization (payee only) is
+// enforced inside each service function, not here, since it's specific to
+// "who's the payee on THIS contract's terms," not a generic access level.
+router.post("/:id/recurring/pause", (req, res) => {
+  const contract = loadAuthorizedContract(req, res);
+  if (!contract) return;
+  try {
+    payments.pauseRecurringBilling(contract, req.user);
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+router.post("/:id/recurring/resume", (req, res) => {
+  const contract = loadAuthorizedContract(req, res);
+  if (!contract) return;
+  try {
+    payments.resumeRecurringBilling(contract, req.user);
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+router.post("/:id/recurring/cancel", (req, res) => {
+  const contract = loadAuthorizedContract(req, res);
+  if (!contract) return;
+  try {
+    payments.cancelRecurringBilling(contract, req.user);
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
 router.get("/:id/payment", (req, res) => {
   const contract = loadAuthorizedContract(req, res);
   if (!contract) return;

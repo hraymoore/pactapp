@@ -14,7 +14,9 @@
     "archive-purge": "node scripts/ping-archive-purge.js",
     "archive-purge-local": "node scripts/send-archive-purge.js",
     "compliance-reminders": "node scripts/ping-compliance-reminders.js",
-    "compliance-reminders-local": "node scripts/send-compliance-reminders.js"
+    "compliance-reminders-local": "node scripts/send-compliance-reminders.js",
+    "recurring-billing": "node scripts/ping-recurring-billing.js",
+    "recurring-billing-local": "node scripts/send-recurring-billing.js"
   },
   "engines": {
     "node": ">=22.5.0"

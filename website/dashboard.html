@@ -3343,6 +3343,7 @@
       const badge = document.getElementById("renewalsNavBadge");
       badge.textContent = dueCount;
       badge.style.display = dueCount > 0 ? "" : "none";
+      if (window.PactMobileMenu) window.PactMobileMenu.setBadge("renewals", dueCount);
     } catch (err) {
       // A failed badge refresh shouldn't be visible to the user — it just
       // stays hidden until the next successful check.

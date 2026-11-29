@@ -224,12 +224,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     navigator.serviceWorker.register("/sw.js").catch((err) => console.warn("[pact] service worker failed:", err));
   }
 
-  const logoutBtn = document.querySelector("[data-logout]");
-  if (logoutBtn) {
+  document.querySelectorAll("[data-logout]").forEach((logoutBtn) => {
     logoutBtn.addEventListener("click", async (e) => {
       e.preventDefault();
       await PactAPI.logout();
       window.location.href = "index.html";
     });
-  }
+  });
 });

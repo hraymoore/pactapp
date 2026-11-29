@@ -141,6 +141,7 @@ function buildSheetHTML(data, user) {
 }
 
 let sheetState = { open: false, trigger: null };
+let popstateArmed = false;
 
 function getFocusable(container) {
   return Array.from(container.querySelectorAll('a[href], button:not([hidden]), input, [tabindex]:not([tabindex="-1"])'))
@@ -156,6 +157,7 @@ function openSheet(trigger) {
   overlay.hidden = false;
   requestAnimationFrame(() => overlay.classList.add("mm-open"));
   document.body.classList.add("mm-scroll-lock");
+  history.pushState({ mmSheetOpen: true }, "");
   trigger && trigger.setAttribute("aria-expanded", "true");
   const closeBtn = document.getElementById("mobileMenuCloseBtn");
   closeBtn && closeBtn.focus();
@@ -175,6 +177,35 @@ function closeSheet() {
   if (prefersReducedMotion) finishClose();
   else setTimeout(finishClose, 220);
   if (sheetState.trigger) sheetState.trigger.focus();
+  if (!popstateArmed && history.state && history.state.mmSheetOpen) history.back();
+}
+
+function wireBackButton() {
+  window.addEventListener("popstate", () => {
+    if (!sheetState.open) return;
+    popstateArmed = true;
+    closeSheet();
+    popstateArmed = false;
+  });
+}
+
+// Simple swipe-right-to-dismiss: no live drag-follow, just a distance/
+// direction check between touchstart and touchend — a deliberate v1
+// simplification, not a full gesture-tracking implementation.
+function wireSwipeToClose(overlay) {
+  const sheet = overlay.querySelector(".mm-sheet");
+  let startX = null, startY = null;
+  sheet.addEventListener("touchstart", (e) => {
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+  }, { passive: true });
+  sheet.addEventListener("touchend", (e) => {
+    if (startX === null) return;
+    const dx = e.changedTouches[0].clientX - startX;
+    const dy = Math.abs(e.changedTouches[0].clientY - startY);
+    if (dx > 70 && dy < 60) closeSheet();
+    startX = null; startY = null;
+  });
 }
 
 function onSheetKeydown(e) {
@@ -255,16 +286,33 @@ async function initMobileMenu(user) {
   if (user) {
     if (hamburger) hamburger.style.display = "none";
     if (avatarTrigger) {
-      avatarTrigger.setAttribute("data-mm-trigger", "");
-      avatarTrigger.setAttribute("role", "button");
-      avatarTrigger.setAttribute("aria-haspopup", "dialog");
-      avatarTrigger.setAttribute("aria-expanded", "false");
-      avatarTrigger.setAttribute("aria-controls", "mobileMenuSheet");
-      avatarTrigger.setAttribute("aria-label", "Open menu");
+      // Avatar is a real link on desktop (navigates to dashboard.html) and
+      // a menu-opening button on mobile — its a11y role/labels only make
+      // sense for whichever one it's currently acting as, so they're kept
+      // in sync with the viewport rather than set permanently at init.
+      const syncAvatarA11y = () => {
+        if (isMobileViewport()) {
+          avatarTrigger.setAttribute("data-mm-trigger", "");
+          avatarTrigger.setAttribute("role", "button");
+          avatarTrigger.setAttribute("aria-haspopup", "dialog");
+          avatarTrigger.setAttribute("aria-expanded", String(sheetState.open));
+          avatarTrigger.setAttribute("aria-controls", "mobileMenuSheet");
+          avatarTrigger.setAttribute("aria-label", "Open menu");
+        } else {
+          avatarTrigger.removeAttribute("role");
+          avatarTrigger.removeAttribute("aria-haspopup");
+          avatarTrigger.removeAttribute("aria-expanded");
+          avatarTrigger.removeAttribute("aria-controls");
+          avatarTrigger.removeAttribute("aria-label");
+        }
+      };
+      syncAvatarA11y();
+      window.matchMedia(`(max-width: ${MOBILE_MENU_BREAKPOINT}px)`).addEventListener("change", syncAvatarA11y);
       avatarTrigger.addEventListener("click", (e) => {
         if (!isMobileViewport()) return; // desktop keeps its normal link behavior
         e.preventDefault();
         openSheet(avatarTrigger);
+        syncAvatarA11y();
       });
     }
   } else if (hamburger) {
@@ -275,8 +323,18 @@ async function initMobileMenu(user) {
     hamburger.addEventListener("click", (e) => {
       e.stopPropagation();
       openSheet(hamburger);
-    }, true);
+    });
   }
+
+  wireBackButton();
+  wireSwipeToClose(overlay);
 }
 
-window.PactMobileMenu = { init: initMobileMenu, close: closeSheet };
+function setBadge(key, count) {
+  document.querySelectorAll(`[data-mm-badge="${key}"]`).forEach(el => {
+    el.textContent = String(count);
+    el.style.display = count > 0 ? "" : "none";
+  });
+}
+
+window.PactMobileMenu = { init: initMobileMenu, close: closeSheet, setBadge };

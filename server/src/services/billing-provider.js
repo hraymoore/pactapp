@@ -70,7 +70,7 @@ async function createCheckoutSession({ tier, priceCents, user, req }) {
       },
     ],
     subscription_data: { metadata: { userId: String(user.id), tier } },
-    success_url: `${origin}/dashboard.html?upgraded=1`,
+    success_url: `${origin}/dashboard.html?upgraded=1&session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${origin}/pricing.html`,
     metadata: { userId: String(user.id), tier },
   });
@@ -155,7 +155,7 @@ async function createAnnualPassCheckoutSession({ tier, priceCents, user, req }) 
         quantity: 1,
       },
     ],
-    success_url: `${origin}/dashboard.html?upgraded=1`,
+    success_url: `${origin}/dashboard.html?upgraded=1&session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${origin}/pricing.html`,
     metadata: { userId: String(user.id), type: "annual_pass", tier },
   });
@@ -239,6 +239,51 @@ function applyTierFromSession(db, session) {
   db.prepare(
     "UPDATE users SET tier = ?, stripe_subscription_id = ?, stripe_subscription_status = 'active', tier_expires_at = NULL, annual_pass_reminder_sent_at = NULL WHERE id = ?"
   ).run(tier, session.subscription || null, userId);
+}
+
+// Called when the browser lands back on dashboard.html right after a
+// subscription or annual-pass Checkout — the single point of failure in
+// relying on the checkout.session.completed webhook alone is that it
+// requires STRIPE_WEBHOOK_SECRET to be set *and* a webhook endpoint to
+// actually be registered in the Stripe Dashboard pointing at this
+// server; either one being missed (an easy gap on a fresh deploy, and
+// the "Billing (Stripe): connected" startup line only ever checks
+// STRIPE_SECRET_KEY, not the webhook secret, so that misconfiguration
+// is otherwise invisible) silently leaves every paying customer stuck
+// on their old tier forever, with no error anywhere. This re-verifies
+// the specific session directly against Stripe's own record of it —
+// same "poll once on return instead of trusting the redirect alone"
+// idiom already used for Connect onboarding
+// (refreshConnectedAccountStatus) — so tier assignment no longer
+// depends on the webhook being configured at all; the webhook path
+// stays in place for the subscription-lifecycle events this can't
+// cover (renewals, cancellations, payment failures after the user has
+// already left the success page).
+//
+// userId is the session's own authenticated user, never trusted from
+// the session metadata alone — a session_id is guessable-ish (it's
+// just a long random string, but nothing stops someone pasting another
+// user's URL) so this refuses to touch any account but the caller's.
+async function confirmCheckoutSession(db, sessionId, userId) {
+  const stripe = getStripe();
+  const session = await stripe.checkout.sessions.retrieve(sessionId);
+  const sessionUserId = session.metadata && session.metadata.userId;
+  if (!sessionUserId || Number(sessionUserId) !== Number(userId)) {
+    const err = new Error("This checkout session doesn't belong to your account.");
+    err.status = 403;
+    throw err;
+  }
+  if (session.payment_status !== "paid") {
+    return { applied: false, reason: "not_paid" };
+  }
+  if (session.metadata.type === "annual_pass") {
+    applyAnnualPass(db, session);
+  } else if (session.metadata.tier) {
+    applyTierFromSession(db, session);
+  } else {
+    return { applied: false, reason: "not_a_tier_session" };
+  }
+  return { applied: true };
 }
 
 // customer.subscription.updated — keeps tier and status in sync with
@@ -340,6 +385,7 @@ module.exports = {
   createAttorneyReviewCheckoutSession,
   createBillingPortalSession,
   applyTierFromSession,
+  confirmCheckoutSession,
   syncSubscriptionUpdate,
   downgradeOnCancellation,
   cancelSubscriptionImmediately,

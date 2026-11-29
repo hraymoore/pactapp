@@ -2787,6 +2787,30 @@
       openEditor(Number(openId));
       history.replaceState(null, "", window.location.pathname);
     }
+
+    // Fallback for tier assignment after a Stripe Checkout redirect —
+    // see routes/billing.js POST /confirm-session for why this can't
+    // just rely on the checkout.session.completed webhook having run
+    // by the time the browser lands back here.
+    const checkoutParams = new URLSearchParams(window.location.search);
+    if (checkoutParams.get("upgraded") === "1" && checkoutParams.get("session_id")) {
+      history.replaceState(null, "", window.location.pathname);
+      try {
+        const result = await apiJson("/api/billing/confirm-session", {
+          method: "POST",
+          body: JSON.stringify({ sessionId: checkoutParams.get("session_id") }),
+        });
+        await PactAPI.me(true);
+        await paintNav();
+        if (result.applied) {
+          alert(`You're now on the ${PactAPI.tierMeta(result.tier).label} tier.`);
+        } else {
+          alert("Your payment is still processing — if your tier doesn't update in a minute, reload this page.");
+        }
+      } catch (err) {
+        alert(`We couldn't confirm your upgrade automatically (${err.message}). If your tier doesn't update shortly, contact support with this message.`);
+      }
+    }
   })();
 
   // ===================== Archive =====================

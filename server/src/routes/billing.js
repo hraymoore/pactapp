@@ -7,6 +7,7 @@ const {
   createCheckoutSession,
   createBillingPortalSession,
   applyTierFromSession,
+  confirmCheckoutSession,
   syncSubscriptionUpdate,
   downgradeOnCancellation,
   cancelSubscriptionImmediately,
@@ -191,6 +192,27 @@ router.post("/checkout-annual", requireAuth, async (req, res) => {
     res.json({ mode: "stripe", url: session.url });
   } catch (err) {
     res.status(500).json({ error: err.message });
+  }
+});
+
+// Called by dashboard.html right after a successful Checkout redirect
+// (?upgraded=1&session_id=...) — a synchronous fallback so a user's
+// tier doesn't depend on checkout.session.completed ever actually
+// reaching /api/billing/webhook (which requires STRIPE_WEBHOOK_SECRET
+// to be set AND a webhook endpoint registered in the Stripe Dashboard;
+// either gap leaves a paying customer stuck on their old tier with no
+// error surfaced anywhere). Safe to call more than once — applying an
+// already-applied session is just a no-op UPDATE.
+router.post("/confirm-session", requireAuth, async (req, res) => {
+  const { sessionId } = req.body || {};
+  if (!sessionId) return res.status(400).json({ error: "sessionId is required." });
+  if (!billingConfigured()) return res.status(501).json({ error: "Billing is not connected yet." });
+  try {
+    const result = await confirmCheckoutSession(db, sessionId, req.user.id);
+    const user = db.prepare("SELECT tier FROM users WHERE id = ?").get(req.user.id);
+    res.json({ ...result, tier: user.tier });
+  } catch (err) {
+    res.status(err.status || 500).json({ error: err.message });
   }
 });
 

@@ -66,6 +66,15 @@ app.listen(PORT, () => {
   console.log(`[pact] server listening on http://localhost:${PORT}`);
   console.log(`[pact] AI drafting/analysis:  ${process.env.ANTHROPIC_API_KEY ? "connected" : "not configured"}`);
   console.log(`[pact] Billing (Stripe):      ${process.env.STRIPE_SECRET_KEY ? "connected" : "not configured"}`);
+  // Checkout itself only needs STRIPE_SECRET_KEY, but subscription
+  // renewals/cancellations/payment failures are only ever learned about
+  // through the webhook — this line is the only startup-time signal
+  // that gap exists, since dashboard.html's post-checkout confirm-
+  // session call (routes/billing.js POST /confirm-session) covers the
+  // initial tier assignment either way.
+  console.log(
+    `[pact] Stripe webhook secret: ${process.env.STRIPE_WEBHOOK_SECRET ? "configured" : "not configured — subscription renewals/cancellations won't sync"}`
+  );
   console.log(`[pact] Identity verification: ${process.env.STRIPE_SECRET_KEY ? "connected" : "not configured"}`);
   console.log(`[pact] Email (SMTP):          ${process.env.SMTP_HOST ? "connected" : "not configured"}`);
   console.log(`[pact] Scheduled job trigger: ${process.env.INTERNAL_JOB_SECRET ? "configured" : "not configured — /api/internal/* routes will refuse all requests"}`);

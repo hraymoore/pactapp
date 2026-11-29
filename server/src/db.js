@@ -493,7 +493,7 @@ CREATE TABLE IF NOT EXISTS template_requests (
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
--- A user's in-progress run of a packet (see data/packets.json for the
+-- A user's in-progress run of a packet (see server/data-static/packets.json for the
 -- actual definitions — "packets are defined in data, so new ones need no
 -- code"). state is the optional 2-letter code used to resolve any
 -- state-dependent items (e.g. a state withholding form) at creation time;

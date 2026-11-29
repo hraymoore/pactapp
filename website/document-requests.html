@@ -182,14 +182,15 @@
     row.style.gap = "8px";
     row.style.marginBottom = "8px";
     row.style.alignItems = "center";
+    row.style.flexWrap = "wrap";
     row.id = id;
     row.innerHTML = `
-      <input type="text" data-field-key placeholder="key (e.g. ssn)" value="${key || ""}" style="flex:1;">
-      <input type="text" data-field-label placeholder="Label shown to recipient (e.g. SSN)" value="${label || ""}" style="flex:2;">
-      <label style="display:flex;align-items:center;gap:4px;font-weight:400;white-space:nowrap;font-size:0.82rem;">
+      <input type="text" data-field-key placeholder="key (e.g. ssn)" value="${key || ""}" style="flex:1;min-width:0;">
+      <input type="text" data-field-label placeholder="Label shown to recipient (e.g. SSN)" value="${label || ""}" style="flex:2;min-width:0;">
+      <label style="display:flex;align-items:center;gap:4px;font-weight:400;white-space:nowrap;font-size:0.82rem;flex-shrink:0;">
         <input type="checkbox" data-field-sensitive ${sensitive ? "checked" : ""}> Sensitive
       </label>
-      <button type="button" class="btn btn-ghost-dark btn-sm" data-remove-field="${id}">&times;</button>
+      <button type="button" class="btn btn-ghost-dark btn-sm" data-remove-field="${id}" style="flex-shrink:0;">&times;</button>
     `;
     document.getElementById("fieldRows").appendChild(row);
     row.querySelector(`[data-remove-field]`).addEventListener("click", () => row.remove());

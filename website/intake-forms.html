@@ -245,9 +245,9 @@
     row.style.marginBottom = "10px";
     row.id = id;
     row.innerHTML = `
-      <div style="display:flex;gap:8px;margin-bottom:8px;">
-        <input type="text" data-f-label placeholder="Question" value="${field ? field.label.replace(/"/g, "&quot;") : ""}" style="flex:3;">
-        <select data-f-type style="flex:1;">
+      <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+        <input type="text" data-f-label placeholder="Question" value="${field ? field.label.replace(/"/g, "&quot;") : ""}" style="flex:3;min-width:0;">
+        <select data-f-type style="flex:1;min-width:0;">
           <option value="text">Short text</option>
           <option value="textarea">Long text</option>
           <option value="select">Dropdown</option>
@@ -255,7 +255,7 @@
           <option value="checkbox">Yes / No</option>
           <option value="date">Date</option>
         </select>
-        <button type="button" class="btn btn-ghost-dark btn-sm" data-remove-field="${id}">&times;</button>
+        <button type="button" class="btn btn-ghost-dark btn-sm" data-remove-field="${id}" style="flex-shrink:0;">&times;</button>
       </div>
       <div data-options-wrap style="display:none;margin-bottom:8px;">
         <input type="text" data-f-options placeholder="Options, comma separated (e.g. Email,Phone,Text)" style="width:100%;">

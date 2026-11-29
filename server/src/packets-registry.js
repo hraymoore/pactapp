@@ -1,13 +1,17 @@
-// Loads the packet definitions from data/packets.json (repo root) — the
-// single source of truth, so a new packet needs no code (per rule 4's
-// "packets are defined in data" requirement). This module is a thin read
-// layer: it never writes to the file. Packet *instances* (a user's actual
-// progress through a packet) live in the packet_instances/packet_items
-// tables instead — see routes/packets.js.
+// Loads the packet definitions from server/data-static/packets.json —
+// the single source of truth, so a new packet needs no code (per rule
+// 4's "packets are defined in data" requirement). This module is a thin
+// read layer: it never writes to the file. Packet *instances* (a user's
+// actual progress through a packet) live in the packet_instances/
+// packet_items tables instead — see routes/packets.js.
+//
+// Deliberately NOT under server/data/ — see forms-registry.js's comment
+// on why (that path is Render's mounted persistent disk, which starts
+// empty and never contains whatever was baked into the deployed image).
 const fs = require("fs");
 const path = require("path");
 
-const PACKETS_PATH = path.join(__dirname, "..", "..", "data", "packets.json");
+const PACKETS_PATH = path.join(__dirname, "..", "data-static", "packets.json");
 
 function loadPacketDefs() {
   const raw = fs.readFileSync(PACKETS_PATH, "utf8");

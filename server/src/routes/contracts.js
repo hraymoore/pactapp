@@ -482,7 +482,7 @@ router.post("/:id/attachments", handleUpload, (req, res) => {
 });
 
 // Attaches a reference to one of the curated government/tax forms (the
-// data/forms.json registry — see forms-registry.js) instead of an uploaded
+// server/data-static/forms.json registry — see forms-registry.js) instead of an uploaded
 // file. Pact never copies the PDF itself: storage_path holds the form's
 // officialUrl, and is_reference_link tells the download route below to
 // redirect there rather than serve a local file, so the attached copy is

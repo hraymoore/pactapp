@@ -1,10 +1,11 @@
 #!/usr/bin/env node
-// Checks every officialUrl in data/forms.json: requests it, records the
-// HTTP status and any revision date it can find on the page, and writes a
-// JSON report. Rule 5: runs from one command (`node scripts/check-forms.js`
-// from the repo root), is safe to schedule weekly, and is strictly
-// read-only — it never edits the registry. A human still decides whether a
-// flagged row needs a fix; this script only flags.
+// Checks every officialUrl in server/data-static/forms.json: requests
+// it, records the HTTP status and any revision date it can find on the
+// page, and writes a JSON report. Rule 5: runs from one command
+// (`node scripts/check-forms.js` from the repo root), is safe to
+// schedule weekly, and is strictly read-only — it never edits the
+// registry. A human still decides whether a flagged row needs a fix;
+// this script only flags.
 //
 // Exits non-zero if any URL failed, so a weekly cron job can alert on that.
 "use strict";
@@ -13,7 +14,7 @@ const fs = require("fs");
 const path = require("path");
 
 const ROOT = path.join(__dirname, "..");
-const FORMS_PATH = path.join(ROOT, "data", "forms.json");
+const FORMS_PATH = path.join(ROOT, "server", "data-static", "forms.json");
 const REPORT_DIR = path.join(ROOT, "scripts", "reports");
 const TIMEOUT_MS = 15000;
 

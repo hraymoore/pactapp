@@ -19,7 +19,7 @@ const db = require("../db");
 const CREDIT_EVENT_TYPES = ["payment_succeeded", "off_platform_confirmed"];
 
 // Raised by the One Big Beautiful Bill Act starting with 2026 payments;
-// $600 for 2025 and earlier (see data/forms.json's own 1099-nec entry,
+// $600 for 2025 and earlier (see server/data-static/forms.json's own 1099-nec entry,
 // which carries the same caveat) — re-confirm against IRS.gov each
 // filing season rather than treating this as permanent.
 function thresholdCentsForYear(year) {

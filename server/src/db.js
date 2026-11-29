@@ -629,6 +629,38 @@ CREATE TABLE IF NOT EXISTS compliance_reminders_sent (
   interval_days INTEGER NOT NULL,
   UNIQUE (user_id, deadline_id, packet_instance_id, occurrence_date, interval_days)
 );
+
+-- "Request a form or template" (B9) — a public, vote-based wishlist,
+-- distinct from the existing template_requests table (that one is a
+-- single-suggestion-at-a-time admin AI-drafting queue for templates
+-- only; this one is a community board covering both forms and
+-- templates, with no drafting workflow at all). requested_by_user_id
+-- is whoever's submission created the row; every voter, including
+-- them, also gets a wishlist_votes row (see services/wishlist.js) so
+-- vote count is never "N-1 votes plus the original requester."
+CREATE TABLE IF NOT EXISTS wishlist_requests (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  kind TEXT NOT NULL CHECK (kind IN ('form', 'template')),
+  name TEXT NOT NULL,
+  why TEXT,
+  state TEXT,
+  example_url TEXT,
+  requested_by_user_id INTEGER NOT NULL REFERENCES users(id),
+  status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'fulfilled', 'dismissed')),
+  admin_notes TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- One row per (request, voter) — the UNIQUE constraint is what makes a
+-- second submission of the same name a vote instead of a duplicate row,
+-- and what makes voting idempotent/toggleable rather than stackable.
+CREATE TABLE IF NOT EXISTS wishlist_votes (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  wishlist_request_id INTEGER NOT NULL REFERENCES wishlist_requests(id),
+  user_id INTEGER NOT NULL REFERENCES users(id),
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE (wishlist_request_id, user_id)
+);
 `);
 
 // Migrations for columns added after the initial CREATE TABLE (existing

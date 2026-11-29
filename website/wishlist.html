@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Request a Form or Template — Pact</title>
+<meta name="description" content="Ask for a form or contract template Pact doesn't have yet, or add your vote to one someone else already asked for.">
+<link rel="canonical" href="https://www.pactappstore.com/wishlist.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Pact">
+<meta property="og:title" content="Request a Form or Template — Pact">
+<meta property="og:description" content="Ask for a form or contract template Pact doesn't have yet, or add your vote to one someone else already asked for.">
+<meta property="og:url" content="https://www.pactappstore.com/wishlist.html">
+<meta property="og:image" content="https://www.pactappstore.com/static/brand/pact-og-card.png?v=2">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://www.pactappstore.com/static/brand/pact-og-card.png?v=2">
+<meta name="theme-color" content="#0b0c0f">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="/static/brand/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="/static/brand/favicon.ico?v=2" sizes="any">
+<link rel="icon" href="/static/brand/favicon-32.png?v=2" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/static/brand/apple-touch-icon.png?v=2">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="wrap">
+    <a href="index.html" class="brand"><img src="/static/brand/pact-logo.svg?v=2" alt="Pact" width="34" height="34"> Pact</a>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="templates.html">Templates</a>
+      <a href="forms.html">Forms</a>
+      <a href="packets.html">Packets</a>
+      <a href="document-requests.html">Requests</a>
+      <a href="calendar.html">Calendar</a>
+      <a href="contractor-payments.html">Payment Tracker</a>
+      <a href="wishlist.html" class="active">Suggestions</a>
+      <a href="pricing.html">Pricing</a>
+      <a href="features.html">Security &amp; AI</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+    </div>
+    <div class="nav-actions">
+      <div data-auth="out" style="display:flex;gap:12px;">
+        <a href="login.html" class="btn btn-ghost-dark btn-sm">Log In</a>
+        <a href="signup.html" class="btn btn-gold btn-sm">Create Profile</a>
+      </div>
+      <div data-auth="in" style="display:none;align-items:center;gap:12px;">
+        <span class="tier-pill" data-user-tier>Starter</span>
+        <a href="dashboard.html" class="avatar" data-user-avatar>P</a>
+      </div>
+    </div>
+    <button class="nav-toggle" aria-label="Menu">&#9776;</button>
+  </div>
+</nav>
+
+<header class="hero" style="padding:80px 0 50px;">
+  <div class="wrap">
+    <div class="eyebrow">Suggestions</div>
+    <h1 style="max-width:700px;">Request a form or template</h1>
+    <p style="max-width:620px;">Don't see what you need? Ask for it. If someone already asked for the same thing, your request just adds your vote to theirs instead of starting a duplicate — so the most-wanted items naturally rise to the top.</p>
+  </div>
+</header>
+
+<section class="section" style="padding-top:10px;">
+  <div class="wrap">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px;">
+      <div class="filter-row" id="kindFilterRow" style="margin:0;">
+        <button class="chip active" data-kind="all">All</button>
+        <button class="chip" data-kind="template">Templates</button>
+        <button class="chip" data-kind="form">Forms</button>
+      </div>
+      <button class="btn btn-gold btn-sm" id="newRequestBtn" type="button">Request a Form or Template &rarr;</button>
+    </div>
+
+    <div id="requestsList"></div>
+    <p id="emptyState" style="display:none;color:var(--silver);">Nothing requested yet in this category — be the first.</p>
+  </div>
+</section>
+
+<section class="section-paper center" id="newModalBackdrop" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:50;padding:40px 16px;overflow:auto;">
+  <div class="wrap" style="max-width:520px;">
+    <div class="card" style="text-align:left;padding:28px;">
+      <h3 style="margin-top:0;">Request a Form or Template</h3>
+
+      <div class="field">
+        <label>What is it?</label>
+        <div style="display:flex;gap:16px;margin-top:4px;">
+          <label style="display:flex;align-items:center;gap:6px;font-weight:400;"><input type="radio" name="newKind" value="template" checked> A contract template</label>
+          <label style="display:flex;align-items:center;gap:6px;font-weight:400;"><input type="radio" name="newKind" value="form"> A government form</label>
+        </div>
+      </div>
+      <div class="field">
+        <label for="newName">Name</label>
+        <input id="newName" type="text" placeholder="e.g. Podcast Sponsorship Agreement">
+      </div>
+      <div class="field">
+        <label for="newWhy">Why do you need it? (optional)</label>
+        <textarea id="newWhy" rows="2" placeholder="A sentence or two is plenty."></textarea>
+      </div>
+      <div class="field">
+        <label for="newState">State (optional — only if it's state-specific)</label>
+        <select id="newState"><option value="">Not state-specific</option></select>
+      </div>
+      <div class="field">
+        <label for="newExampleUrl">Example link (optional)</label>
+        <input id="newExampleUrl" type="url" placeholder="https://…">
+      </div>
+
+      <div id="newModalAlert" class="alert alert-ruby" style="margin-bottom:14px;"></div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button class="btn btn-ghost-dark btn-sm" id="newModalCancel" type="button">Cancel</button>
+        <button class="btn btn-gold btn-sm" id="newModalConfirm" type="button">Submit</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div><div class="brand" style="margin-bottom:14px;"><img src="/static/brand/pact-logo.svg?v=2" alt="Pact" width="34" height="34"> Pact</div><p style="max-width:280px;">The contract platform built for how modern business actually gets agreed to.</p></div>
+      <div><h4>Product</h4><a href="templates.html">Templates</a><a href="forms.html">Tax &amp; Government Forms</a><a href="packets.html">Packets</a><a href="document-requests.html">Requests</a><a href="calendar.html">Calendar</a><a href="contractor-payments.html">Payment Tracker</a><a href="wishlist.html">Suggestions</a><a href="pricing.html">Pricing</a><a href="features.html">Security &amp; AI</a></div>
+      <div><h4>Company</h4><a href="about.html">About</a><a href="contact.html">Contact</a><a href="signup.html">Create a Profile</a><a href="login.html">Log In</a></div>
+      <div><h4>Legal</h4><a href="terms.html">Terms of Service</a><a href="privacy.html">Privacy Policy</a><a href="security.html">Security</a><a href="esignature-disclosure.html">e-Signature Disclosure</a></div>
+    </div>
+    <div class="footer-bottom"><span>&copy; 2026 Pact. All rights reserved.</span><span>Free &middot; Starter &middot; Everyday &middot; Professional &middot; Enterprise</span></div>
+  </div>
+</footer>
+
+<script src="js/app.js"></script>
+<script>
+  let CURRENT_USER = null;
+  let KIND_FILTER = "all";
+  let STATE_SELECT_LOADED = false;
+
+  function escapeHtml(s) { return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
+
+  async function populateStateSelect() {
+    if (STATE_SELECT_LOADED) return;
+    const sel = document.getElementById("newState");
+    const { states } = await apiJson("/api/templates/states");
+    states.forEach((s) => {
+      const opt = document.createElement("option");
+      opt.value = s.code;
+      opt.textContent = s.name;
+      sel.appendChild(opt);
+    });
+    STATE_SELECT_LOADED = true;
+  }
+
+  function buildRow(r) {
+    const row = document.createElement("div");
+    row.className = "card";
+    row.style.marginBottom = "12px";
+    row.style.padding = "16px 20px";
+    row.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;">
+        <div>
+          <strong>${escapeHtml(r.name)}</strong>
+          <span class="mini-tag" style="margin-left:8px;">${r.kind === "template" ? "Template" : "Form"}</span>
+          ${r.state ? `<span class="mini-tag" style="margin-left:6px;">${escapeHtml(r.state)}</span>` : ""}
+          ${r.why ? `<p style="font-size:0.85rem;color:var(--silver);margin:6px 0 0;">${escapeHtml(r.why)}</p>` : ""}
+          ${r.example_url ? `<p style="margin:6px 0 0;"><a href="${encodeURI(r.example_url)}" target="_blank" rel="noopener noreferrer" style="font-size:0.8rem;color:var(--gold-bright);">Example link &#8599;</a></p>` : ""}
+        </div>
+        <button class="btn ${r.hasVoted ? "btn-gold" : "btn-ghost-dark"} btn-sm" data-vote="${r.id}" style="white-space:nowrap;">&#9650; ${r.voteCount}</button>
+      </div>`;
+    row.querySelector("[data-vote]").addEventListener("click", () => handleVote(r.id));
+    return row;
+  }
+
+  async function handleVote(id) {
+    if (!CURRENT_USER) { window.location.href = `login.html?next=wishlist.html`; return; }
+    try {
+      await apiJson(`/api/wishlist/${id}/vote`, { method: "POST", body: JSON.stringify({}) });
+      await render();
+    } catch (err) {
+      alert(err.message);
+    }
+  }
+
+  async function render() {
+    const list = document.getElementById("requestsList");
+    const { requests } = await apiJson(`/api/wishlist${KIND_FILTER === "all" ? "" : `?kind=${KIND_FILTER}`}`);
+    list.innerHTML = "";
+    document.getElementById("emptyState").style.display = requests.length ? "none" : "";
+    requests.forEach((r) => list.appendChild(buildRow(r)));
+  }
+
+  function openNewModal() {
+    if (!CURRENT_USER) { window.location.href = "login.html?next=wishlist.html"; return; }
+    document.getElementById("newName").value = "";
+    document.getElementById("newWhy").value = "";
+    document.getElementById("newExampleUrl").value = "";
+    document.getElementById("newState").value = "";
+    document.querySelector(`input[name="newKind"][value="${KIND_FILTER === "form" ? "form" : "template"}"]`).checked = true;
+    document.getElementById("newModalAlert").classList.remove("show");
+    populateStateSelect();
+    document.getElementById("newModalBackdrop").style.display = "block";
+  }
+
+  function closeNewModal() {
+    document.getElementById("newModalBackdrop").style.display = "none";
+  }
+
+  async function confirmNewRequest() {
+    const alertBox = document.getElementById("newModalAlert");
+    alertBox.classList.remove("show");
+    const kind = document.querySelector('input[name="newKind"]:checked').value;
+    const name = document.getElementById("newName").value.trim();
+    const why = document.getElementById("newWhy").value.trim();
+    const state = document.getElementById("newState").value;
+    const exampleUrl = document.getElementById("newExampleUrl").value.trim();
+    if (!name) { alertBox.textContent = "Give it a name."; alertBox.classList.add("show"); return; }
+    try {
+      const { wasExisting } = await apiJson("/api/wishlist", {
+        method: "POST",
+        body: JSON.stringify({ kind, name, why: why || undefined, state: state || undefined, exampleUrl: exampleUrl || undefined }),
+      });
+      closeNewModal();
+      if (wasExisting) alert("Someone already asked for that — we've added your vote to their request.");
+      await render();
+    } catch (err) {
+      alertBox.textContent = err.message;
+      alertBox.classList.add("show");
+    }
+  }
+
+  (async () => {
+    CURRENT_USER = await paintNav();
+
+    const initialKind = new URLSearchParams(window.location.search).get("kind");
+    if (initialKind === "form" || initialKind === "template") {
+      KIND_FILTER = initialKind;
+      document.querySelectorAll("[data-kind]").forEach((b) => b.classList.toggle("active", b.dataset.kind === initialKind));
+    }
+
+    document.querySelectorAll("[data-kind]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-kind]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        KIND_FILTER = btn.dataset.kind;
+        render();
+      });
+    });
+
+    document.getElementById("newRequestBtn").addEventListener("click", openNewModal);
+    document.getElementById("newModalCancel").addEventListener("click", closeNewModal);
+    document.getElementById("newModalConfirm").addEventListener("click", confirmNewRequest);
+
+    await render();
+  })();
+</script>
+</body>
+</html>

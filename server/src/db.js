@@ -708,6 +708,80 @@ CREATE TABLE IF NOT EXISTS quote_line_items (
   unit_price_cents INTEGER NOT NULL CHECK (unit_price_cents >= 0),
   line_total_cents INTEGER NOT NULL
 );
+
+-- Client intake forms with conditional branching — a reusable form
+-- TEMPLATE (built once) sent via its own tokenized public link to each
+-- new client, as opposed to document_requests' one fixed fields_spec
+-- sent to one recipient. show_if_field_key/show_if_value give a field a
+-- single "only show this if an earlier choice-type field equals X" rule
+-- — intentionally one level, no AND/OR chains, matching the complexity
+-- real intake forms (new-client questionnaires) actually need.
+CREATE TABLE IF NOT EXISTS intake_forms (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  owner_id INTEGER NOT NULL REFERENCES users(id),
+  organization_id INTEGER REFERENCES organizations(id),
+  title TEXT NOT NULL,
+  description TEXT,
+  retention_days INTEGER NOT NULL DEFAULT 90,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS intake_form_fields (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  form_id INTEGER NOT NULL REFERENCES intake_forms(id) ON DELETE CASCADE,
+  position INTEGER NOT NULL DEFAULT 0,
+  field_key TEXT NOT NULL,
+  label TEXT NOT NULL,
+  field_type TEXT NOT NULL CHECK (field_type IN ('text', 'textarea', 'select', 'radio', 'checkbox', 'date')),
+  options TEXT,
+  required INTEGER NOT NULL DEFAULT 0,
+  sensitive INTEGER NOT NULL DEFAULT 0,
+  show_if_field_key TEXT,
+  show_if_value TEXT,
+  UNIQUE (form_id, field_key)
+);
+
+-- One row per client the form is sent to — the same form_id is reused
+-- across many links/clients, each getting their own token/expiry/status
+-- and own set of answers.
+CREATE TABLE IF NOT EXISTS intake_form_links (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  form_id INTEGER NOT NULL REFERENCES intake_forms(id) ON DELETE CASCADE,
+  token TEXT NOT NULL UNIQUE,
+  recipient_name TEXT,
+  recipient_email TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'opened', 'submitted', 'revoked', 'expired')),
+  expires_at TEXT NOT NULL,
+  opened_at TEXT,
+  submitted_at TEXT,
+  purge_after TEXT,
+  purged_at TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- Every answer is encrypted at rest (defense in depth), same as
+-- document_request_fields.encrypted_value — masking only applies on
+-- read, and only for fields flagged sensitive. See services/
+-- field-encryption.js and routes/intake-forms.js's reveal route.
+CREATE TABLE IF NOT EXISTS intake_form_answers (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  link_id INTEGER NOT NULL REFERENCES intake_form_links(id) ON DELETE CASCADE,
+  field_key TEXT NOT NULL,
+  encrypted_value TEXT,
+  UNIQUE (link_id, field_key)
+);
+
+-- One row per time anyone actually decrypts and sees a sensitive
+-- answer's real value after submission — same shape and intent as
+-- document_request_views: who/what/when, never the value itself.
+CREATE TABLE IF NOT EXISTS intake_form_answer_views (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  link_id INTEGER NOT NULL REFERENCES intake_form_links(id) ON DELETE CASCADE,
+  viewer_user_id INTEGER NOT NULL REFERENCES users(id),
+  field_key TEXT NOT NULL,
+  viewed_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
 `);
 
 // contract_payment_terms.structure's CHECK constraint can't be widened

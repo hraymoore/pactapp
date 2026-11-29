@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intake Forms — Pact</title>
+<meta name="description" content="Build a reusable intake form with branching questions and send it to new clients — Pact keeps sensitive answers encrypted and masked until you choose to reveal one.">
+<link rel="canonical" href="https://www.pactappstore.com/intake-forms.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Pact">
+<meta property="og:title" content="Intake Forms — Pact">
+<meta property="og:description" content="Build a reusable client intake form with branching questions.">
+<meta property="og:url" content="https://www.pactappstore.com/intake-forms.html">
+<meta property="og:image" content="https://www.pactappstore.com/static/brand/pact-og-card.png?v=2">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://www.pactappstore.com/static/brand/pact-og-card.png?v=2">
+<meta name="theme-color" content="#0b0c0f">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="/static/brand/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="/static/brand/favicon.ico?v=2" sizes="any">
+<link rel="icon" href="/static/brand/favicon-32.png?v=2" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/static/brand/apple-touch-icon.png?v=2">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="wrap">
+    <a href="index.html" class="brand"><img src="/static/brand/pact-logo.svg?v=2" alt="Pact" width="34" height="34"> Pact</a>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="templates.html">Templates</a>
+      <div class="nav-dropdown">
+        <button class="nav-dropdown-toggle active" type="button">More <span class="nav-dropdown-caret">&#9662;</span></button>
+        <div class="nav-dropdown-menu">
+          <a href="forms.html">Forms</a>
+          <a href="packets.html">Packets</a>
+          <a href="quotes.html">Quotes</a>
+          <a href="intake-forms.html" class="active">Intake Forms</a>
+          <a href="document-requests.html">Requests</a>
+          <a href="calendar.html">Calendar</a>
+          <a href="contractor-payments.html">Payment Tracker</a>
+          <a href="wishlist.html">Suggestions</a>
+          <a href="features.html">Security &amp; AI</a>
+        </div>
+      </div>
+      <a href="pricing.html">Pricing</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+    </div>
+    <div class="nav-actions">
+      <div data-auth="out" style="display:flex;gap:12px;">
+        <a href="login.html" class="btn btn-ghost-dark btn-sm">Log In</a>
+        <a href="signup.html" class="btn btn-gold btn-sm">Create Profile</a>
+      </div>
+      <div data-auth="in" style="display:none;align-items:center;gap:12px;">
+        <span class="tier-pill" data-user-tier>Starter</span>
+        <a href="dashboard.html" class="avatar" data-user-avatar>P</a>
+      </div>
+    </div>
+    <button class="nav-toggle" aria-label="Menu">&#9776;</button>
+  </div>
+</nav>
+
+<header class="hero" style="padding:80px 0 50px;">
+  <div class="wrap">
+    <div class="eyebrow">Client Intake Forms</div>
+    <h1 style="max-width:700px;">Build a form once, send it to every new client</h1>
+    <p style="max-width:620px;">Add questions with branching logic — show a follow-up only when it's relevant, like asking what kind of pet only if they said they have one. Send the same form to as many clients as you want; each gets their own link, and you'll see their answers the moment they submit. Sensitive fields stay encrypted and masked until you choose to reveal one.</p>
+  </div>
+</header>
+
+<section class="section" id="loggedOutSection" data-auth="out" style="display:none;padding-top:10px;">
+  <div class="wrap">
+    <div class="alert alert-ruby show">Create a free profile to build and send an intake form.</div>
+    <a href="signup.html" class="btn btn-gold">Create Profile &rarr;</a>
+  </div>
+</section>
+
+<section class="section" data-auth="in" style="display:none;padding-top:10px;" id="mainSection">
+  <div class="wrap">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px;">
+      <h2 style="margin:0;">Your forms</h2>
+      <button class="btn btn-gold btn-sm" id="newFormBtn" type="button">New Form &rarr;</button>
+    </div>
+    <div id="formsList"></div>
+  </div>
+</section>
+
+<section id="detailSection" style="display:none;">
+  <div class="section">
+    <div class="wrap">
+      <a href="intake-forms.html" class="btn btn-ghost-dark btn-sm" style="margin-bottom:18px;">&larr; All forms</a>
+      <div id="detailContent"></div>
+    </div>
+  </div>
+</section>
+
+<section class="section-paper center" id="newModalBackdrop" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:50;padding:40px 16px;overflow:auto;">
+  <div class="wrap" style="max-width:680px;">
+    <div class="card" style="text-align:left;padding:28px;">
+      <h3 style="margin-top:0;" id="newModalHeading">New Intake Form</h3>
+
+      <div class="field">
+        <label for="newTitle">Title</label>
+        <input id="newTitle" type="text" placeholder="e.g. New Client Intake">
+      </div>
+      <div class="field">
+        <label for="newDescription">Description shown to the client (optional)</label>
+        <textarea id="newDescription" rows="2" placeholder="A short intro to the form."></textarea>
+      </div>
+      <div class="field">
+        <label for="newRetentionDays">Keep answers for</label>
+        <select id="newRetentionDays">
+          <option value="30">30 days after submission</option>
+          <option value="90" selected>90 days after submission</option>
+          <option value="180">180 days after submission</option>
+          <option value="365">1 year after submission</option>
+        </select>
+      </div>
+
+      <label style="display:block;margin-bottom:6px;">Questions</label>
+      <div id="fieldRows"></div>
+      <button class="btn btn-ghost-dark btn-sm" id="addFieldBtn" type="button" style="margin:6px 0 14px;">+ Add a question</button>
+
+      <div id="newModalAlert" class="alert alert-ruby" style="margin-bottom:14px;"></div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button class="btn btn-ghost-dark btn-sm" id="newModalCancel" type="button">Cancel</button>
+        <button class="btn btn-gold btn-sm" id="newModalConfirm" type="button">Save Form</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section-paper center" id="sendModalBackdrop" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:50;padding:40px 16px;overflow:auto;">
+  <div class="wrap" style="max-width:480px;">
+    <div class="card" style="text-align:left;padding:28px;">
+      <h3 style="margin-top:0;">Send to a Client</h3>
+      <div class="field">
+        <label for="sendClientName">Client name</label>
+        <input id="sendClientName" type="text" placeholder="e.g. Jordan Client">
+      </div>
+      <div class="field">
+        <label for="sendClientEmail">Client email</label>
+        <input id="sendClientEmail" type="email" placeholder="name@example.com">
+      </div>
+      <div id="sendModalAlert" class="alert alert-ruby" style="margin-bottom:14px;"></div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button class="btn btn-ghost-dark btn-sm" id="sendModalCancel" type="button">Cancel</button>
+        <button class="btn btn-gold btn-sm" id="sendModalConfirm" type="button">Send</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div><div class="brand" style="margin-bottom:14px;"><img src="/static/brand/pact-logo.svg?v=2" alt="Pact" width="34" height="34"> Pact</div><p style="max-width:280px;">The contract platform built for how modern business actually gets agreed to.</p></div>
+      <div><h4>Product</h4><a href="templates.html">Templates</a><a href="forms.html">Tax &amp; Government Forms</a><a href="packets.html">Packets</a><a href="quotes.html">Quotes</a><a href="intake-forms.html">Intake Forms</a><a href="document-requests.html">Requests</a><a href="calendar.html">Calendar</a><a href="contractor-payments.html">Payment Tracker</a><a href="wishlist.html">Suggestions</a><a href="pricing.html">Pricing</a><a href="features.html">Security &amp; AI</a></div>
+      <div><h4>Company</h4><a href="about.html">About</a><a href="contact.html">Contact</a><a href="signup.html">Create a Profile</a><a href="login.html">Log In</a></div>
+      <div><h4>Legal</h4><a href="terms.html">Terms of Service</a><a href="privacy.html">Privacy Policy</a><a href="security.html">Security</a><a href="esignature-disclosure.html">e-Signature Disclosure</a></div>
+    </div>
+    <div class="footer-bottom"><span>&copy; 2026 Pact. All rights reserved.</span><span>Free &middot; Starter &middot; Everyday &middot; Professional &middot; Enterprise</span></div>
+  </div>
+</footer>
+
+<script src="js/app.js"></script>
+<script>
+  let CURRENT_USER = null;
+  let FIELD_ROW_SEQ = 0;
+  let EDITING_FORM_ID = null;
+  let SENDING_FORM_ID = null;
+  const BRANCHABLE_TYPES = ["select", "radio", "checkbox"];
+
+  function statusMeta(s) {
+    return {
+      pending: { label: "Waiting to be opened", cls: "alert-gold" },
+      opened: { label: "Opened — waiting on a response", cls: "alert-gold" },
+      submitted: { label: "Submitted", cls: "alert-emerald" },
+      revoked: { label: "Revoked", cls: "alert-ruby" },
+      expired: { label: "Expired", cls: "alert-ruby" },
+    }[s] || { label: s, cls: "alert-gold" };
+  }
+
+  function rowOptionsInput(row) {
+    return row.querySelector("[data-f-options]");
+  }
+
+  function updateOptionsVisibility(row) {
+    const type = row.querySelector("[data-f-type]").value;
+    rowOptionsInput(row).closest("[data-options-wrap]").style.display = type === "select" || type === "radio" ? "" : "none";
+  }
+
+  // Rebuilds every row's "only show if" picker so it only ever offers
+  // fields ABOVE itself (no forward/self references) that are a
+  // branchable type, and keeps each picker's own previous selection
+  // where it's still valid — called after any add/remove/type/label
+  // change anywhere in the list.
+  function refreshBranchingPickers() {
+    const rows = [...document.querySelectorAll("#fieldRows > div")];
+    rows.forEach((row, i) => {
+      const picker = row.querySelector("[data-f-showif-field]");
+      const valuePicker = row.querySelector("[data-f-showif-value]");
+      const prevSelection = picker.value;
+      picker.innerHTML = '<option value="">Always show</option>';
+      rows.slice(0, i).forEach((priorRow, priorIndex) => {
+        const type = priorRow.querySelector("[data-f-type]").value;
+        if (!BRANCHABLE_TYPES.includes(type)) return;
+        const label = priorRow.querySelector("[data-f-label]").value.trim() || `Question ${priorIndex + 1}`;
+        const opt = new Option(label, String(priorIndex));
+        picker.appendChild(opt);
+      });
+      picker.value = [...picker.options].some((o) => o.value === prevSelection) ? prevSelection : "";
+      updateShowIfValueOptions(row, rows);
+    });
+  }
+
+  function updateShowIfValueOptions(row, allRows) {
+    const picker = row.querySelector("[data-f-showif-field]");
+    const valuePicker = row.querySelector("[data-f-showif-value]");
+    const prevValue = valuePicker.value;
+    valuePicker.innerHTML = "";
+    const refIndex = picker.value === "" ? null : Number(picker.value);
+    const wrap = row.querySelector("[data-showif-value-wrap]");
+    if (refIndex === null) {
+      wrap.style.display = "none";
+      return;
+    }
+    wrap.style.display = "";
+    const refRow = allRows[refIndex];
+    const refType = refRow.querySelector("[data-f-type]").value;
+    const choices = refType === "checkbox" ? ["Yes", "No"] : refRow.querySelector("[data-f-options]").value.split(",").map((s) => s.trim()).filter(Boolean);
+    choices.forEach((c) => valuePicker.appendChild(new Option(c, c)));
+    if (choices.includes(prevValue)) valuePicker.value = prevValue;
+  }
+
+  function addFieldRow(field) {
+    const id = `fieldRow${FIELD_ROW_SEQ++}`;
+    const row = document.createElement("div");
+    row.className = "card";
+    row.style.padding = "14px 16px";
+    row.style.marginBottom = "10px";
+    row.id = id;
+    row.innerHTML = `
+      <div style="display:flex;gap:8px;margin-bottom:8px;">
+        <input type="text" data-f-label placeholder="Question" value="${field ? field.label.replace(/"/g, "&quot;") : ""}" style="flex:3;">
+        <select data-f-type style="flex:1;">
+          <option value="text">Short text</option>
+          <option value="textarea">Long text</option>
+          <option value="select">Dropdown</option>
+          <option value="radio">Multiple choice</option>
+          <option value="checkbox">Yes / No</option>
+          <option value="date">Date</option>
+        </select>
+        <button type="button" class="btn btn-ghost-dark btn-sm" data-remove-field="${id}">&times;</button>
+      </div>
+      <div data-options-wrap style="display:none;margin-bottom:8px;">
+        <input type="text" data-f-options placeholder="Options, comma separated (e.g. Email,Phone,Text)" style="width:100%;">
+      </div>
+      <div style="display:flex;gap:16px;align-items:center;margin-bottom:8px;flex-wrap:wrap;">
+        <label style="display:flex;align-items:center;gap:4px;font-weight:400;font-size:0.82rem;white-space:nowrap;">
+          <input type="checkbox" data-f-required ${field && field.required ? "checked" : ""}> Required
+        </label>
+        <label style="display:flex;align-items:center;gap:4px;font-weight:400;font-size:0.82rem;white-space:nowrap;">
+          <input type="checkbox" data-f-sensitive ${field && field.sensitive ? "checked" : ""}> Sensitive (encrypted &amp; masked)
+        </label>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <span style="font-size:0.82rem;color:var(--silver);white-space:nowrap;">Only show if</span>
+        <select data-f-showif-field style="flex:1;min-width:140px;"></select>
+        <div data-showif-value-wrap style="display:none;flex:1;min-width:120px;">
+          <select data-f-showif-value style="width:100%;"></select>
+        </div>
+      </div>
+    `;
+    document.getElementById("fieldRows").appendChild(row);
+
+    const typeSelect = row.querySelector("[data-f-type]");
+    if (field) typeSelect.value = field.fieldType;
+    if (field && field.options && field.options.length) rowOptionsInput(row).value = field.options.join(",");
+    updateOptionsVisibility(row);
+
+    row.querySelector("[data-remove-field]").addEventListener("click", () => { row.remove(); refreshBranchingPickers(); });
+    typeSelect.addEventListener("change", () => { updateOptionsVisibility(row); refreshBranchingPickers(); });
+    row.querySelector("[data-f-label]").addEventListener("input", () => refreshBranchingPickers());
+    rowOptionsInput(row).addEventListener("input", () => refreshBranchingPickers());
+    row.querySelector("[data-f-showif-field]").addEventListener("change", () => {
+      updateShowIfValueOptions(row, [...document.querySelectorAll("#fieldRows > div")]);
+    });
+
+    refreshBranchingPickers();
+
+    if (field && field.show_if_field_key) {
+      // Resolve the stored show_if_field_key back to the index of the
+      // row it refers to, among the fields being edited.
+      const rows = [...document.querySelectorAll("#fieldRows > div")];
+      const priorKeys = FORM_FIELDS_BEING_EDITED ? FORM_FIELDS_BEING_EDITED.map((f) => f.field_key) : [];
+      const idx = priorKeys.indexOf(field.show_if_field_key);
+      if (idx !== -1 && idx < rows.length - 1) {
+        row.querySelector("[data-f-showif-field]").value = String(idx);
+        updateShowIfValueOptions(row, rows);
+        row.querySelector("[data-f-showif-value]").value = field.show_if_value;
+      }
+    }
+  }
+
+  function collectFields() {
+    return [...document.querySelectorAll("#fieldRows > div")].map((row) => {
+      const showIfField = row.querySelector("[data-f-showif-field]").value;
+      return {
+        label: row.querySelector("[data-f-label]").value.trim(),
+        fieldType: row.querySelector("[data-f-type]").value,
+        options: rowOptionsInput(row).value,
+        required: row.querySelector("[data-f-required]").checked,
+        sensitive: row.querySelector("[data-f-sensitive]").checked,
+        showIfFieldIndex: showIfField === "" ? undefined : Number(showIfField),
+        showIfValue: showIfField === "" ? undefined : row.querySelector("[data-f-showif-value]").value,
+      };
+    });
+  }
+
+  let FORM_FIELDS_BEING_EDITED = null;
+
+  function openNewModal(form) {
+    EDITING_FORM_ID = form ? form.id : null;
+    FORM_FIELDS_BEING_EDITED = form ? form.fields : null;
+    document.getElementById("newModalHeading").textContent = form ? "Edit Form" : "New Intake Form";
+    document.getElementById("newTitle").value = form ? form.title : "";
+    document.getElementById("newDescription").value = form && form.description ? form.description : "";
+    document.getElementById("newRetentionDays").value = form ? String(form.retention_days) : "90";
+    document.getElementById("fieldRows").innerHTML = "";
+    if (form && form.fields && form.fields.length) {
+      form.fields.forEach((f) => addFieldRow(f));
+    } else {
+      addFieldRow();
+    }
+    document.getElementById("newModalAlert").classList.remove("show");
+    document.getElementById("newModalBackdrop").style.display = "block";
+  }
+
+  function closeNewModal() {
+    document.getElementById("newModalBackdrop").style.display = "none";
+  }
+
+  async function confirmNewForm() {
+    const alertBox = document.getElementById("newModalAlert");
+    alertBox.classList.remove("show");
+    const payload = {
+      title: document.getElementById("newTitle").value.trim(),
+      description: document.getElementById("newDescription").value.trim() || undefined,
+      retentionDays: Number(document.getElementById("newRetentionDays").value),
+      fields: collectFields(),
+    };
+    try {
+      if (EDITING_FORM_ID) {
+        await apiJson(`/api/intake-forms/${EDITING_FORM_ID}`, { method: "PUT", body: JSON.stringify(payload) });
+        closeNewModal();
+        await renderFormDetail(EDITING_FORM_ID);
+      } else {
+        const { form } = await apiJson("/api/intake-forms", { method: "POST", body: JSON.stringify(payload) });
+        closeNewModal();
+        window.location.href = `intake-forms.html?form=${form.id}`;
+      }
+    } catch (err) {
+      alertBox.textContent = err.message;
+      alertBox.classList.add("show");
+    }
+  }
+
+  function openSendModal(formId) {
+    SENDING_FORM_ID = formId;
+    document.getElementById("sendClientName").value = "";
+    document.getElementById("sendClientEmail").value = "";
+    document.getElementById("sendModalAlert").classList.remove("show");
+    document.getElementById("sendModalBackdrop").style.display = "block";
+  }
+
+  function closeSendModal() {
+    document.getElementById("sendModalBackdrop").style.display = "none";
+  }
+
+  async function confirmSend() {
+    const alertBox = document.getElementById("sendModalAlert");
+    alertBox.classList.remove("show");
+    try {
+      await apiJson(`/api/intake-forms/${SENDING_FORM_ID}/links`, {
+        method: "POST",
+        body: JSON.stringify({
+          recipientName: document.getElementById("sendClientName").value.trim(),
+          recipientEmail: document.getElementById("sendClientEmail").value.trim(),
+        }),
+      });
+      closeSendModal();
+      await renderFormDetail(SENDING_FORM_ID);
+    } catch (err) {
+      alertBox.textContent = err.message;
+      alertBox.classList.add("show");
+    }
+  }
+
+  async function renderFormsList() {
+    document.getElementById("mainSection").style.display = "";
+    const { forms } = await apiJson("/api/intake-forms");
+    const list = document.getElementById("formsList");
+    if (forms.length === 0) {
+      list.innerHTML = `<p style="font-size:0.9rem;color:var(--silver);">You haven't built an intake form yet — start one above.</p>`;
+      return;
+    }
+    list.innerHTML = forms.map((f) => `
+      <a href="intake-forms.html?form=${f.id}" class="card" style="display:block;margin-bottom:14px;padding:18px 22px;text-decoration:none;color:inherit;">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;">
+          <div>
+            <strong>${f.title}</strong>
+            <p style="font-size:0.82rem;color:var(--silver);margin:4px 0 0;">${f.fieldCount} question${f.fieldCount === 1 ? "" : "s"} &middot; sent to ${f.linkCount} client${f.linkCount === 1 ? "" : "s"}</p>
+          </div>
+        </div>
+      </a>`).join("");
+  }
+
+  async function revokeLink(formId, linkId) {
+    if (!confirm("Revoke this form link? The client's link will stop working immediately.")) return;
+    try {
+      await apiJson(`/api/intake-forms/${formId}/links/${linkId}/revoke`, { method: "POST" });
+      await renderFormDetail(formId);
+    } catch (err) {
+      alert(err.message);
+    }
+  }
+
+  async function deleteForm(formId) {
+    if (!confirm("Delete this intake form? This removes it and every client's submitted answers. This can't be undone.")) return;
+    try {
+      await apiJson(`/api/intake-forms/${formId}`, { method: "DELETE" });
+      window.location.href = "intake-forms.html";
+    } catch (err) {
+      alert(err.message);
+    }
+  }
+
+  async function revealAnswer(formId, linkId, fieldKey) {
+    try {
+      const { value } = await apiJson(`/api/intake-forms/${formId}/links/${linkId}/answers/${fieldKey}/reveal`, { method: "POST" });
+      const el = document.querySelector(`[data-masked-answer="${fieldKey}"]`);
+      if (el) el.textContent = value;
+      const btn = document.querySelector(`[data-reveal-answer="${fieldKey}"]`);
+      if (btn) btn.remove();
+    } catch (err) {
+      alert(err.message);
+    }
+  }
+
+  async function renderLinkAnswers(formId, linkId) {
+    const { link, answers } = await apiJson(`/api/intake-forms/${formId}/links/${linkId}`);
+    const meta = statusMeta(link.status);
+    const rowsHtml = answers.map((a) => {
+      let valueHtml;
+      if (!a.submitted) {
+        valueHtml = `<span style="color:var(--silver);">Not answered</span>`;
+      } else if (!a.sensitive) {
+        valueHtml = `<span>${a.value}</span>`;
+      } else {
+        valueHtml = `<span data-masked-answer="${a.key}">${a.value}</span>
+          <button class="btn btn-ghost-dark btn-sm" data-reveal-answer="${a.key}" style="margin-left:8px;">Reveal</button>`;
+      }
+      return `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border-dark);">
+          <span><strong>${a.label}</strong>${a.sensitive ? ' <span class="mini-tag">Sensitive</span>' : ""}</span>
+          <span>${valueHtml}</span>
+        </div>`;
+    }).join("");
+
+    document.getElementById("detailContent").innerHTML = `
+      <div class="eyebrow">Submission</div>
+      <h2 style="margin-bottom:4px;">${link.recipient_name}</h2>
+      <p style="color:var(--silver);margin-top:0;">${link.recipient_email}</p>
+      <div style="margin:14px 0;"><span class="mini-tag ${meta.cls}">${meta.label}</span></div>
+      <div class="card" style="padding:18px 22px;margin:18px 0;">${rowsHtml}</div>
+      <a href="intake-forms.html?form=${formId}" class="btn btn-ghost-dark btn-sm">&larr; Back to form</a>
+    `;
+    document.querySelectorAll("[data-reveal-answer]").forEach((btn) => {
+      btn.addEventListener("click", () => revealAnswer(formId, linkId, btn.dataset.revealAnswer));
+    });
+  }
+
+  async function renderFormDetail(formId) {
+    document.getElementById("mainSection").style.display = "none";
+    document.getElementById("detailSection").style.display = "";
+    const { form, links } = await apiJson(`/api/intake-forms/${formId}`);
+
+    const linksHtml = links.length === 0
+      ? `<p style="font-size:0.9rem;color:var(--silver);">Not sent to anyone yet.</p>`
+      : links.map((l) => {
+          const meta = statusMeta(l.status);
+          const clickable = l.status === "submitted";
+          return `
+            <div class="card" style="padding:14px 18px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <div ${clickable ? `data-view-link="${l.id}" style="cursor:pointer;"` : ""}>
+                <strong>${l.recipient_name}</strong>
+                <p style="font-size:0.82rem;color:var(--silver);margin:4px 0 0;">${l.recipient_email}</p>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span class="mini-tag ${meta.cls}">${meta.label}</span>
+                ${l.status === "pending" || l.status === "opened" ? `<button class="btn btn-ghost-dark btn-sm" data-revoke-link="${l.id}">Revoke</button>` : ""}
+              </div>
+            </div>`;
+        }).join("");
+
+    const fieldsHtml = form.fields.map((f) => `
+      <div style="padding:8px 0;border-bottom:1px solid var(--border-dark);font-size:0.88rem;">
+        ${f.label}${f.required ? " *" : ""} <span style="color:var(--silver);">(${f.field_type})</span>
+        ${f.show_if_field_key ? `<span style="color:var(--silver);"> &mdash; shown if a prior answer is "${f.show_if_value}"</span>` : ""}
+      </div>`).join("");
+
+    document.getElementById("detailContent").innerHTML = `
+      <div class="eyebrow">Intake Form</div>
+      <h2 style="margin-bottom:4px;">${form.title}</h2>
+      ${form.description ? `<p style="color:var(--silver);margin-top:0;">${form.description}</p>` : ""}
+      <div style="display:flex;gap:10px;margin:14px 0;flex-wrap:wrap;">
+        <button class="btn btn-gold btn-sm" id="editFormBtn">Edit</button>
+        <button class="btn btn-gold btn-sm" id="sendFormBtn">Send to a Client</button>
+        <button class="btn btn-ghost-dark btn-sm" id="deleteFormBtn">Delete</button>
+      </div>
+      <div class="card" style="padding:18px 22px;margin-bottom:24px;">${fieldsHtml}</div>
+      <h3>Sent to</h3>
+      ${linksHtml}
+    `;
+
+    document.getElementById("editFormBtn").addEventListener("click", () => openNewModal(form));
+    document.getElementById("sendFormBtn").addEventListener("click", () => openSendModal(formId));
+    document.getElementById("deleteFormBtn").addEventListener("click", () => deleteForm(formId));
+    document.querySelectorAll("[data-revoke-link]").forEach((btn) => {
+      btn.addEventListener("click", (e) => { e.stopPropagation(); revokeLink(formId, btn.dataset.revokeLink); });
+    });
+    document.querySelectorAll("[data-view-link]").forEach((el) => {
+      el.addEventListener("click", () => renderLinkAnswers(formId, el.dataset.viewLink));
+    });
+  }
+
+  (async () => {
+    CURRENT_USER = await paintNav();
+    document.getElementById("loggedOutSection").style.display = CURRENT_USER ? "none" : "";
+
+    document.getElementById("newFormBtn").addEventListener("click", () => openNewModal(null));
+    document.getElementById("newModalCancel").addEventListener("click", closeNewModal);
+    document.getElementById("newModalConfirm").addEventListener("click", confirmNewForm);
+    document.getElementById("addFieldBtn").addEventListener("click", () => addFieldRow());
+    document.getElementById("sendModalCancel").addEventListener("click", closeSendModal);
+    document.getElementById("sendModalConfirm").addEventListener("click", confirmSend);
+
+    if (!CURRENT_USER) return;
+
+    const formId = new URLSearchParams(window.location.search).get("form");
+    if (formId) {
+      await renderFormDetail(formId);
+    } else {
+      await renderFormsList();
+    }
+  })();
+</script>
+</body>
+</html>

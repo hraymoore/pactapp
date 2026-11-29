@@ -37,6 +37,7 @@ app.use("/api/sign", require("./routes/sign"));
 app.use("/api/ai", require("./routes/ai"));
 app.use("/api/billing", require("./routes/billing"));
 app.use("/api/payments", require("./routes/payments"));
+app.use("/api/contractor-payments", require("./routes/contractor-payments"));
 app.use("/api/archive", require("./routes/archive"));
 app.use("/api/renewals", require("./routes/renewals"));
 app.use("/api/calendar", require("./routes/calendar"));

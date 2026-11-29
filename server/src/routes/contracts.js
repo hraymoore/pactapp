@@ -15,6 +15,7 @@ const { snapshotVersion, listVersions, resolveComparable, diffVersions } = requi
 const { computeHealthScore } = require("../services/contract-health");
 const { hasConsented: hasEsignConsent } = require("../services/esign-consent");
 const payments = require("../services/payments");
+const approvals = require("../services/approvals");
 const { clearRemindersForSubject } = require("../services/renewals");
 const { billingConfigured, createPaymentRequestIntent, getStripe } = require("../services/billing-provider");
 const fs = require("fs");
@@ -350,6 +351,10 @@ router.post("/:id/send", (req, res) => {
       needsEsignConsent: true,
     });
   }
+  const sendCheck = approvals.canSend(contract);
+  if (!sendCheck.ok) {
+    return res.status(403).json({ error: sendCheck.reason, needsApproval: true });
+  }
 
   const { counterpartyName, counterpartyEmail } = req.body || {};
   let counterparty = db
@@ -576,6 +581,65 @@ router.post("/:id/recurring/cancel", (req, res) => {
   try {
     payments.cancelRecurringBilling(contract, req.user);
     res.json({ ok: true });
+  } catch (err) {
+    res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+// Internal approval routing — gated by loadAuthorizedContract's normal
+// access check (owner/edit/view), since every org member already has at
+// least view access to any contract in their own organization. Request/
+// cancel are owner-only; deciding a step is further gated inside
+// services/approvals.js to whichever teammate that step is assigned to.
+router.get("/:id/approvals", (req, res) => {
+  const contract = loadAuthorizedContract(req, res);
+  if (!contract) return;
+  const approval = approvals.getLatestApproval(contract.id);
+  if (!approval) return res.json({ approval: null });
+  res.json(approvals.getApprovalWithSteps(approval.id));
+});
+
+router.post("/:id/approvals", (req, res) => {
+  const contract = loadAuthorizedContract(req, res);
+  if (!contract) return;
+  if (contract.owner_id !== req.user.id) {
+    return res.status(403).json({ error: "Only the contract owner can request internal approval." });
+  }
+  try {
+    const result = approvals.createApprovalChain(contract, req.user, (req.body || {}).approverUserIds);
+    res.status(201).json(result);
+  } catch (err) {
+    res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+router.post("/:id/approvals/:approvalId/cancel", (req, res) => {
+  const contract = loadAuthorizedContract(req, res);
+  if (!contract) return;
+  if (contract.owner_id !== req.user.id) {
+    return res.status(403).json({ error: "Only the contract owner can cancel an approval request." });
+  }
+  const approval = db.prepare("SELECT * FROM contract_approvals WHERE id = ? AND contract_id = ?").get(req.params.approvalId, contract.id);
+  if (!approval) return res.status(404).json({ error: "Approval request not found." });
+  try {
+    approvals.cancelApproval(approval);
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+router.post("/:id/approvals/:approvalId/steps/:stepId/decide", (req, res) => {
+  const contract = loadAuthorizedContract(req, res);
+  if (!contract) return;
+  const approval = db.prepare("SELECT * FROM contract_approvals WHERE id = ? AND contract_id = ?").get(req.params.approvalId, contract.id);
+  if (!approval) return res.status(404).json({ error: "Approval request not found." });
+  const step = db.prepare("SELECT * FROM contract_approval_steps WHERE id = ? AND approval_id = ?").get(req.params.stepId, approval.id);
+  if (!step) return res.status(404).json({ error: "Approval step not found." });
+  const { decision, comment } = req.body || {};
+  try {
+    const result = approvals.decideStep(contract, approval, step, req.user, decision, comment);
+    res.json(result);
   } catch (err) {
     res.status(err.status || 500).json({ error: err.message });
   }

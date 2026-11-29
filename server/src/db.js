@@ -782,6 +782,41 @@ CREATE TABLE IF NOT EXISTS intake_form_answer_views (
   field_key TEXT NOT NULL,
   viewed_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+-- Multi-party internal approval routing: an ordered chain of org
+-- teammates who must sign off before an organization's contract can be
+-- sent out for external signature. "Internal" is the operative word —
+-- approvers are always this contract's own organization's members, not
+-- outside counterparties, so this rides on the org-membership access
+-- model already in resolveAccess() (routes/contracts.js) rather than a
+-- public-token scheme like sign.js/document_requests.
+-- content_hash snapshots the contract body at the moment approval was
+-- requested — see services/approvals.js's canSend(), which refuses to
+-- let an approved-but-since-edited contract slip through on its old
+-- approval.
+CREATE TABLE IF NOT EXISTS contract_approvals (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  contract_id INTEGER NOT NULL REFERENCES contracts(id) ON DELETE CASCADE,
+  requested_by_user_id INTEGER NOT NULL REFERENCES users(id),
+  content_hash TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected', 'canceled')),
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  decided_at TEXT
+);
+
+-- Steps are worked strictly in position order — a step only becomes
+-- actionable once every earlier step in the same chain has approved;
+-- see currentActionableStep() in services/approvals.js.
+CREATE TABLE IF NOT EXISTS contract_approval_steps (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  approval_id INTEGER NOT NULL REFERENCES contract_approvals(id) ON DELETE CASCADE,
+  position INTEGER NOT NULL,
+  approver_user_id INTEGER NOT NULL REFERENCES users(id),
+  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected')),
+  comment TEXT,
+  decided_at TEXT,
+  UNIQUE (approval_id, position)
+);
 `);
 
 // contract_payment_terms.structure's CHECK constraint can't be widened

@@ -199,6 +199,29 @@ function wirePasswordToggles() {
   });
 }
 
+// The desktop header's "More" dropdown(s) — click the toggle to open,
+// click anywhere outside (or another dropdown's toggle) to close. Only
+// ever one open at a time. On mobile this never runs into anything: the
+// toggle is display:none there (see style.css), so there's nothing to
+// click.
+function wireNavDropdowns() {
+  const dropdowns = document.querySelectorAll(".nav-dropdown");
+  if (!dropdowns.length) return;
+  dropdowns.forEach((dropdown) => {
+    const toggle = dropdown.querySelector(".nav-dropdown-toggle");
+    if (!toggle) return;
+    toggle.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const wasOpen = dropdown.classList.contains("open");
+      dropdowns.forEach((d) => d.classList.remove("open"));
+      if (!wasOpen) dropdown.classList.add("open");
+    });
+  });
+  document.addEventListener("click", (e) => {
+    dropdowns.forEach((d) => { if (!d.contains(e.target)) d.classList.remove("open"); });
+  });
+}
+
 function wireReveal() {
   const els = document.querySelectorAll(".reveal");
   if (!("IntersectionObserver" in window)) { els.forEach(e => e.classList.add("in")); return; }
@@ -211,6 +234,7 @@ function wireReveal() {
 document.addEventListener("DOMContentLoaded", async () => {
   await paintNav();
   wireNavToggle();
+  wireNavDropdowns();
   wireReveal();
   wirePasswordToggles();
 

@@ -282,12 +282,18 @@ CREATE TABLE IF NOT EXISTS contract_payment_terms (
   contract_id INTEGER NOT NULL UNIQUE REFERENCES contracts(id) ON DELETE CASCADE,
   total_amount_cents INTEGER NOT NULL CHECK (total_amount_cents > 0),
   currency TEXT NOT NULL DEFAULT 'usd',
-  structure TEXT NOT NULL DEFAULT 'single' CHECK (structure IN ('single', 'deposit_plus_balance')),
+  structure TEXT NOT NULL DEFAULT 'single' CHECK (structure IN ('single', 'deposit_plus_balance', 'recurring')),
   deposit_amount_cents INTEGER,
   due_date TEXT,
   close_on_full_payment INTEGER NOT NULL DEFAULT 0,
   payee_party_id INTEGER NOT NULL REFERENCES contract_parties(id),
   payer_party_id INTEGER NOT NULL REFERENCES contract_parties(id),
+  -- Recurring/subscription billing for retainer clients — total_amount_
+  -- cents above is reused as the per-cycle amount when structure =
+  -- 'recurring'. See services/payments.js's recurring-billing functions.
+  recurring_interval TEXT CHECK (recurring_interval IN ('weekly', 'monthly')),
+  recurring_status TEXT CHECK (recurring_status IN ('active', 'paused', 'canceled')),
+  recurring_next_charge_at TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
@@ -662,6 +668,46 @@ CREATE TABLE IF NOT EXISTS wishlist_votes (
   UNIQUE (wishlist_request_id, user_id)
 );
 `);
+
+// contract_payment_terms.structure's CHECK constraint can't be widened
+// with ALTER TABLE ADD COLUMN — SQLite has no ALTER COLUMN or DROP
+// CONSTRAINT, so adding 'recurring' support for an already-deployed
+// database (this table's CREATE TABLE above already has it for a brand
+// new one) needs the standard rebuild recipe: a new table with the
+// correct schema, copy every row across, drop the old table, rename the
+// new one into place. Guarded by checking the table's own stored CREATE
+// TABLE text in sqlite_master, so this runs its rebuild at most once —
+// every boot after the first sees 'recurring' already there and no-ops.
+{
+  const existing = db.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'contract_payment_terms'").get();
+  if (existing && !existing.sql.includes("'recurring'")) {
+    db.exec(`
+      CREATE TABLE contract_payment_terms_rebuilt (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        contract_id INTEGER NOT NULL UNIQUE REFERENCES contracts(id) ON DELETE CASCADE,
+        total_amount_cents INTEGER NOT NULL CHECK (total_amount_cents > 0),
+        currency TEXT NOT NULL DEFAULT 'usd',
+        structure TEXT NOT NULL DEFAULT 'single' CHECK (structure IN ('single', 'deposit_plus_balance', 'recurring')),
+        deposit_amount_cents INTEGER,
+        due_date TEXT,
+        close_on_full_payment INTEGER NOT NULL DEFAULT 0,
+        payee_party_id INTEGER NOT NULL REFERENCES contract_parties(id),
+        payer_party_id INTEGER NOT NULL REFERENCES contract_parties(id),
+        recurring_interval TEXT CHECK (recurring_interval IN ('weekly', 'monthly')),
+        recurring_status TEXT CHECK (recurring_status IN ('active', 'paused', 'canceled')),
+        recurring_next_charge_at TEXT,
+        created_at TEXT NOT NULL DEFAULT (datetime('now')),
+        updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+      );
+      INSERT INTO contract_payment_terms_rebuilt
+        (id, contract_id, total_amount_cents, currency, structure, deposit_amount_cents, due_date, close_on_full_payment, payee_party_id, payer_party_id, created_at, updated_at)
+      SELECT id, contract_id, total_amount_cents, currency, structure, deposit_amount_cents, due_date, close_on_full_payment, payee_party_id, payer_party_id, created_at, updated_at
+      FROM contract_payment_terms;
+      DROP TABLE contract_payment_terms;
+      ALTER TABLE contract_payment_terms_rebuilt RENAME TO contract_payment_terms;
+    `);
+  }
+}
 
 // Migrations for columns added after the initial CREATE TABLE (existing
 // deployed databases already have a users table without these). SQLite

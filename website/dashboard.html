@@ -499,11 +499,20 @@
             <select id="ptStructure">
               <option value="single">Single payment</option>
               <option value="deposit_plus_balance">Deposit + balance</option>
+              <option value="recurring">Recurring (retainer)</option>
             </select>
           </div>
           <div class="field" id="ptDepositField" style="display:none;max-width:160px;"><label>Deposit amount (USD)</label><input id="ptDeposit" type="number" min="0.01" step="0.01" placeholder="200.00"></div>
+          <div class="field" id="ptRecurringField" style="display:none;max-width:200px;">
+            <label>Bill every</label>
+            <select id="ptRecurringInterval">
+              <option value="monthly">Month</option>
+              <option value="weekly">Week</option>
+            </select>
+          </div>
+          <p id="ptRecurringNote" style="display:none;font-size:0.82rem;color:var(--silver);margin:-6px 0 14px;">The amount above is charged each cycle, starting today once this contract is signed. Either party can pause or cancel future cycles later — charges already made aren't affected.</p>
           <div class="field" style="max-width:220px;"><label>Due date (optional)</label><input id="ptDueDate" type="date"></div>
-          <div class="field" style="display:flex;align-items:center;gap:8px;">
+          <div class="field" id="ptCloseOnFullField" style="display:flex;align-items:center;gap:8px;">
             <input id="ptCloseOnFull" type="checkbox" style="width:auto;">
             <label for="ptCloseOnFull" style="margin:0;display:inline;">Automatically close this contract when paid in full</label>
           </div>
@@ -513,7 +522,22 @@
       </div>
 
       <div id="paymentSummaryBox" style="display:none;">
-        <div class="card" style="padding:14px 16px;margin-bottom:12px;">
+        <div class="card" id="recurringStatusBox" style="display:none;padding:14px 16px;margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <div style="font-family:var(--font-mono);font-size:0.78rem;color:var(--silver);">
+              <strong id="recurAmount" style="color:var(--ink);">—</strong> every <span id="recurInterval">—</span>
+              &middot; next charge <strong id="recurNextCharge" style="color:var(--ink);">—</strong>
+              &middot; lifetime paid <strong id="recurLifetimePaid" style="color:var(--ink);">—</strong>
+            </div>
+            <span id="recurStatusPill" class="status-pill"></span>
+          </div>
+          <div id="recurringActions" style="display:none;margin-top:10px;gap:10px;flex-wrap:wrap;">
+            <button class="btn btn-ghost-dark btn-sm" id="recurPauseBtn" style="display:none;">Pause Billing</button>
+            <button class="btn btn-ghost-dark btn-sm" id="recurResumeBtn" style="display:none;">Resume Billing</button>
+            <button class="btn btn-ghost-dark btn-sm" id="recurCancelBtn" style="display:none;border-color:var(--ruby);color:var(--ruby-bright);">Cancel Subscription</button>
+          </div>
+        </div>
+        <div class="card" id="oneTimeSummaryBox" style="padding:14px 16px;margin-bottom:12px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
             <div>
               <div style="font-family:var(--font-mono);font-size:0.78rem;color:var(--silver);">Total <strong id="paySumTotal" style="color:var(--ink);">—</strong> &middot; Paid <strong id="paySumPaid" style="color:var(--ink);">—</strong> &middot; Remaining <strong id="paySumRemaining" style="color:var(--ink);">—</strong></div>
@@ -1162,13 +1186,37 @@
 
       const currency = data.terms.currency.toUpperCase();
       const money = (cents) => `${(cents / 100).toFixed(2)} ${currency}`;
-      document.getElementById("paySumTotal").textContent = money(data.terms.total_amount_cents);
-      document.getElementById("paySumPaid").textContent = money(data.amountPaidCents);
-      document.getElementById("paySumRemaining").textContent = money(Math.max(data.terms.total_amount_cents - data.amountPaidCents, 0));
+      const isRecurring = data.terms.structure === "recurring";
 
-      const pill = document.getElementById("paySumStatusPill");
-      pill.className = "status-pill " + (PAYMENT_PILL_CLASS[data.paymentStatus] || "status-draft");
-      pill.textContent = data.statusLabel;
+      document.getElementById("recurringStatusBox").style.display = isRecurring ? "" : "none";
+      document.getElementById("oneTimeSummaryBox").style.display = isRecurring ? "none" : "";
+
+      if (isRecurring) {
+        document.getElementById("recurAmount").textContent = money(data.terms.total_amount_cents);
+        document.getElementById("recurInterval").textContent = data.terms.recurring_interval === "weekly" ? "week" : "month";
+        document.getElementById("recurNextCharge").textContent = data.terms.recurring_status === "active" ? data.terms.recurring_next_charge_at : "—";
+        document.getElementById("recurLifetimePaid").textContent = money(data.amountPaidCents);
+
+        const recurPill = document.getElementById("recurStatusPill");
+        const RECUR_PILL_CLASS = { active: "status-signed", paused: "status-draft", canceled: "status-ruby" };
+        recurPill.className = "status-pill " + (RECUR_PILL_CLASS[data.terms.recurring_status] || "status-draft");
+        recurPill.textContent = data.terms.recurring_status === "active" ? `Active (cycle: ${data.statusLabel})` : data.terms.recurring_status.charAt(0).toUpperCase() + data.terms.recurring_status.slice(1);
+
+        const isPayee = data.myRole === "payee";
+        const actionsBox = document.getElementById("recurringActions");
+        actionsBox.style.display = isPayee && data.terms.recurring_status !== "canceled" ? "flex" : "none";
+        document.getElementById("recurPauseBtn").style.display = isPayee && data.terms.recurring_status === "active" ? "" : "none";
+        document.getElementById("recurResumeBtn").style.display = isPayee && data.terms.recurring_status === "paused" ? "" : "none";
+        document.getElementById("recurCancelBtn").style.display = isPayee && data.terms.recurring_status !== "canceled" ? "" : "none";
+      } else {
+        document.getElementById("paySumTotal").textContent = money(data.terms.total_amount_cents);
+        document.getElementById("paySumPaid").textContent = money(data.amountPaidCents);
+        document.getElementById("paySumRemaining").textContent = money(Math.max(data.terms.total_amount_cents - data.amountPaidCents, 0));
+
+        const pill = document.getElementById("paySumStatusPill");
+        pill.className = "status-pill " + (PAYMENT_PILL_CLASS[data.paymentStatus] || "status-draft");
+        pill.textContent = data.statusLabel;
+      }
 
       const hasReversal = data.events.some(e => ["refunded", "dispute_created", "dispute_lost"].includes(e.event_type));
       document.getElementById("paymentDisputeBanner").classList.toggle("show", hasReversal);
@@ -1264,6 +1312,10 @@
 
   document.getElementById("ptStructure").addEventListener("change", (e) => {
     document.getElementById("ptDepositField").style.display = e.target.value === "deposit_plus_balance" ? "" : "none";
+    const isRecurring = e.target.value === "recurring";
+    document.getElementById("ptRecurringField").style.display = isRecurring ? "" : "none";
+    document.getElementById("ptRecurringNote").style.display = isRecurring ? "" : "none";
+    document.getElementById("ptCloseOnFullField").style.display = isRecurring ? "none" : "flex";
   });
 
   document.getElementById("confirmPaymentTermsBtn").addEventListener("click", async () => {
@@ -1281,6 +1333,9 @@
       };
       if (structure === "deposit_plus_balance") {
         payload.depositAmountCents = Math.round(parseFloat(document.getElementById("ptDeposit").value) * 100);
+      }
+      if (structure === "recurring") {
+        payload.recurringInterval = document.getElementById("ptRecurringInterval").value;
       }
       await apiJson(`/api/contracts/${editingId}/payment-terms`, { method: "POST", body: JSON.stringify(payload) });
       document.getElementById("paymentTermsForm").style.display = "none";
@@ -1314,6 +1369,24 @@
   document.getElementById("proposeOffPlatformToggleBtn").addEventListener("click", () => {
     document.getElementById("offPlatformForm").style.display = "";
   });
+
+  async function handleRecurringAction(action, confirmMessage) {
+    if (confirmMessage && !confirm(confirmMessage)) return;
+    const errBox = document.getElementById("paymentError");
+    errBox.classList.remove("show");
+    try {
+      await apiJson(`/api/contracts/${editingId}/recurring/${action}`, { method: "POST", body: JSON.stringify({}) });
+      await renderPaymentPanel();
+    } catch (err) {
+      errBox.textContent = err.message;
+      errBox.classList.add("show");
+    }
+  }
+  document.getElementById("recurPauseBtn").addEventListener("click", () => handleRecurringAction("pause"));
+  document.getElementById("recurResumeBtn").addEventListener("click", () => handleRecurringAction("resume"));
+  document.getElementById("recurCancelBtn").addEventListener("click", () =>
+    handleRecurringAction("cancel", "Cancel this subscription? Future billing cycles will stop — charges already made aren't affected.")
+  );
 
   document.getElementById("confirmProposeOffPlatformBtn").addEventListener("click", async () => {
     const errBox = document.getElementById("paymentError");

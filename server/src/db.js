@@ -817,6 +817,52 @@ CREATE TABLE IF NOT EXISTS contract_approval_steps (
   decided_at TEXT,
   UNIQUE (approval_id, position)
 );
+
+-- One row per (provider, provider account) ever linked to a Pact user.
+-- Linked by the provider's own stable subject id, never by email —
+-- emails change, and an unverified provider email proves nothing about
+-- who owns it. provider_subject holds the Google 'sub' claim, or for
+-- Microsoft the combination the login route builds from 'tid'+'oid'
+-- (falling back to 'sub'), since a bare Microsoft 'sub' is only unique
+-- per application, not per tenant.
+CREATE TABLE IF NOT EXISTS auth_identities (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  provider TEXT NOT NULL CHECK (provider IN ('google', 'microsoft', 'apple')),
+  provider_subject TEXT NOT NULL,
+  email_at_link TEXT,
+  email_verified_at_link INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  last_used_at TEXT,
+  UNIQUE (provider, provider_subject)
+);
+
+-- The only server-side session state — today's auth is a bare JWT with
+-- nothing to revoke. One row per refresh token actually issued (never
+-- per access token, which stays short-lived and stateless). family_id
+-- is shared by every refresh token descended from one login, so reuse
+-- of an already-rotated-out token can revoke the whole chain at once.
+-- refresh_token_hash only: never store a refresh token in the clear,
+-- same reasoning as password_hash.
+CREATE TABLE IF NOT EXISTS sessions (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  device_id TEXT NOT NULL,
+  device_name TEXT,
+  platform TEXT,
+  refresh_token_hash TEXT NOT NULL UNIQUE,
+  family_id TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  last_used_at TEXT NOT NULL DEFAULT (datetime('now')),
+  idle_expires_at TEXT NOT NULL,
+  absolute_expires_at TEXT NOT NULL,
+  revoked_at TEXT,
+  revoked_reason TEXT,
+  ip_hint TEXT,
+  user_agent TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
+CREATE INDEX IF NOT EXISTS idx_sessions_family ON sessions(family_id);
 `);
 
 // contract_payment_terms.structure's CHECK constraint can't be widened
@@ -977,6 +1023,14 @@ for (const stmt of [
   // for the off-platform rows. See services/contractor-payment-tracker.js.
   "ALTER TABLE off_platform_payment_confirmations ADD COLUMN method TEXT CHECK (method IN ('ach', 'check', 'other'))",
   "ALTER TABLE payment_events ADD COLUMN method TEXT CHECK (method IN ('ach', 'check', 'other'))",
+  // password_hash stays NOT NULL (SQLite can't drop that via ALTER
+  // without a full table rebuild, which is a lot of risk to a live
+  // users table for no functional gain) — a social-only signup gets an
+  // unguessable, never-handed-out placeholder hash instead (see
+  // services/oauth.js), and has_password is the actual source of truth
+  // login/Settings code checks, never "is password_hash set."
+  "ALTER TABLE users ADD COLUMN has_password INTEGER NOT NULL DEFAULT 1",
+  "ALTER TABLE users ADD COLUMN primary_login_method TEXT NOT NULL DEFAULT 'password'",
 ]) {
   try {
     db.exec(stmt);

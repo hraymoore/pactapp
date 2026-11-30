@@ -515,10 +515,19 @@ p { margin: 0 0 1em; color: var(--silver); }
    ========================================================= */
 .mm-overlay {
   position: fixed; inset: 0; z-index: 200;
+}
+/* The dimming backdrop fades in on its own layer, behind the sheet —
+   putting opacity/background directly on .mm-overlay instead would
+   composite its whole subtree (the sheet included) at that same
+   fading opacity, making the sheet itself translucent and letting the
+   page behind bleed through it for the whole opening animation. */
+.mm-overlay::before {
+  content: "";
+  position: absolute; inset: 0;
   background: rgba(0, 0, 0, 0.5);
   opacity: 0; transition: opacity .2s ease;
 }
-.mm-overlay.mm-open { opacity: 1; }
+.mm-overlay.mm-open::before { opacity: 1; }
 body.mm-scroll-lock { overflow: hidden; }
 
 .mm-sheet {
@@ -534,7 +543,7 @@ body.mm-scroll-lock { overflow: hidden; }
 }
 .mm-overlay.mm-open .mm-sheet { transform: translateX(0); }
 @media (prefers-reduced-motion: reduce) {
-  .mm-overlay, .mm-sheet { transition: none; }
+  .mm-overlay::before, .mm-sheet { transition: none; }
 }
 
 .mm-sheet-head { display: flex; justify-content: flex-end; padding: 0 16px 8px; }

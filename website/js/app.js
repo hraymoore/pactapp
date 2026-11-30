@@ -154,24 +154,6 @@ async function paintNav() {
   return user;
 }
 
-function wireNavToggle() {
-  const toggle = document.querySelector(".nav-toggle");
-  const links = document.querySelector(".nav-links");
-  if (!toggle || !links) return;
-  toggle.addEventListener("click", (e) => {
-    e.stopPropagation();
-    links.classList.toggle("open");
-  });
-  links.querySelectorAll("a").forEach(a => a.addEventListener("click", () => links.classList.remove("open")));
-  // A dropdown, not a full-screen panel, so it should close like one:
-  // tapping anywhere else on the page dismisses it instead of lingering.
-  document.addEventListener("click", (e) => {
-    if (links.classList.contains("open") && !links.contains(e.target) && e.target !== toggle) {
-      links.classList.remove("open");
-    }
-  });
-}
-
 // Wraps every password field on the page with a Show/Hide toggle so a
 // typo is visible before submitting — signup and change-password have no
 // second "confirm" field to catch one, so this is the only safety net
@@ -232,22 +214,21 @@ function wireReveal() {
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
-  await paintNav();
-  wireNavToggle();
+  const user = await paintNav();
   wireNavDropdowns();
   wireReveal();
   wirePasswordToggles();
+  if (window.PactMobileMenu) await window.PactMobileMenu.init(user);
 
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("/sw.js").catch((err) => console.warn("[pact] service worker failed:", err));
   }
 
-  const logoutBtn = document.querySelector("[data-logout]");
-  if (logoutBtn) {
+  document.querySelectorAll("[data-logout]").forEach((logoutBtn) => {
     logoutBtn.addEventListener("click", async (e) => {
       e.preventDefault();
       await PactAPI.logout();
       window.location.href = "index.html";
     });
-  }
+  });
 });

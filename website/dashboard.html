@@ -23,7 +23,7 @@
 <link rel="icon" href="/static/brand/favicon.ico?v=2" sizes="any">
 <link rel="icon" href="/static/brand/favicon-32.png?v=2" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/static/brand/apple-touch-icon.png?v=2">
-<link rel="stylesheet" href="css/style.css?v=3">
+<link rel="stylesheet" href="css/style.css?v=4">
 </head>
 <body>
 
@@ -313,7 +313,7 @@
     <section id="sec-settings" style="display:none;">
       <div class="dash-head"><div><h2 style="margin-bottom:4px;">Profile Settings</h2><p style="margin:0;">Manage your Pact profile, subscription and identity verification.</p></div></div>
       <div class="grid grid-2">
-        <div class="card">
+        <div class="card" id="settings-profile">
           <h3>Profile</h3>
           <p><strong>Name:</strong> <span data-user-name>—</span></p>
           <p><strong>Email:</strong> <span id="settingsEmail">—</span></p>
@@ -323,7 +323,7 @@
           <p><strong>Member since:</strong> <span id="settingsJoined">—</span></p>
           <button class="btn btn-ghost-dark btn-sm" id="downloadDataBtn" style="margin-top:4px;">Download My Data</button>
         </div>
-        <div class="card">
+        <div class="card" id="settings-billing">
           <h3>Subscription</h3>
           <p><strong>Current tier:</strong> <span data-user-tier>—</span></p>
           <p id="billingNote" style="margin-bottom:18px;font-size:0.85rem;"></p>
@@ -339,21 +339,21 @@
           </div>
         </div>
       </div>
-      <div class="card" style="margin-top:24px;">
+      <div class="card" style="margin-top:24px;" id="settings-payouts">
         <h3>Get Paid Through Pact</h3>
         <p id="payoutsStatusText" style="font-size:0.85rem;">Checking status…</p>
         <button class="btn btn-ghost-dark btn-sm" id="payoutsSetupBtn" style="display:none;">Finish Payout Setup</button>
         <p style="margin-top:14px;font-size:0.82rem;color:var(--silver);">To request payment on a contract, Stripe needs your bank details and identity — handled entirely on Stripe's own hosted page, never by Pact. Requires the Starter tier or above.</p>
       </div>
 
-      <div class="card" style="margin-top:24px;">
+      <div class="card" style="margin-top:24px;" id="settings-identity">
         <h3>Identity Verification</h3>
         <p id="identityStatusText">Checking status…</p>
         <button class="btn btn-ghost-dark btn-sm" id="verifyIdentityBtn" style="display:none;">Verify My Identity</button>
         <p id="identityNote" style="margin-top:14px;font-size:0.82rem;color:var(--silver);"></p>
       </div>
 
-      <div class="card" style="margin-top:24px;">
+      <div class="card" style="margin-top:24px;" id="settings-password">
         <h3>Password</h3>
         <p id="tempPasswordBanner" style="display:none;color:var(--ruby-bright);font-size:0.85rem;">You're signed in with a temporary password. Set a permanent one below.</p>
         <div class="field"><label for="currentPassword">Current password</label><input id="currentPassword" type="password" placeholder="Current password"></div>
@@ -362,7 +362,7 @@
         <p id="passwordChangeNote" style="margin-top:14px;font-size:0.82rem;"></p>
       </div>
 
-      <div class="card" style="margin-top:24px;">
+      <div class="card" style="margin-top:24px;" id="settings-mfa">
         <h3>Two-Factor Authentication</h3>
         <p id="mfaStatusText" style="font-size:0.85rem;">Checking status…</p>
         <div id="mfaEnrollBox" style="display:none;">
@@ -384,7 +384,7 @@
         <p id="mfaNote" style="margin-top:14px;font-size:0.82rem;"></p>
       </div>
 
-      <div class="card" style="margin-top:24px;border-color:var(--ruby);">
+      <div class="card" style="margin-top:24px;border-color:var(--ruby);" id="settings-close">
         <h3>Close Account</h3>
         <p style="font-size:0.85rem;">This deactivates your profile — it does not delete it. Your login is disabled immediately, any subscription is canceled, and you're removed from search and invite lookups. Every contract you're a party to, and your name as it appears on them, stays exactly as-is for every other party. See <a href="terms.html#s13a" target="_blank" rel="noopener" style="color:var(--gold-bright);">Section 13a of the Terms of Service</a> for the full retention policy. You can reactivate with your password at any time before any later data purge.</p>
         <div id="closeAccountForm">
@@ -830,6 +830,7 @@
 </div>
 
 <script src="https://js.stripe.com/v3/"></script>
+<script src="js/mobile-menu.js"></script>
 <script src="js/app.js"></script>
 <script>
   const TIER_ORDER = ["free", "starter", "everyday", "pro", "business"];
@@ -1967,17 +1968,42 @@
     setMobileNavOpen(!dashSide.classList.contains("open"));
   });
 
+  const DASH_SECTION_IDS = ["contracts", "renewals", "archive", "business", "purchases", "ai", "audit", "settings"];
+  function switchToSection(sectionId) {
+    if (!DASH_SECTION_IDS.includes(sectionId)) return;
+    document.querySelectorAll(".dash-nav a[data-section]").forEach(x => x.classList.toggle("active", x.dataset.section === sectionId));
+    DASH_SECTION_IDS.forEach(id => {
+      document.getElementById("sec-" + id).style.display = (id === sectionId) ? "" : "none";
+    });
+  }
+
   document.querySelectorAll(".dash-nav a[data-section]").forEach(a => {
     a.addEventListener("click", (e) => {
       e.preventDefault();
-      document.querySelectorAll(".dash-nav a[data-section]").forEach(x => x.classList.remove("active"));
-      a.classList.add("active");
-      ["contracts", "renewals", "archive", "business", "purchases", "ai", "audit", "settings"].forEach(id => {
-        document.getElementById("sec-" + id).style.display = (id === a.dataset.section) ? "" : "none";
-      });
+      switchToSection(a.dataset.section);
       closeMobileNav();
     });
   });
+
+  // Deep-link hook for the unified mobile menu (js/mobile-menu.js): a link
+  // like dashboard.html#settings/settings-mfa switches to the "settings"
+  // section, then scrolls the "settings-mfa" card into view. Exposed on
+  // window rather than only reacting to hashchange because Settings
+  // sub-items need this from a menu that's already open on this same page.
+  function handleDashDeepLink(hash) {
+    const raw = (hash || window.location.hash || "").replace(/^#/, "");
+    if (!raw) return;
+    const [sectionId, anchorId] = raw.split("/");
+    if (!DASH_SECTION_IDS.includes(sectionId)) return;
+    switchToSection(sectionId);
+    if (anchorId) {
+      const target = document.getElementById(anchorId);
+      if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+  window.PactDash = { showSection: switchToSection, deepLink: handleDashDeepLink };
+  window.addEventListener("hashchange", () => handleDashDeepLink());
+  if (window.location.hash) handleDashDeepLink();
 
   // ---- AI: multi-turn chat ----
   let AI_CHAT_HISTORY = [];
@@ -3317,6 +3343,7 @@
       const badge = document.getElementById("renewalsNavBadge");
       badge.textContent = dueCount;
       badge.style.display = dueCount > 0 ? "" : "none";
+      if (window.PactMobileMenu) window.PactMobileMenu.setBadge("renewals", dueCount);
     } catch (err) {
       // A failed badge refresh shouldn't be visible to the user — it just
       // stays hidden until the next successful check.

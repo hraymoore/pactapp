@@ -200,10 +200,17 @@ router.post("/login", (req, res) => {
 // proves the second factor. Only then does the real session cookie get
 // issued.
 router.post("/mfa/verify-login", (req, res) => {
-  const { challengeToken, code } = req.body || {};
+  const { code } = req.body || {};
+  // The password-login flow passes the challenge token in the body (it
+  // already only ever lived in JS memory, never a URL). The OAuth
+  // sign-in flow instead sets it as an httpOnly cookie the browser's own
+  // JS can't read at all, since that redirect is a full page navigation,
+  // not a fetch with a JSON response to hold onto.
+  const challengeToken = (req.body && req.body.challengeToken) || (req.cookies && req.cookies.pact_oauth_mfa_challenge);
   if (!challengeToken || !code) {
     return res.status(400).json({ error: "A verification code is required." });
   }
+  res.clearCookie("pact_oauth_mfa_challenge");
   const payload = verifyMfaChallengeToken(challengeToken);
   if (!payload) {
     return res.status(401).json({ error: "That login attempt expired. Log in again." });

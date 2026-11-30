@@ -73,6 +73,42 @@ function verifyArchiveDownloadToken(token) {
   }
 }
 
+// Carries the PKCE verifier + state + nonce an OAuth /start issued across
+// the redirect to the provider and back, in a short-lived httpOnly cookie
+// rather than a DB table — it's protocol transit data, not session state,
+// and never needs to outlive the few minutes a sign-in takes.
+const OAUTH_TRANSIT_PURPOSE = "oauth_transit";
+function signOAuthTransitToken(payload) {
+  return jwt.sign({ ...payload, purpose: OAUTH_TRANSIT_PURPOSE }, getSecret(), { expiresIn: "10m" });
+}
+
+function verifyOAuthTransitToken(token) {
+  try {
+    const payload = jwt.verify(token, getSecret());
+    return payload.purpose === OAUTH_TRANSIT_PURPOSE ? payload : null;
+  } catch (err) {
+    return null;
+  }
+}
+
+// Issued after a new-account OAuth sign-in whose email matched an existing
+// Pact account — carries just enough to finish linking once the user
+// proves ownership of THAT account by signing in to it normally. Never
+// carries the email in a URL; this cookie is the only place it travels.
+const OAUTH_LINK_PURPOSE = "oauth_link_pending";
+function signOAuthLinkToken(payload) {
+  return jwt.sign({ ...payload, purpose: OAUTH_LINK_PURPOSE }, getSecret(), { expiresIn: "10m" });
+}
+
+function verifyOAuthLinkToken(token) {
+  try {
+    const payload = jwt.verify(token, getSecret());
+    return payload.purpose === OAUTH_LINK_PURPOSE ? payload : null;
+  } catch (err) {
+    return null;
+  }
+}
+
 // Unambiguous alphabet (no 0/O/1/I/l) so a temp password read out of an
 // email doesn't get mistyped.
 const TEMP_PASSWORD_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789";
@@ -95,4 +131,8 @@ module.exports = {
   verifyMfaChallengeToken,
   signArchiveDownloadToken,
   verifyArchiveDownloadToken,
+  signOAuthTransitToken,
+  verifyOAuthTransitToken,
+  signOAuthLinkToken,
+  verifyOAuthLinkToken,
 };

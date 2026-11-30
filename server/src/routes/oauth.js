@@ -1,0 +1,221 @@
+const express = require("express");
+const router = express.Router();
+const rateLimit = require("express-rate-limit");
+const db = require("../db");
+const { signToken, signMfaChallengeToken, signOAuthTransitToken, verifyOAuthTransitToken, signOAuthLinkToken, verifyOAuthLinkToken } = require("../auth-utils");
+const { mailerConfigured, sendMail } = require("../services/mailer");
+const { requireAuth } = require("../middleware/auth");
+const { recordAcceptance, clientIp } = require("../services/terms");
+const {
+  PROVIDERS,
+  isProviderConfigured,
+  buildAuthorizationRequest,
+  completeCallback,
+} = require("../services/oauth");
+const { findIdentity, touchIdentity, linkIdentity, createSocialOnlyUser } = require("../services/auth-identities");
+
+const COOKIE_OPTS = {
+  httpOnly: true,
+  sameSite: "lax",
+  secure: process.env.NODE_ENV === "production",
+  maxAge: 30 * 24 * 60 * 60 * 1000,
+};
+
+// Short-lived, single-use cookies for the OAuth round trip itself — never
+// the 30-day session cookie options above.
+const TRANSIT_COOKIE_OPTS = {
+  httpOnly: true,
+  sameSite: "lax", // must survive the provider's cross-site top-level redirect back to us
+  secure: process.env.NODE_ENV === "production",
+  maxAge: 10 * 60 * 1000,
+};
+
+// Generous enough for normal retries (a user bouncing back after fixing
+// a typo'd Google account, etc.) while still blocking a script hammering
+// the callback endpoint, which is the one place an attacker could lob
+// unlimited forged `code`/`state` values at the token endpoint.
+const oauthLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+function publicUser(row) {
+  return {
+    id: row.id,
+    name: row.name,
+    email: row.email,
+    tier: row.tier,
+    tierExpiresAt: row.tier_expires_at,
+    accountType: row.account_type,
+    legalFirstName: row.legal_first_name,
+    legalLastName: row.legal_last_name,
+    dateOfBirth: row.date_of_birth,
+    created_at: row.created_at,
+    passwordIsTemporary: !!row.temp_password_expires_at,
+    mfaEnabled: !!row.mfa_enabled,
+    hasPassword: !!row.has_password,
+  };
+}
+
+function redirectUriFor(req, provider) {
+  return `${req.protocol}://${req.get("host")}/api/auth/oauth/${provider}/callback`;
+}
+
+function assertKnownProvider(req, res, next) {
+  if (!PROVIDERS[req.params.provider]) return res.status(404).json({ error: "Unknown provider." });
+  next();
+}
+
+router.get("/:provider/start", oauthLimiter, assertKnownProvider, async (req, res) => {
+  const { provider } = req.params;
+  if (!isProviderConfigured(provider)) {
+    return res.redirect("/login.html?oauthError=not_configured");
+  }
+  try {
+    const { url, state, nonce, codeVerifier } = await buildAuthorizationRequest(provider, redirectUriFor(req, provider));
+    res.cookie(
+      "pact_oauth_transit",
+      signOAuthTransitToken({ provider, state, nonce, codeVerifier }),
+      TRANSIT_COOKIE_OPTS
+    );
+    res.redirect(url);
+  } catch (err) {
+    console.error(`[oauth] ${provider} start failed:`, err.message);
+    res.redirect("/login.html?oauthError=failed");
+  }
+});
+
+router.get("/:provider/callback", oauthLimiter, assertKnownProvider, async (req, res) => {
+  const { provider } = req.params;
+  const transitCookie = req.cookies && req.cookies.pact_oauth_transit;
+  res.clearCookie("pact_oauth_transit");
+  const transit = transitCookie && verifyOAuthTransitToken(transitCookie);
+  if (!transit || transit.provider !== provider) {
+    return res.redirect("/login.html?oauthError=expired");
+  }
+
+  let claims;
+  try {
+    const currentUrl = new URL(req.originalUrl, `${req.protocol}://${req.get("host")}`);
+    claims = await completeCallback(provider, currentUrl, {
+      expectedState: transit.state,
+      expectedNonce: transit.nonce,
+      codeVerifier: transit.codeVerifier,
+    });
+  } catch (err) {
+    // Never log claims/tokens — only that a provider exchange failed.
+    console.error(`[oauth] ${provider} callback failed:`, err.message);
+    return res.redirect("/login.html?oauthError=failed");
+  }
+
+  const { subject, email, emailVerified, name } = claims;
+
+  // Outcome 1: known identity — sign in.
+  const identity = findIdentity(provider, subject);
+  if (identity) {
+    const user = db.prepare("SELECT * FROM users WHERE id = ?").get(identity.user_id);
+    if (!user || user.account_status !== "active") {
+      return res.redirect("/login.html?oauthError=account_unavailable");
+    }
+    touchIdentity(identity.id);
+    if (user.mfa_enabled) {
+      // Pact's own MFA still applies after a social sign-in — the
+      // provider's prompt doesn't substitute for it. Challenge token
+      // travels in a cookie the user's own JS never touches, never a
+      // URL; the existing /mfa/verify-login route picks it up from
+      // there (see its cookie fallback).
+      res.cookie("pact_oauth_mfa_challenge", signMfaChallengeToken(user), {
+        httpOnly: true,
+        sameSite: "lax",
+        secure: process.env.NODE_ENV === "production",
+        maxAge: 5 * 60 * 1000,
+      });
+      return res.redirect("/login.html?mfaRequired=1");
+    }
+    res.cookie("pact_token", signToken(user), COOKIE_OPTS);
+    return res.redirect("/dashboard.html");
+  }
+
+  // Outcome 3 (checked before 2): email matches an existing account —
+  // never auto-merge. The user must prove ownership of THAT account by
+  // signing in to it normally, then confirm linking.
+  if (email) {
+    const existingByEmail = db.prepare("SELECT id FROM users WHERE email = ?").get(email);
+    if (existingByEmail) {
+      res.cookie(
+        "pact_oauth_pending_link",
+        signOAuthLinkToken({ provider, subject, email, emailVerified }),
+        TRANSIT_COOKIE_OPTS
+      );
+      return res.redirect("/login.html?linkPending=1");
+    }
+  }
+
+  // Outcome 2: brand-new identity, no email collision — create the
+  // account (email verified only if the provider verified it) and send
+  // them to finish their profile. No SSN/EIN collected here; those stay
+  // in the existing identity-verification flow.
+  const newUser = createSocialOnlyUser({ provider, subject, email, emailVerified, displayName: name });
+  res.cookie("pact_token", signToken(newUser), COOKIE_OPTS);
+  res.redirect("/complete-profile.html?newAccount=1");
+});
+
+// Finishes Outcome 3: called only once the user is authenticated (by
+// password, MFA included if enabled) to the EXISTING account the social
+// email matched. Reads the pending link from its own cookie — the client
+// never sees or supplies the provider subject/email itself.
+router.post("/complete-link", requireAuth, (req, res) => {
+  const linkCookie = req.cookies && req.cookies.pact_oauth_pending_link;
+  res.clearCookie("pact_oauth_pending_link");
+  const pending = linkCookie && verifyOAuthLinkToken(linkCookie);
+  if (!pending) {
+    return res.status(400).json({ error: "That linking request expired. Try signing in with Google/Microsoft again." });
+  }
+  const already = findIdentity(pending.provider, pending.subject);
+  if (already) {
+    return res.status(409).json({ error: "That account is already linked to a Pact profile." });
+  }
+  linkIdentity({
+    userId: req.user.id,
+    provider: pending.provider,
+    subject: pending.subject,
+    email: pending.email,
+    emailVerified: pending.emailVerified,
+  });
+  const user = db.prepare("SELECT * FROM users WHERE id = ?").get(req.user.id);
+  const notice =
+    `A ${pending.provider === "google" ? "Google" : "Microsoft"} account was just linked to your Pact profile. ` +
+    "If this wasn't you, change your password immediately and contact support.";
+  if (mailerConfigured()) {
+    sendMail({ to: user.email, subject: "A sign-in method was linked to your Pact account", text: notice });
+  }
+  res.json({ ok: true, user: publicUser(user) });
+});
+
+// Finishes Outcome 2 (brand-new social account): no legal name, DOB, or
+// business EIN/address is collected here — those stay in the existing
+// identity-verification and Business-directory flows respectively. Just
+// enough to leave the account usable: a display name and which kind of
+// profile this is.
+router.post("/complete-profile", requireAuth, (req, res) => {
+  const { accountType, displayName, termsAccepted } = req.body || {};
+  if (!["personal", "business"].includes(accountType)) {
+    return res.status(400).json({ error: "accountType must be 'personal' or 'business'." });
+  }
+  if (!displayName || !displayName.trim()) {
+    return res.status(400).json({ error: "A name to be called is required." });
+  }
+  if (termsAccepted !== true) {
+    return res.status(400).json({ error: "You must agree to the Terms of Service, Privacy Policy, and e-Signature Disclosure." });
+  }
+  db.prepare("UPDATE users SET name = ?, account_type = ? WHERE id = ?").run(displayName.trim(), accountType, req.user.id);
+  recordAcceptance({ userId: req.user.id, ipAddress: clientIp(req), acceptanceMethod: "checkbox_oauth_complete_profile" });
+  // Name/account type live in the DB, not the JWT payload (sub + email
+  // only), so no new cookie is needed for this to take effect.
+  const user = db.prepare("SELECT * FROM users WHERE id = ?").get(req.user.id);
+  res.json({ ok: true, user: publicUser(user) });
+});
+
+module.exports = router;

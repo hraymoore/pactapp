@@ -74,6 +74,14 @@
       "children": []
     },
     {
+      "id": "business",
+      "label": "Business",
+      "href": "dashboard.html#business",
+      "icon": "🏢",
+      "requiresLogin": true,
+      "children": []
+    },
+    {
       "id": "help-security",
       "label": "Help & Security",
       "href": null,
@@ -121,7 +129,6 @@
           ]
         },
         { "id": "settings-privacy", "label": "Privacy & Data", "href": "dashboard.html#settings/settings-profile", "icon": "🗂️", "requiresLogin": true, "children": [] },
-        { "id": "settings-business", "label": "Business", "href": "dashboard.html#business", "icon": "🏢", "requiresLogin": true, "children": [] },
         { "id": "settings-close", "label": "Close account", "href": "dashboard.html#settings/settings-close", "icon": null, "requiresLogin": true, "children": [] }
       ]
     },

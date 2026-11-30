@@ -16,6 +16,18 @@ function normalizeEin(ein) {
   return digits.length === 9 ? `${digits.slice(0, 2)}-${digits.slice(2)}` : ein;
 }
 
+// Matches the "Team members" row on pricing.html's comparison table
+// exactly (Free 1, Starter 1, Everyday 3, Professional 10, Enterprise
+// Unlimited) — that table is the one place this limit is promised to
+// customers, so it's the source of truth here. Free/Starter cap at 1
+// (just the account holder), meaning the Business feature itself isn't
+// available below Everyday — there's no one to invite.
+const TEAM_MEMBER_LIMITS = { free: 1, starter: 1, everyday: 3, pro: 10, business: Infinity };
+
+function teamMemberLimit(tier) {
+  return TEAM_MEMBER_LIMITS[tier] ?? TEAM_MEMBER_LIMITS.free;
+}
+
 function getMembership(organizationId, userId) {
   return db
     .prepare("SELECT * FROM organization_members WHERE organization_id = ? AND user_id = ?")
@@ -74,4 +86,12 @@ function businessPartyLabel(userId, organizationId) {
   return `${legalName} on behalf of ${org.name}`;
 }
 
-module.exports = { isValidEinFormat, normalizeEin, getMembership, requireMembership, businessPartyLabel };
+module.exports = {
+  isValidEinFormat,
+  normalizeEin,
+  getMembership,
+  requireMembership,
+  businessPartyLabel,
+  teamMemberLimit,
+  TEAM_MEMBER_LIMITS,
+};

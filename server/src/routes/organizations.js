@@ -2,7 +2,7 @@ const express = require("express");
 const router = express.Router();
 const db = require("../db");
 const { requireAuth } = require("../middleware/auth");
-const { isValidEinFormat, normalizeEin, getMembership, requireMembership } = require("../services/organizations");
+const { isValidEinFormat, normalizeEin, getMembership, requireMembership, teamMemberLimit } = require("../services/organizations");
 const { logAudit } = require("../services/signing");
 
 router.use(express.json());
@@ -10,7 +10,17 @@ router.use(requireAuth);
 
 function orgWithRole(org, userId) {
   const membership = getMembership(org.id, userId);
-  return { ...org, myRole: membership ? membership.role : null };
+  const owner = db.prepare("SELECT tier FROM users WHERE id = ?").get(org.owner_user_id);
+  const memberCount = db
+    .prepare("SELECT COUNT(*) as n FROM organization_members WHERE organization_id = ?")
+    .get(org.id).n;
+  const limit = teamMemberLimit(owner ? owner.tier : "free");
+  return {
+    ...org,
+    myRole: membership ? membership.role : null,
+    memberCount,
+    memberLimit: Number.isFinite(limit) ? limit : null, // null = unlimited; Infinity doesn't survive JSON
+  };
 }
 
 // Team-invite and role-management are the two permissions the site audit
@@ -44,6 +54,16 @@ router.get("/", (req, res) => {
 });
 
 router.post("/", (req, res) => {
+  // Free/Starter cap at 1 team member on the pricing page — there's no
+  // one to share a Business directory with below Everyday, so the
+  // feature itself starts there.
+  if (teamMemberLimit(req.user.tier) <= 1) {
+    return res.status(403).json({
+      error: "Business accounts (a shared contract directory with team members) require the Everyday tier or above. Upgrade to create one.",
+      upgradeRequired: true,
+    });
+  }
+
   const { name, ein, address, contactEmail, pointOfContact } = req.body || {};
   if (!name || !name.trim()) return res.status(400).json({ error: "Business name is required." });
   if (ein && !isValidEinFormat(ein)) {
@@ -175,6 +195,23 @@ router.post("/:id/members", requireMfaForOrgAdmin, (req, res) => {
     membership = requireMembership(org.id, req.user.id, ["owner", "admin"]);
   } catch (err) {
     return res.status(err.status || 500).json({ error: err.message });
+  }
+
+  // The team-member cap is the ORG OWNER's tier, not the inviter's —
+  // it's the owner's plan that pays for the Business feature and its
+  // seat count, same as businessPartyLabel() already keys the
+  // Enterprise-only party-label behavior off the owner's tier rather
+  // than the current caller's.
+  const owner = db.prepare("SELECT tier FROM users WHERE id = ?").get(org.owner_user_id);
+  const limit = teamMemberLimit(owner ? owner.tier : "free");
+  const currentCount = db
+    .prepare("SELECT COUNT(*) as n FROM organization_members WHERE organization_id = ?")
+    .get(org.id).n;
+  if (currentCount >= limit) {
+    return res.status(403).json({
+      error: `This Business is at its ${limit}-member limit for the owner's current tier. Upgrade the owner's plan to add more.`,
+      upgradeRequired: true,
+    });
   }
 
   const { email, role } = req.body || {};

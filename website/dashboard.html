@@ -196,17 +196,20 @@
       <div id="bizNoOrg" style="display:none;" class="card">
         <h3>Create a business account</h3>
         <p>Start a shared contract pool your team can all see. You'll be the owner and can invite existing Pact profiles as members or admins.</p>
-        <div class="field"><label for="bizOrgName">Business name</label><input id="bizOrgName" type="text" placeholder="e.g. Acme Contracts LLC"></div>
-        <div class="field"><label for="bizOrgAddress">Address (optional)</label><input id="bizOrgAddress" type="text" placeholder="123 Main St, Austin, TX 78701"></div>
-        <div class="field"><label for="bizOrgContactEmail">Business email (optional)</label><input id="bizOrgContactEmail" type="email" placeholder="contracts@acme.com"></div>
-        <div class="field"><label for="bizOrgPointOfContact">Point of contact (optional)</label><input id="bizOrgPointOfContact" type="text" placeholder="Who should people ask for?"></div>
-        <div class="field">
-          <label for="bizOrgEin">EIN (optional)</label>
-          <input id="bizOrgEin" type="text" placeholder="12-3456789">
-          <p style="font-size:0.78rem;color:var(--silver);margin-top:6px;">Self-reported only — Pact doesn't independently verify EINs against the IRS or any registry. This is a label, not a badge.</p>
+        <p id="bizUpgradeNote" style="display:none;font-size:0.85rem;color:var(--silver);">Business accounts (team members, a shared contract directory) require the Everyday tier or above. <a href="pricing.html" style="color:var(--gold-bright);">See plans</a>.</p>
+        <div id="bizCreateFields">
+          <div class="field"><label for="bizOrgName">Business name</label><input id="bizOrgName" type="text" placeholder="e.g. Acme Contracts LLC"></div>
+          <div class="field"><label for="bizOrgAddress">Address (optional)</label><input id="bizOrgAddress" type="text" placeholder="123 Main St, Austin, TX 78701"></div>
+          <div class="field"><label for="bizOrgContactEmail">Business email (optional)</label><input id="bizOrgContactEmail" type="email" placeholder="contracts@acme.com"></div>
+          <div class="field"><label for="bizOrgPointOfContact">Point of contact (optional)</label><input id="bizOrgPointOfContact" type="text" placeholder="Who should people ask for?"></div>
+          <div class="field">
+            <label for="bizOrgEin">EIN (optional)</label>
+            <input id="bizOrgEin" type="text" placeholder="12-3456789">
+            <p style="font-size:0.78rem;color:var(--silver);margin-top:6px;">Self-reported only — Pact doesn't independently verify EINs against the IRS or any registry. This is a label, not a badge.</p>
+          </div>
+          <p id="bizCreateError" class="alert alert-ruby"></p>
+          <button class="btn btn-gold" id="bizCreateOrgBtn">Create Business</button>
         </div>
-        <p id="bizCreateError" class="alert alert-ruby"></p>
-        <button class="btn btn-gold" id="bizCreateOrgBtn">Create Business</button>
       </div>
 
       <div id="bizOrgView" style="display:none;">
@@ -221,7 +224,7 @@
         </div>
 
         <div class="card" style="margin-top:20px;">
-          <h3>Members</h3>
+          <h3>Members <span id="bizMemberCount" style="font-weight:400;font-size:0.82rem;color:var(--silver);"></span></h3>
           <div id="bizMemberList"></div>
           <div id="bizInviteRow" style="display:none;margin-top:16px;padding-top:16px;border-top:1px solid var(--border-dark);">
             <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;">
@@ -231,6 +234,7 @@
             </div>
             <p id="bizInviteError" class="alert alert-ruby" style="margin-top:12px;"></p>
           </div>
+          <p id="bizAtCapNote" style="display:none;margin-top:16px;padding-top:16px;border-top:1px solid var(--border-dark);font-size:0.85rem;color:var(--silver);">This Business is at its member limit for the owner's current tier. <a href="pricing.html" style="color:var(--gold-bright);">Upgrade</a> to add more.</p>
         </div>
 
         <div class="dash-head" style="margin-top:30px;">
@@ -2412,10 +2416,28 @@
 
   function escapeHtmlBiz(s) { return String(s).replace(/</g, "&lt;"); }
 
+  // Re-run after any invite/remove so the count and the at-cap gating
+  // reflect the new total without needing a full setupBusiness() re-run
+  // (which would double-attach its click listeners).
+  function updateBizMemberCountUI() {
+    const atCap = CURRENT_ORG.memberLimit !== null && CURRENT_ORG.memberCount >= CURRENT_ORG.memberLimit;
+    document.getElementById("bizMemberCount").textContent =
+      CURRENT_ORG.memberLimit === null
+        ? `(${CURRENT_ORG.memberCount} of unlimited)`
+        : `(${CURRENT_ORG.memberCount} of ${CURRENT_ORG.memberLimit})`;
+
+    const canManage = CURRENT_ORG.myRole === "owner" || CURRENT_ORG.myRole === "admin";
+    document.getElementById("bizInviteRow").style.display = canManage && !atCap ? "" : "none";
+    document.getElementById("bizAtCapNote").style.display = canManage && atCap ? "" : "none";
+  }
+
   async function setupBusiness() {
     const { organizations } = await apiJson("/api/organizations");
     if (organizations.length === 0) {
       document.getElementById("bizNoOrg").style.display = "";
+      const canCreate = TIER_ORDER.indexOf(CURRENT_USER.tier) >= TIER_ORDER.indexOf("everyday");
+      document.getElementById("bizUpgradeNote").style.display = canCreate ? "none" : "";
+      document.getElementById("bizCreateFields").style.display = canCreate ? "" : "none";
       return;
     }
     CURRENT_ORG = organizations[0];
@@ -2432,8 +2454,7 @@
     document.getElementById("bizOrgEinLabel").textContent = [einLine, ...extraLines].join(" · ");
     document.getElementById("bizMyRole").textContent = CURRENT_ORG.myRole;
 
-    const canManage = CURRENT_ORG.myRole === "owner" || CURRENT_ORG.myRole === "admin";
-    document.getElementById("bizInviteRow").style.display = canManage ? "" : "none";
+    updateBizMemberCountUI();
 
     await renderBizMembers();
     await renderBizContracts();
@@ -2454,6 +2475,8 @@
           body: JSON.stringify({ email, role }),
         });
         document.getElementById("bizInviteEmail").value = "";
+        CURRENT_ORG.memberCount += 1;
+        updateBizMemberCountUI();
         await renderBizMembers();
       } catch (err) {
         errBox.textContent = err.message;
@@ -2518,6 +2541,8 @@
         if (!confirm("Remove this member from the business?")) return;
         try {
           await apiJson(`/api/organizations/${CURRENT_ORG.id}/members/${btn.dataset.removeMember}`, { method: "DELETE" });
+          CURRENT_ORG.memberCount -= 1;
+          updateBizMemberCountUI();
           await renderBizMembers();
         } catch (err) {
           alert(err.message);

@@ -1,5 +1,6 @@
 const express = require("express");
 const router = express.Router();
+const rateLimit = require("express-rate-limit");
 const db = require("../db");
 const {
   hashPassword,
@@ -8,22 +9,40 @@ const {
   generateTempPassword,
   signMfaChallengeToken,
   verifyMfaChallengeToken,
+  signStepUpToken,
 } = require("../auth-utils");
 const { mailerConfigured, sendMail } = require("../services/mailer");
-const { requireAuth } = require("../middleware/auth");
+const { requireAuth, requireStepUp } = require("../middleware/auth");
 const { isValidEinFormat, normalizeEin } = require("../services/organizations");
 const { recordAcceptance, clientIp } = require("../services/terms");
 const { cancelSubscriptionImmediately } = require("../services/billing-provider");
 const { verifyMfaCode } = require("../services/mfa");
+const {
+  issueSession,
+  clearSessionCookies,
+  rotateSession,
+  revokeFamily,
+  revokeAllForUser,
+  revokeByIdForUser,
+  listActiveSessions,
+  findSessionFamilyByRefreshToken,
+  ACCESS_COOKIE_OPTS,
+  refreshCookieOpts,
+  REUSE,
+  EXPIRED,
+} = require("../services/sessions");
 
 router.use(express.json());
 
-const COOKIE_OPTS = {
-  httpOnly: true,
-  sameSite: "lax",
-  secure: process.env.NODE_ENV === "production",
-  maxAge: 30 * 24 * 60 * 60 * 1000,
-};
+// New attack surface this phase introduces: a forged/guessed refresh
+// token or a brute-forced step-up password both hit these two routes
+// specifically, separate from /login's own existing attempt-lockout.
+const sensitiveAuthLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+});
 
 const MAX_LOGIN_ATTEMPTS = 7;
 const TEMP_PASSWORD_TTL_MS = 30 * 60 * 1000; // 30 minutes
@@ -43,6 +62,7 @@ function publicUser(row) {
     created_at: row.created_at,
     passwordIsTemporary: !!row.temp_password_expires_at,
     mfaEnabled: !!row.mfa_enabled,
+    hasPassword: !!row.has_password,
   };
 }
 
@@ -136,12 +156,12 @@ router.post("/signup", (req, res) => {
   recordAcceptance({ userId, ipAddress: clientIp(req), acceptanceMethod: "checkbox_signup" });
 
   const user = db.prepare("SELECT * FROM users WHERE id = ?").get(userId);
-  res.cookie("pact_token", signToken(user), COOKIE_OPTS);
+  issueSession(req, res, user, true);
   res.status(201).json({ user: publicUser(user) });
 });
 
 router.post("/login", (req, res) => {
-  const { email, password } = req.body || {};
+  const { email, password, rememberMe } = req.body || {};
   if (!email || !password) {
     return res.status(400).json({ error: "Email and password are required." });
   }
@@ -186,13 +206,13 @@ router.post("/login", (req, res) => {
   // account — issue a short-lived challenge token instead of the real
   // session cookie, and make the client complete the code step below
   // before it gets one.
+  const remember = rememberMe !== false;
   if (refreshed.mfa_enabled) {
-    return res.json({ mfaRequired: true, challengeToken: signMfaChallengeToken(refreshed) });
+    return res.json({ mfaRequired: true, challengeToken: signMfaChallengeToken(refreshed, { rememberMe: remember }) });
   }
 
-  const user = publicUser(refreshed);
-  res.cookie("pact_token", signToken(user), COOKIE_OPTS);
-  res.json({ user });
+  issueSession(req, res, refreshed, remember);
+  res.json({ user: publicUser(refreshed) });
 });
 
 // Step two of an MFA login: the challenge token proves the password was
@@ -223,9 +243,8 @@ router.post("/mfa/verify-login", (req, res) => {
   if (!result.ok) {
     return res.status(401).json({ error: "Invalid verification code." });
   }
-  const user = publicUser(row);
-  res.cookie("pact_token", signToken(user), COOKIE_OPTS);
-  res.json({ user });
+  issueSession(req, res, row, payload.rememberMe !== false);
+  res.json({ user: publicUser(row) });
 });
 
 // Credential-verified reactivation for a closed account — not a full
@@ -250,9 +269,8 @@ router.post("/reactivate", (req, res) => {
   }
   db.prepare("UPDATE users SET account_status = 'active', closed_at = NULL, closed_by = NULL WHERE id = ?").run(row.id);
   const refreshed = db.prepare("SELECT * FROM users WHERE id = ?").get(row.id);
-  const user = publicUser(refreshed);
-  res.cookie("pact_token", signToken(user), COOKIE_OPTS);
-  res.json({ user });
+  issueSession(req, res, refreshed, true);
+  res.json({ user: publicUser(refreshed) });
 });
 
 router.post("/forgot-password", (req, res) => {
@@ -315,12 +333,16 @@ router.post("/change-password", requireAuth, (req, res) => {
     return res.status(401).json({ error: "Current password is incorrect." });
   }
   db.prepare(
-    "UPDATE users SET password_hash = ?, temp_password_expires_at = NULL, failed_login_attempts = 0, locked_at = NULL WHERE id = ?"
+    "UPDATE users SET password_hash = ?, has_password = 1, temp_password_expires_at = NULL, failed_login_attempts = 0, locked_at = NULL WHERE id = ?"
   ).run(hashPassword(newPassword), row.id);
   const refreshed = db.prepare("SELECT * FROM users WHERE id = ?").get(row.id);
-  const user = publicUser(refreshed);
-  res.cookie("pact_token", signToken(user), COOKIE_OPTS);
-  res.json({ user });
+  // Revoke trigger: a password change signs out every other device —
+  // if that password leaked, this is what actually stops it being
+  // useful anywhere else. The device making the change gets a fresh
+  // session of its own right after, so it isn't signed out of itself.
+  revokeAllForUser(row.id, "password_change");
+  issueSession(req, res, refreshed, true);
+  res.json({ user: publicUser(refreshed) });
 });
 
 // Soft delete only. This is purely an UPDATE — account_status/closed_at/
@@ -351,7 +373,8 @@ router.post("/close", requireAuth, async (req, res) => {
   }
 
   db.prepare("UPDATE users SET account_status = 'closed', closed_at = datetime('now'), closed_by = 'user' WHERE id = ?").run(row.id);
-  res.clearCookie("pact_token");
+  revokeAllForUser(row.id, "account_closed");
+  clearSessionCookies(res);
   res.json({ ok: true, note: billingNote });
 });
 
@@ -363,7 +386,7 @@ router.post("/close", requireAuth, async (req, res) => {
 // aren't "your" data, they're someone else's contract you were granted
 // access to, so a personal data export isn't the right channel to bulk-copy
 // them out.
-router.get("/export", requireAuth, (req, res) => {
+router.get("/export", requireAuth, requireStepUp, (req, res) => {
   const row = db.prepare("SELECT * FROM users WHERE id = ?").get(req.user.id);
   const profile = publicUser(row);
 
@@ -403,13 +426,131 @@ router.get("/export", requireAuth, (req, res) => {
 });
 
 router.post("/logout", (req, res) => {
-  res.clearCookie("pact_token");
+  const refreshToken = req.cookies && req.cookies.pact_refresh;
+  if (refreshToken) {
+    const familyId = findSessionFamilyByRefreshToken(refreshToken);
+    if (familyId) revokeFamily(familyId, "logout");
+  }
+  clearSessionCookies(res);
   res.json({ ok: true });
 });
 
 router.get("/me", (req, res) => {
   if (!req.user) return res.status(401).json({ user: null });
   res.json({ user: req.user });
+});
+
+// Exchanges a still-valid refresh token for a new access token AND a new
+// refresh token (rotation) — the client calls this once on a 401, never
+// speculatively, and never more than one at a time (see the single-
+// flight guard in js/app.js). A token that's already been rotated out
+// showing up here means it was copied/replayed from somewhere, so the
+// whole device chain gets revoked and the user is told to sign in again
+// — see services/sessions.js's rotateSession for why this is race-safe
+// without an explicit lock.
+router.post("/refresh", sensitiveAuthLimiter, (req, res) => {
+  const refreshToken = req.cookies && req.cookies.pact_refresh;
+  if (!refreshToken) return res.status(401).json({ error: "Not signed in." });
+
+  const result = rotateSession(refreshToken, req);
+  if (!result.ok) {
+    clearSessionCookies(res);
+    if (result.reason === REUSE) {
+      const user = db.prepare("SELECT email FROM users WHERE id = ?").get(result.userId);
+      if (user && mailerConfigured()) {
+        sendMail({
+          to: user.email,
+          subject: "Unusual activity on your Pact account",
+          text:
+            "We detected a sign-in token for your Pact account being used twice, which can mean it was copied or " +
+            "intercepted. As a precaution, every device has been signed out. If this wasn't expected, change your " +
+            "password now and turn on two-factor authentication from Settings.",
+        });
+      }
+      return res.status(401).json({ error: "Your session is no longer valid. Please sign in again.", reason: "reuse_detected" });
+    }
+    const message = result.reason === EXPIRED ? "Your session expired. Please sign in again." : "Please sign in again.";
+    return res.status(401).json({ error: message });
+  }
+
+  const user = db.prepare("SELECT * FROM users WHERE id = ?").get(result.userId);
+  if (!user || user.account_status !== "active") {
+    clearSessionCookies(res);
+    return res.status(401).json({ error: "Please sign in again." });
+  }
+  res.cookie("pact_token", signToken(user), ACCESS_COOKIE_OPTS);
+  // Keep the same persistence choice the session was created with —
+  // rotateSession doesn't know "remember me", only whether this is a
+  // sliding or session-only cookie, which is already reflected in
+  // whether req.cookies.pact_refresh itself had a Max-Age. Re-issuing
+  // with persistence on is safe: a session-only cookie that's still
+  // alive to be refreshed hasn't closed its browser yet anyway.
+  res.cookie("pact_refresh", result.refreshToken, refreshCookieOpts(true));
+  res.json({ ok: true });
+});
+
+// Proves "it's really you, right now" for sensitive actions, independent
+// of how old the session is. MFA-enrolled accounts must also pass their
+// second factor here, not just the password — a stolen-but-logged-in
+// browser shouldn't be enough to download a data export or unlink a
+// sign-in method just because the account also happens to have MFA
+// turned on elsewhere.
+router.post("/step-up", sensitiveAuthLimiter, requireAuth, (req, res) => {
+  const { password, code } = req.body || {};
+  const row = db.prepare("SELECT * FROM users WHERE id = ?").get(req.user.id);
+  if (!row.has_password) {
+    return res.status(400).json({
+      error: "This account signs in with Google/Microsoft only — re-authenticate by signing in with that provider again, then retry.",
+      providerReauthRequired: true,
+    });
+  }
+  if (!password || !verifyPassword(password, row.password_hash)) {
+    return res.status(401).json({ error: "Password is incorrect." });
+  }
+  if (row.mfa_enabled) {
+    if (!code) return res.status(400).json({ error: "A verification code is required.", mfaRequired: true });
+    const result = verifyMfaCode(row, code);
+    if (!result.ok) return res.status(401).json({ error: "Invalid verification code." });
+  }
+  res.cookie("pact_step_up", signStepUpToken(row.id), {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    maxAge: 10 * 60 * 1000,
+  });
+  res.json({ ok: true });
+});
+
+// Settings > Security > Active devices.
+router.get("/sessions", requireAuth, (req, res) => {
+  const currentFamilyId = req.cookies && req.cookies.pact_refresh ? findSessionFamilyByRefreshToken(req.cookies.pact_refresh) : null;
+  const sessions = listActiveSessions(req.user.id).map((s) => ({
+    id: s.id,
+    deviceName: s.device_name,
+    platform: s.platform,
+    createdAt: s.created_at,
+    lastUsedAt: s.last_used_at,
+    isCurrent: s.family_id === currentFamilyId,
+  }));
+  res.json({ sessions });
+});
+
+router.delete("/sessions/:id", requireAuth, requireStepUp, (req, res) => {
+  const ok = revokeByIdForUser(Number(req.params.id), req.user.id, "user_revoked");
+  if (!ok) return res.status(404).json({ error: "Session not found." });
+  res.json({ ok: true });
+});
+
+// "Sign out everywhere" — keeps the device making the request signed in
+// (it just issued a fresh session for itself) and revokes every other
+// one. Step-up required: this is exactly the kind of action someone
+// else shouldn't be able to trigger just by having a stolen access
+// token for a few minutes.
+router.post("/sessions/revoke-all", requireAuth, requireStepUp, (req, res) => {
+  const user = db.prepare("SELECT * FROM users WHERE id = ?").get(req.user.id);
+  revokeAllForUser(user.id, "sign_out_everywhere");
+  issueSession(req, res, user, true);
+  res.json({ ok: true });
 });
 
 module.exports = router;

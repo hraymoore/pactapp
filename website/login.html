@@ -93,6 +93,10 @@
         <label for="password">Password</label>
         <input id="password" type="password" required placeholder="Your password">
       </div>
+      <div class="field" style="display:flex;gap:8px;align-items:center;">
+        <input id="rememberMe" type="checkbox" checked style="width:auto;">
+        <label for="rememberMe" style="margin:0;font-family:var(--font-body);letter-spacing:0;text-transform:none;font-weight:400;">Keep me signed in</label>
+      </div>
       <button type="submit" class="btn btn-gold btn-block">Log In</button>
     </form>
     <form id="mfaForm" style="display:none;">
@@ -153,6 +157,10 @@
       // password flow, and the server reads the cookie itself.
       showMfaForm();
     }
+    if (params.get("sessionExpired") === "1") {
+      alertBox.textContent = "Your session expired. Please log in again.";
+      alertBox.classList.add("show");
+    }
   })();
 
   async function goToNext() {
@@ -167,13 +175,14 @@
     e.preventDefault();
     const email = document.getElementById("email").value.trim();
     const password = document.getElementById("password").value;
+    const rememberMe = document.getElementById("rememberMe").checked;
     const submitBtn = e.target.querySelector("button[type=submit]");
     reactivateBox.style.display = "none";
 
     submitBtn.disabled = true;
     submitBtn.textContent = "Logging in…";
     try {
-      const result = await PactAPI.login({ email, password });
+      const result = await PactAPI.login({ email, password, rememberMe });
       if (result && result.mfaRequired) {
         pendingChallengeToken = result.challengeToken;
         showMfaForm();

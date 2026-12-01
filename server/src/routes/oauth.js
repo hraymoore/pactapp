@@ -2,9 +2,9 @@ const express = require("express");
 const router = express.Router();
 const rateLimit = require("express-rate-limit");
 const db = require("../db");
-const { signToken, signMfaChallengeToken, signOAuthTransitToken, verifyOAuthTransitToken, signOAuthLinkToken, verifyOAuthLinkToken } = require("../auth-utils");
+const { signMfaChallengeToken, signOAuthTransitToken, verifyOAuthTransitToken, signOAuthLinkToken, verifyOAuthLinkToken } = require("../auth-utils");
 const { mailerConfigured, sendMail } = require("../services/mailer");
-const { requireAuth } = require("../middleware/auth");
+const { requireAuth, requireStepUp } = require("../middleware/auth");
 const { recordAcceptance, clientIp } = require("../services/terms");
 const {
   PROVIDERS,
@@ -12,17 +12,11 @@ const {
   buildAuthorizationRequest,
   completeCallback,
 } = require("../services/oauth");
-const { findIdentity, touchIdentity, linkIdentity, createSocialOnlyUser } = require("../services/auth-identities");
-
-const COOKIE_OPTS = {
-  httpOnly: true,
-  sameSite: "lax",
-  secure: process.env.NODE_ENV === "production",
-  maxAge: 30 * 24 * 60 * 60 * 1000,
-};
+const { findIdentity, listIdentitiesForUser, touchIdentity, linkIdentity, canUnlink, unlinkIdentity, createSocialOnlyUser } = require("../services/auth-identities");
+const { issueSession } = require("../services/sessions");
 
 // Short-lived, single-use cookies for the OAuth round trip itself — never
-// the 30-day session cookie options above.
+// the real session cookies issueSession sets.
 const TRANSIT_COOKIE_OPTS = {
   httpOnly: true,
   sameSite: "lax", // must survive the provider's cross-site top-level redirect back to us
@@ -134,7 +128,7 @@ router.get("/:provider/callback", oauthLimiter, assertKnownProvider, async (req,
       });
       return res.redirect("/login.html?mfaRequired=1");
     }
-    res.cookie("pact_token", signToken(user), COOKIE_OPTS);
+    issueSession(req, res, user, true);
     return res.redirect("/dashboard.html");
   }
 
@@ -158,7 +152,7 @@ router.get("/:provider/callback", oauthLimiter, assertKnownProvider, async (req,
   // them to finish their profile. No SSN/EIN collected here; those stay
   // in the existing identity-verification flow.
   const newUser = createSocialOnlyUser({ provider, subject, email, emailVerified, displayName: name });
-  res.cookie("pact_token", signToken(newUser), COOKIE_OPTS);
+  issueSession(req, res, newUser, true);
   res.redirect("/complete-profile.html?newAccount=1");
 });
 
@@ -216,6 +210,36 @@ router.post("/complete-profile", requireAuth, (req, res) => {
   // only), so no new cookie is needed for this to take effect.
   const user = db.prepare("SELECT * FROM users WHERE id = ?").get(req.user.id);
   res.json({ ok: true, user: publicUser(user) });
+});
+
+// Settings > Security > Connected sign-in methods.
+router.get("/identities", requireAuth, (req, res) => {
+  res.json({ identities: listIdentitiesForUser(req.user.id) });
+});
+
+// Unlinking is a sensitive action by the brief's own rule, and a user may
+// only do it while another way into the account still exists (password
+// or a different linked provider) — canUnlink() is the single source of
+// truth for that, checked again here server-side regardless of what the
+// Settings UI already hid or disabled.
+router.delete("/identities/:provider", requireAuth, requireStepUp, (req, res) => {
+  const { provider } = req.params;
+  if (!PROVIDERS[provider]) return res.status(404).json({ error: "Unknown provider." });
+  if (!canUnlink(req.user.id, provider)) {
+    return res.status(400).json({
+      error: "You need another way to sign in (a password, or a different linked provider) before removing this one.",
+    });
+  }
+  unlinkIdentity(req.user.id, provider);
+  const user = db.prepare("SELECT email FROM users WHERE id = ?").get(req.user.id);
+  if (mailerConfigured()) {
+    sendMail({
+      to: user.email,
+      subject: "A sign-in method was removed from your Pact account",
+      text: `Your ${provider === "google" ? "Google" : "Microsoft"} sign-in was just unlinked from your Pact account. If this wasn't you, change your password immediately and contact support.`,
+    });
+  }
+  res.json({ ok: true });
 });
 
 module.exports = router;

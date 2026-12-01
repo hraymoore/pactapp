@@ -23,13 +23,25 @@ function verifyPassword(password, hash) {
   return bcrypt.compareSync(password, hash);
 }
 
+// The access token — short-lived on purpose (Phase 3 of the sign-in
+// overhaul): it's sent on every request, so a stolen one should be
+// worthless within minutes. Staying signed in for real now comes from
+// the refresh token in services/sessions.js, never from stretching this
+// one out again.
+const ACCESS_TOKEN_TTL = "15m";
 function signToken(user) {
-  return jwt.sign({ sub: user.id, email: user.email }, getSecret(), { expiresIn: "30d" });
+  return jwt.sign({ sub: user.id, email: user.email }, getSecret(), { expiresIn: ACCESS_TOKEN_TTL });
 }
+
+// ~60s tolerance everywhere tokens are verified, per the brief — matters
+// most here since the access token's whole life is only 15 minutes, so
+// clock drift between servers is proportionally a much bigger deal than
+// it ever was against the old 30-day token.
+const CLOCK_TOLERANCE_SECONDS = 60;
 
 function verifyToken(token) {
   try {
-    return jwt.verify(token, getSecret());
+    return jwt.verify(token, getSecret(), { clockTolerance: CLOCK_TOLERANCE_SECONDS });
   } catch (err) {
     return null;
   }
@@ -41,13 +53,13 @@ function verifyToken(token) {
 // without a purpose claim, so a challenge token can't be replayed as a real
 // session token even if it leaked.
 const MFA_CHALLENGE_PURPOSE = "mfa_challenge";
-function signMfaChallengeToken(user) {
-  return jwt.sign({ sub: user.id, purpose: MFA_CHALLENGE_PURPOSE }, getSecret(), { expiresIn: "5m" });
+function signMfaChallengeToken(user, extra = {}) {
+  return jwt.sign({ sub: user.id, purpose: MFA_CHALLENGE_PURPOSE, ...extra }, getSecret(), { expiresIn: "5m" });
 }
 
 function verifyMfaChallengeToken(token) {
   try {
-    const payload = jwt.verify(token, getSecret());
+    const payload = jwt.verify(token, getSecret(), { clockTolerance: CLOCK_TOLERANCE_SECONDS });
     return payload.purpose === MFA_CHALLENGE_PURPOSE ? payload : null;
   } catch (err) {
     return null;
@@ -66,7 +78,7 @@ function signArchiveDownloadToken(archiveItemId, userId) {
 
 function verifyArchiveDownloadToken(token) {
   try {
-    const payload = jwt.verify(token, getSecret());
+    const payload = jwt.verify(token, getSecret(), { clockTolerance: CLOCK_TOLERANCE_SECONDS });
     return payload.purpose === ARCHIVE_DOWNLOAD_PURPOSE ? payload : null;
   } catch (err) {
     return null;
@@ -84,7 +96,7 @@ function signOAuthTransitToken(payload) {
 
 function verifyOAuthTransitToken(token) {
   try {
-    const payload = jwt.verify(token, getSecret());
+    const payload = jwt.verify(token, getSecret(), { clockTolerance: CLOCK_TOLERANCE_SECONDS });
     return payload.purpose === OAUTH_TRANSIT_PURPOSE ? payload : null;
   } catch (err) {
     return null;
@@ -102,8 +114,27 @@ function signOAuthLinkToken(payload) {
 
 function verifyOAuthLinkToken(token) {
   try {
-    const payload = jwt.verify(token, getSecret());
+    const payload = jwt.verify(token, getSecret(), { clockTolerance: CLOCK_TOLERANCE_SECONDS });
     return payload.purpose === OAUTH_LINK_PURPOSE ? payload : null;
+  } catch (err) {
+    return null;
+  }
+}
+
+// Proves "re-authenticated within the last 10 minutes" for sensitive
+// actions (download all data, unlink a sign-in method, enable MFA, view
+// an unmasked SSN/EIN field, etc.) regardless of how old the underlying
+// session is — a stolen-but-still-valid refresh token shouldn't be
+// enough on its own for any of those. 10 minutes, per the brief.
+const STEP_UP_PURPOSE = "step_up";
+function signStepUpToken(userId) {
+  return jwt.sign({ sub: userId, purpose: STEP_UP_PURPOSE }, getSecret(), { expiresIn: "10m" });
+}
+
+function verifyStepUpToken(token) {
+  try {
+    const payload = jwt.verify(token, getSecret(), { clockTolerance: CLOCK_TOLERANCE_SECONDS });
+    return payload.purpose === STEP_UP_PURPOSE ? payload : null;
   } catch (err) {
     return null;
   }
@@ -135,4 +166,6 @@ module.exports = {
   verifyOAuthTransitToken,
   signOAuthLinkToken,
   verifyOAuthLinkToken,
+  signStepUpToken,
+  verifyStepUpToken,
 };

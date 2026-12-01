@@ -37,12 +37,12 @@ const PactAPI = {
     return data.user;
   },
 
-  async login({ email, password }) {
+  async login({ email, password, rememberMe }) {
     const r = await fetch("/api/auth/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       credentials: "include",
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ email, password, rememberMe }),
     });
     const data = await r.json();
     if (!r.ok) {
@@ -121,7 +121,30 @@ const PactAPI = {
   },
 };
 
-async function apiJson(url, options) {
+// Access tokens are short-lived on purpose now (15 min) — staying signed
+// in comes from the refresh token instead, so an expired access token on
+// an ordinary request is expected and recoverable, not an error. One
+// shared in-flight refresh promise means N requests hitting a 401 at
+// once trigger exactly one POST /api/auth/refresh, not N of them (which
+// would look exactly like the token-reuse attack the server watches for
+// and revoke every device over).
+let refreshInFlight = null;
+function refreshSession() {
+  if (!refreshInFlight) {
+    refreshInFlight = fetch("/api/auth/refresh", { method: "POST", credentials: "include" })
+      .then((r) => r.ok)
+      .catch(() => false)
+      .finally(() => { refreshInFlight = null; });
+  }
+  return refreshInFlight;
+}
+
+// Routes where a 401 is the expected, correct answer for "not signed
+// in" — never worth a refresh attempt, and retrying them would be either
+// pointless (refresh itself) or could double-submit a credential check.
+const NO_REFRESH_RETRY_PATHS = ["/api/auth/refresh", "/api/auth/login", "/api/auth/signup", "/api/auth/mfa/verify-login", "/api/auth/reactivate"];
+
+async function apiJson(url, options, _isRetry) {
   const r = await fetch(url, {
     credentials: "include",
     headers: { "Content-Type": "application/json" },
@@ -129,6 +152,18 @@ async function apiJson(url, options) {
   });
   let data = {};
   try { data = await r.json(); } catch (e) { /* no body */ }
+
+  if (r.status === 401 && !_isRetry && !NO_REFRESH_RETRY_PATHS.includes(url)) {
+    const wasLoggedIn = !!PactAPI._cache;
+    const refreshed = await refreshSession();
+    if (refreshed) return apiJson(url, options, true);
+    if (wasLoggedIn) {
+      PactAPI._cache = null;
+      window.location.href = "login.html?sessionExpired=1";
+      return new Promise(() => {}); // page is navigating away
+    }
+  }
+
   if (!r.ok) {
     const err = new Error(data.error || `Request failed (${r.status})`);
     err.status = r.status;

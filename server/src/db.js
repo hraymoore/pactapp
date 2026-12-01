@@ -863,6 +863,22 @@ CREATE TABLE IF NOT EXISTS sessions (
 );
 CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
 CREATE INDEX IF NOT EXISTS idx_sessions_family ON sessions(family_id);
+
+-- Append-only sign-in history for Settings > Security > Login activity —
+-- deliberately separate from the sessions table above, which is mutable
+-- session STATE (rotates, gets revoked) and answers "what can sign me
+-- out right now," not "what happened." A row is written once, on every
+-- successful login (password, MFA-completed, or OAuth), and never
+-- updated or deleted by anything else in this app.
+CREATE TABLE IF NOT EXISTS login_events (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  method TEXT NOT NULL,
+  device_name TEXT,
+  ip_hint TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_login_events_user ON login_events(user_id, created_at DESC);
 `);
 
 // contract_payment_terms.structure's CHECK constraint can't be widened

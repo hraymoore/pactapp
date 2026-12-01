@@ -2,7 +2,7 @@ const express = require("express");
 const router = express.Router();
 const rateLimit = require("express-rate-limit");
 const db = require("../db");
-const { signMfaChallengeToken, signOAuthTransitToken, verifyOAuthTransitToken, signOAuthLinkToken, verifyOAuthLinkToken } = require("../auth-utils");
+const { signMfaChallengeToken, signOAuthTransitToken, verifyOAuthTransitToken, signOAuthLinkToken, verifyOAuthLinkToken, verifyStepUpToken } = require("../auth-utils");
 const { mailerConfigured, sendMail } = require("../services/mailer");
 const { requireAuth, requireStepUp } = require("../middleware/auth");
 const { recordAcceptance, clientIp } = require("../services/terms");
@@ -64,14 +64,32 @@ function assertKnownProvider(req, res, next) {
 
 router.get("/:provider/start", oauthLimiter, assertKnownProvider, async (req, res) => {
   const { provider } = req.params;
-  if (!isProviderConfigured(provider)) {
+
+  // "Connect Google/Microsoft" from Settings while already signed in, as
+  // opposed to signing in with it. Requires the same step-up proof
+  // unlinking does, per the brief ("Linking and unlinking... requires
+  // re-authentication") — the Settings button always re-prompts for the
+  // password (+MFA) immediately before navigating here, so this cookie
+  // check should always already pass; it's checked again here as the
+  // real enforcement, never trusting the client alone.
+  const linkMode = req.query.mode === "link";
+  if (linkMode) {
+    if (!req.user) return res.redirect("/login.html");
+    if (!isProviderConfigured(provider)) return res.redirect("/dashboard.html#settings/settings-connections");
+    const stepUpToken = req.cookies && req.cookies.pact_step_up;
+    const stepUpPayload = stepUpToken && verifyStepUpToken(stepUpToken);
+    if (!stepUpPayload || stepUpPayload.sub !== req.user.id) {
+      return res.redirect("/dashboard.html#settings/settings-connections");
+    }
+  } else if (!isProviderConfigured(provider)) {
     return res.redirect("/login.html?oauthError=not_configured");
   }
+
   try {
     const { url, state, nonce, codeVerifier } = await buildAuthorizationRequest(provider, redirectUriFor(req, provider));
     res.cookie(
       "pact_oauth_transit",
-      signOAuthTransitToken({ provider, state, nonce, codeVerifier }),
+      signOAuthTransitToken({ provider, state, nonce, codeVerifier, linkMode, linkUserId: linkMode ? req.user.id : undefined }),
       TRANSIT_COOKIE_OPTS
     );
     res.redirect(url);
@@ -106,6 +124,24 @@ router.get("/:provider/callback", oauthLimiter, assertKnownProvider, async (req,
 
   const { subject, email, emailVerified, name } = claims;
 
+  if (transit.linkMode) {
+    const existingIdentity = findIdentity(provider, subject);
+    if (existingIdentity) {
+      const already = existingIdentity.user_id === transit.linkUserId ? "already" : "in_use";
+      return res.redirect(`/dashboard.html?linked=${already}#settings/settings-connections`);
+    }
+    linkIdentity({ userId: transit.linkUserId, provider, subject, email, emailVerified });
+    const linkedUser = db.prepare("SELECT email FROM users WHERE id = ?").get(transit.linkUserId);
+    if (linkedUser && mailerConfigured()) {
+      sendMail({
+        to: linkedUser.email,
+        subject: "A sign-in method was linked to your Pact account",
+        text: `A ${provider === "google" ? "Google" : "Microsoft"} account was just linked to your Pact profile. If this wasn't you, change your password immediately and contact support.`,
+      });
+    }
+    return res.redirect("/dashboard.html?linked=1#settings/settings-connections");
+  }
+
   // Outcome 1: known identity — sign in.
   const identity = findIdentity(provider, subject);
   if (identity) {
@@ -128,7 +164,7 @@ router.get("/:provider/callback", oauthLimiter, assertKnownProvider, async (req,
       });
       return res.redirect("/login.html?mfaRequired=1");
     }
-    issueSession(req, res, user, true);
+    issueSession(req, res, user, true, provider);
     return res.redirect("/dashboard.html");
   }
 
@@ -152,7 +188,7 @@ router.get("/:provider/callback", oauthLimiter, assertKnownProvider, async (req,
   // them to finish their profile. No SSN/EIN collected here; those stay
   // in the existing identity-verification flow.
   const newUser = createSocialOnlyUser({ provider, subject, email, emailVerified, displayName: name });
-  issueSession(req, res, newUser, true);
+  issueSession(req, res, newUser, true, provider);
   res.redirect("/complete-profile.html?newAccount=1");
 });
 
@@ -225,6 +261,8 @@ router.get("/identities", requireAuth, (req, res) => {
 router.delete("/identities/:provider", requireAuth, requireStepUp, (req, res) => {
   const { provider } = req.params;
   if (!PROVIDERS[provider]) return res.status(404).json({ error: "Unknown provider." });
+  const linked = listIdentitiesForUser(req.user.id).some((i) => i.provider === provider);
+  if (!linked) return res.status(404).json({ error: "That sign-in method isn't connected." });
   if (!canUnlink(req.user.id, provider)) {
     return res.status(400).json({
       error: "You need another way to sign in (a password, or a different linked provider) before removing this one.",

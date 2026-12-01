@@ -357,6 +357,26 @@
         <p id="identityNote" style="margin-top:14px;font-size:0.82rem;color:var(--silver);"></p>
       </div>
 
+      <div class="card" style="margin-top:24px;" id="settings-connections">
+        <h3>Connected Sign-In Methods</h3>
+        <p style="font-size:0.85rem;color:var(--silver);">Sign in to Pact with Google or Microsoft instead of (or in addition to) your password.</p>
+        <div id="connectionsList"></div>
+        <p id="connectionsNote" style="margin-top:14px;font-size:0.82rem;"></p>
+      </div>
+
+      <div class="card" style="margin-top:24px;" id="settings-devices">
+        <h3>Active Devices</h3>
+        <p style="font-size:0.85rem;color:var(--silver);">Everywhere you're currently signed in to Pact.</p>
+        <div id="devicesList"></div>
+        <button class="btn btn-ghost-dark btn-sm" id="signOutEverywhereBtn" style="margin-top:14px;border-color:var(--ruby);color:var(--ruby-bright);">Sign Out Everywhere</button>
+      </div>
+
+      <div class="card" style="margin-top:24px;" id="settings-login-activity">
+        <h3>Login Activity</h3>
+        <p style="font-size:0.85rem;color:var(--silver);">Your most recent sign-ins to Pact.</p>
+        <div id="loginActivityList"></div>
+      </div>
+
       <div class="card" style="margin-top:24px;" id="settings-password">
         <h3>Password</h3>
         <p id="tempPasswordBanner" style="display:none;color:var(--ruby-bright);font-size:0.85rem;">You're signed in with a temporary password. Set a permanent one below.</p>
@@ -2384,6 +2404,156 @@
     });
   }
 
+  // Prompts for password (+ MFA code if enabled) and exchanges them for a
+  // short-lived step-up cookie the server checks on sensitive actions.
+  // Plain prompt()/alert() to match this page's existing level of polish
+  // for less-traveled settings flows (see renderBizMembers' role-change
+  // handler) — a nicer modal is a good follow-up, not required for this
+  // to work correctly.
+  async function ensureStepUp() {
+    const password = prompt("Please re-enter your password to continue:");
+    if (!password) return false;
+    const body = { password };
+    let res = await fetch("/api/auth/step-up", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify(body) });
+    let data = await res.json().catch(() => ({}));
+    if (res.status === 400 && data.mfaRequired) {
+      const code = prompt("Enter your two-factor authentication code:");
+      if (!code) return false;
+      body.code = code;
+      res = await fetch("/api/auth/step-up", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify(body) });
+      data = await res.json().catch(() => ({}));
+    }
+    if (!res.ok) {
+      alert(data.error || "Could not verify your identity.");
+      return false;
+    }
+    return true;
+  }
+
+  // Runs `action` (an apiJson(...) call); if the server says step-up is
+  // needed, prompts for it once and retries exactly once — never loops.
+  async function withStepUp(action) {
+    try {
+      return await action();
+    } catch (err) {
+      if (err.status === 403 && err.payload && err.payload.stepUpRequired) {
+        const ok = await ensureStepUp();
+        if (!ok) return null;
+        return await action();
+      }
+      throw err;
+    }
+  }
+
+  async function setupSecurityExtras() {
+    await renderConnections();
+    await renderDevices();
+    await renderLoginActivity();
+
+    document.getElementById("signOutEverywhereBtn").addEventListener("click", async () => {
+      if (!confirm("Sign out of every device, including this one? You'll need to log in again.")) return;
+      try {
+        const result = await withStepUp(() => apiJson("/api/auth/sessions/revoke-all", { method: "POST" }));
+        if (result) window.location.href = "login.html";
+      } catch (err) {
+        alert(err.message);
+      }
+    });
+
+    const linkedParam = new URLSearchParams(window.location.search).get("linked");
+    if (linkedParam) {
+      const note = document.getElementById("connectionsNote");
+      note.textContent =
+        linkedParam === "1" ? "Connected." :
+        linkedParam === "already" ? "That account is already connected." :
+        "That sign-in is already linked to a different Pact profile.";
+      note.style.color = linkedParam === "in_use" ? "var(--ruby-bright)" : "var(--emerald-bright)";
+      const url = new URL(window.location.href);
+      url.searchParams.delete("linked");
+      history.replaceState(null, "", url.pathname + url.search + url.hash);
+    }
+  }
+
+  async function renderConnections() {
+    const wrap = document.getElementById("connectionsList");
+    const { identities } = await apiJson("/api/auth/oauth/identities");
+    const linked = { google: identities.find((i) => i.provider === "google"), microsoft: identities.find((i) => i.provider === "microsoft") };
+    wrap.innerHTML = "";
+    [["google", "Google"], ["microsoft", "Microsoft"]].forEach(([key, label]) => {
+      const info = linked[key];
+      const row = document.createElement("div");
+      row.style.cssText = "display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border-dark);";
+      row.innerHTML = `
+        <span style="font-size:0.9rem;">${label}${info ? ` <span style="color:var(--emerald-bright);font-size:0.8rem;">— connected${info.email_at_link ? " as " + escapeHtmlBiz(info.email_at_link) : ""}</span>` : ""}</span>
+        <button class="btn btn-ghost-dark btn-sm" data-connection="${key}">${info ? "Disconnect" : "Connect"}</button>`;
+      wrap.appendChild(row);
+    });
+    wrap.querySelectorAll("[data-connection]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const provider = btn.dataset.connection;
+        if (linked[provider]) {
+          if (!confirm(`Disconnect ${provider === "google" ? "Google" : "Microsoft"} sign-in?`)) return;
+          try {
+            const result = await withStepUp(() => apiJson(`/api/auth/oauth/identities/${provider}`, { method: "DELETE" }));
+            if (result) await renderConnections();
+          } catch (err) {
+            alert(err.message);
+          }
+        } else {
+          const ok = await ensureStepUp();
+          if (ok) window.location.href = `/api/auth/oauth/${provider}/start?mode=link`;
+        }
+      });
+    });
+  }
+
+  async function renderDevices() {
+    const wrap = document.getElementById("devicesList");
+    const { sessions } = await apiJson("/api/auth/sessions");
+    wrap.innerHTML = "";
+    sessions.forEach((s) => {
+      const row = document.createElement("div");
+      row.style.cssText = "display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border-dark);";
+      row.innerHTML = `
+        <span style="font-size:0.9rem;">${escapeHtmlBiz(s.deviceName || "Unknown device")}${s.isCurrent ? ' <span class="mini-tag">This device</span>' : ""}<br><span style="font-size:0.78rem;color:var(--silver);">Last used ${new Date(s.lastUsedAt + "Z").toLocaleString()}</span></span>
+        ${s.isCurrent ? "" : `<button class="btn btn-ghost-dark btn-sm" data-revoke-session="${s.id}">Sign Out</button>`}`;
+      wrap.appendChild(row);
+    });
+    wrap.querySelectorAll("[data-revoke-session]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        try {
+          const result = await withStepUp(() => apiJson(`/api/auth/sessions/${btn.dataset.revokeSession}`, { method: "DELETE" }));
+          if (result) await renderDevices();
+        } catch (err) {
+          alert(err.message);
+        }
+      });
+    });
+  }
+
+  const LOGIN_METHOD_LABELS = {
+    password: "Signed in with password",
+    mfa: "Signed in with two-factor authentication",
+    google: "Signed in with Google",
+    microsoft: "Signed in with Microsoft",
+    signup: "Created account",
+    reactivate: "Reactivated account",
+    password_change: "Changed password",
+    sign_out_everywhere: "Signed out of other devices",
+  };
+
+  async function renderLoginActivity() {
+    const wrap = document.getElementById("loginActivityList");
+    const { events } = await apiJson("/api/auth/login-events");
+    wrap.innerHTML = events.length ? "" : '<p style="font-size:0.85rem;color:var(--silver);">No activity yet.</p>';
+    events.forEach((e) => {
+      const row = document.createElement("div");
+      row.style.cssText = "padding:8px 0;border-bottom:1px solid var(--border-dark);font-size:0.85rem;";
+      row.innerHTML = `${LOGIN_METHOD_LABELS[e.method] || e.method} <span style="color:var(--silver);">— ${escapeHtmlBiz(e.deviceName || "")} — ${new Date(e.createdAt + "Z").toLocaleString()}</span>`;
+      wrap.appendChild(row);
+    });
+  }
+
   function setupCloseAccount() {
     document.getElementById("closeAccountBtn").addEventListener("click", async () => {
       const password = document.getElementById("closeAccountPassword").value;
@@ -2782,7 +2952,15 @@
       btn.disabled = true;
       btn.textContent = "Preparing…";
       try {
-        const r = await fetch("/api/auth/export", { credentials: "include" });
+        let r = await fetch("/api/auth/export", { credentials: "include" });
+        if (r.status === 403) {
+          const data = await r.json().catch(() => ({}));
+          if (data.stepUpRequired) {
+            const ok = await ensureStepUp();
+            if (!ok) { btn.disabled = false; btn.textContent = "Download My Data"; return; }
+            r = await fetch("/api/auth/export", { credentials: "include" });
+          }
+        }
         if (!r.ok) throw new Error("Could not prepare your data export.");
         const blob = await r.blob();
         const url = URL.createObjectURL(blob);
@@ -2831,6 +3009,7 @@
     await setupPayouts();
     setupPasswordChange();
     await setupMfa();
+    await setupSecurityExtras();
     setupCloseAccount();
 
     const openId = new URLSearchParams(window.location.search).get("contract");

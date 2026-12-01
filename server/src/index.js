@@ -27,6 +27,7 @@ app.use(cookieParser());
 app.use(attachUser);
 
 app.use("/api/auth", require("./routes/auth"));
+app.use("/api/auth/oauth", require("./routes/oauth"));
 app.use("/api/templates", require("./routes/templates"));
 app.use("/api/reference-forms", require("./routes/reference-forms"));
 app.use("/api/packets", require("./routes/packets"));

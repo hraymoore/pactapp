@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Complete Your Profile — Pact</title>
+<meta name="description" content="Finish setting up your Pact profile.">
+<link rel="canonical" href="https://www.pactappstore.com/complete-profile.html">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b0c0f">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="/static/brand/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="/static/brand/favicon.ico?v=2" sizes="any">
+<link rel="icon" href="/static/brand/favicon-32.png?v=2" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/static/brand/apple-touch-icon.png?v=2">
+<link rel="stylesheet" href="css/style.css?v=5">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="wrap">
+    <a href="index.html" class="brand"><img src="/static/brand/pact-logo.svg?v=2" alt="Pact" width="34" height="34"> Pact</a>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="templates.html">Templates</a>
+      <div class="nav-dropdown">
+        <button class="nav-dropdown-toggle" type="button">More <span class="nav-dropdown-caret">&#9662;</span></button>
+        <div class="nav-dropdown-menu">
+          <a href="forms.html">Forms</a>
+          <a href="packets.html">Packets</a>
+          <a href="quotes.html">Quotes</a>
+          <a href="intake-forms.html">Intake Forms</a>
+          <a href="document-requests.html">Requests</a>
+          <a href="calendar.html">Calendar</a>
+          <a href="contractor-payments.html">Payment Tracker</a>
+          <a href="wishlist.html">Suggestions</a>
+          <a href="features.html">Security &amp; AI</a>
+        </div>
+      </div>
+      <a href="pricing.html">Pricing</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+    </div>
+    <div class="nav-actions">
+      <div data-auth="out" style="display:flex;gap:12px;">
+        <a href="login.html" class="btn btn-ghost-dark btn-sm">Log In</a>
+        <a href="signup.html" class="btn btn-gold btn-sm">Create Profile</a>
+      </div>
+      <div data-auth="in" style="display:none;align-items:center;gap:12px;">
+        <span class="tier-pill" data-user-tier>Starter</span>
+        <a href="dashboard.html" class="avatar" data-user-avatar>P</a>
+      </div>
+    </div>
+    <button class="nav-toggle" aria-label="Menu">&#9776;</button>
+  </div>
+</nav>
+
+<div class="auth-shell">
+  <div class="auth-card">
+    <div class="eyebrow" style="justify-content:center;display:flex;">Almost there</div>
+    <h2 class="center">Complete your profile</h2>
+    <p class="center" style="font-size:0.9rem;">Just a couple of things before you're all set.</p>
+
+    <div id="formAlert" class="alert alert-ruby"></div>
+
+    <form id="completeProfileForm">
+      <div class="field">
+        <label>Account type</label>
+        <div class="tag-row" style="gap:8px;">
+          <button type="button" class="chip active" id="typePersonalBtn">Personal</button>
+          <button type="button" class="chip" id="typeBusinessBtn">Business</button>
+        </div>
+        <p style="font-size:0.78rem;color:var(--silver);margin-top:6px;">You can set up a shared Business directory later from Settings — this just labels your profile for now.</p>
+      </div>
+      <div class="field">
+        <label for="displayName">Name to be called</label>
+        <input id="displayName" type="text" placeholder="e.g. Jordan A.">
+        <p style="font-size:0.78rem;color:var(--silver);margin-top:6px;">This is what others you do business with see — it can differ from your legal name. Your legal name is collected separately when you verify your identity.</p>
+      </div>
+      <div class="field" style="display:flex;gap:10px;align-items:flex-start;">
+        <input id="termsCheckbox" type="checkbox" required style="width:auto;margin-top:3px;">
+        <label for="termsCheckbox" style="margin:0;font-family:var(--font-body);letter-spacing:0;text-transform:none;font-weight:400;">I have read and agree to Pact's <a href="terms.html" target="_blank" rel="noopener" style="color:var(--gold-bright);">Terms of Service</a>, <a href="privacy.html" target="_blank" rel="noopener" style="color:var(--gold-bright);">Privacy Policy</a>, and <a href="esignature-disclosure.html" target="_blank" rel="noopener" style="color:var(--gold-bright);">e-Signature Disclosure</a>.</label>
+      </div>
+      <button type="submit" class="btn btn-gold btn-block" id="submitBtn" disabled>Finish Setting Up</button>
+    </form>
+  </div>
+</div>
+
+<script src="js/mobile-menu.js"></script>
+<script src="js/app.js"></script>
+<script>
+  (async () => {
+    const user = await PactAPI.me();
+    if (!user) { window.location.href = "login.html"; return; }
+    const nameInput = document.getElementById("displayName");
+    if (user.name && user.name !== "Pact User") nameInput.value = user.name;
+  })();
+
+  let accountType = "personal";
+  const typePersonalBtn = document.getElementById("typePersonalBtn");
+  const typeBusinessBtn = document.getElementById("typeBusinessBtn");
+  typePersonalBtn.addEventListener("click", () => {
+    accountType = "personal";
+    typePersonalBtn.classList.add("active");
+    typeBusinessBtn.classList.remove("active");
+  });
+  typeBusinessBtn.addEventListener("click", () => {
+    accountType = "business";
+    typeBusinessBtn.classList.add("active");
+    typePersonalBtn.classList.remove("active");
+  });
+
+  const termsCheckbox = document.getElementById("termsCheckbox");
+  const submitBtn = document.getElementById("submitBtn");
+  termsCheckbox.addEventListener("change", () => { submitBtn.disabled = !termsCheckbox.checked; });
+
+  const alertBox = document.getElementById("formAlert");
+  document.getElementById("completeProfileForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    alertBox.classList.remove("show");
+    const displayName = document.getElementById("displayName").value.trim();
+    if (!displayName) {
+      alertBox.textContent = "A name to be called is required.";
+      alertBox.classList.add("show");
+      return;
+    }
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Saving…";
+    try {
+      await apiJson("/api/auth/oauth/complete-profile", {
+        method: "POST",
+        body: JSON.stringify({ accountType, displayName, termsAccepted: termsCheckbox.checked }),
+      });
+      window.location.href = "dashboard.html";
+    } catch (err) {
+      alertBox.textContent = err.message;
+      alertBox.classList.add("show");
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Finish Setting Up";
+    }
+  });
+</script>
+</body>
+</html>

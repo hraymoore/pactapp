@@ -1,5 +1,5 @@
 const db = require("../db");
-const { verifyToken } = require("../auth-utils");
+const { verifyToken, verifyStepUpToken } = require("../auth-utils");
 
 function attachUser(req, res, next) {
   const token = req.cookies && req.cookies.pact_token;
@@ -57,4 +57,22 @@ function requireTier(tiers) {
   };
 }
 
-module.exports = { attachUser, requireAuth, requireTier };
+// Guards the handful of actions the brief says must ALWAYS re-prove
+// identity regardless of session age (download all data, unlink a sign-
+// in method, enable MFA, view an unmasked SSN/EIN field, ...). Looks for
+// a pact_step_up cookie minted by POST /api/auth/step-up within the last
+// 10 minutes, and checks it's for THIS user — one user's step-up proof
+// can't be reused for another's request even if cookies got confused.
+// Routes that already inline a fresh password check of their own
+// (change-password, close account, MFA disable) don't need this too —
+// that inline check already satisfies the same requirement.
+function requireStepUp(req, res, next) {
+  const token = req.cookies && req.cookies.pact_step_up;
+  const payload = token && verifyStepUpToken(token);
+  if (!payload || !req.user || payload.sub !== req.user.id) {
+    return res.status(403).json({ error: "Please re-enter your password to continue.", stepUpRequired: true });
+  }
+  next();
+}
+
+module.exports = { attachUser, requireAuth, requireTier, requireStepUp };

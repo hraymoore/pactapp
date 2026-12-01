@@ -25,6 +25,7 @@ const {
   revokeAllForUser,
   revokeByIdForUser,
   listActiveSessions,
+  listLoginEvents,
   findSessionFamilyByRefreshToken,
   ACCESS_COOKIE_OPTS,
   refreshCookieOpts,
@@ -156,7 +157,7 @@ router.post("/signup", (req, res) => {
   recordAcceptance({ userId, ipAddress: clientIp(req), acceptanceMethod: "checkbox_signup" });
 
   const user = db.prepare("SELECT * FROM users WHERE id = ?").get(userId);
-  issueSession(req, res, user, true);
+  issueSession(req, res, user, true, "signup");
   res.status(201).json({ user: publicUser(user) });
 });
 
@@ -211,7 +212,7 @@ router.post("/login", (req, res) => {
     return res.json({ mfaRequired: true, challengeToken: signMfaChallengeToken(refreshed, { rememberMe: remember }) });
   }
 
-  issueSession(req, res, refreshed, remember);
+  issueSession(req, res, refreshed, remember, "password");
   res.json({ user: publicUser(refreshed) });
 });
 
@@ -243,7 +244,7 @@ router.post("/mfa/verify-login", (req, res) => {
   if (!result.ok) {
     return res.status(401).json({ error: "Invalid verification code." });
   }
-  issueSession(req, res, row, payload.rememberMe !== false);
+  issueSession(req, res, row, payload.rememberMe !== false, "mfa");
   res.json({ user: publicUser(row) });
 });
 
@@ -269,7 +270,7 @@ router.post("/reactivate", (req, res) => {
   }
   db.prepare("UPDATE users SET account_status = 'active', closed_at = NULL, closed_by = NULL WHERE id = ?").run(row.id);
   const refreshed = db.prepare("SELECT * FROM users WHERE id = ?").get(row.id);
-  issueSession(req, res, refreshed, true);
+  issueSession(req, res, refreshed, true, "reactivate");
   res.json({ user: publicUser(refreshed) });
 });
 
@@ -341,7 +342,7 @@ router.post("/change-password", requireAuth, (req, res) => {
   // useful anywhere else. The device making the change gets a fresh
   // session of its own right after, so it isn't signed out of itself.
   revokeAllForUser(row.id, "password_change");
-  issueSession(req, res, refreshed, true);
+  issueSession(req, res, refreshed, true, "password_change");
   res.json({ user: publicUser(refreshed) });
 });
 
@@ -541,6 +542,17 @@ router.delete("/sessions/:id", requireAuth, requireStepUp, (req, res) => {
   res.json({ ok: true });
 });
 
+// Settings > Security > Login activity — read-only history, separate
+// from the live Active Devices list above.
+router.get("/login-events", requireAuth, (req, res) => {
+  const events = listLoginEvents(req.user.id).map((e) => ({
+    method: e.method,
+    deviceName: e.device_name,
+    createdAt: e.created_at,
+  }));
+  res.json({ events });
+});
+
 // "Sign out everywhere" — keeps the device making the request signed in
 // (it just issued a fresh session for itself) and revokes every other
 // one. Step-up required: this is exactly the kind of action someone
@@ -549,7 +561,7 @@ router.delete("/sessions/:id", requireAuth, requireStepUp, (req, res) => {
 router.post("/sessions/revoke-all", requireAuth, requireStepUp, (req, res) => {
   const user = db.prepare("SELECT * FROM users WHERE id = ?").get(req.user.id);
   revokeAllForUser(user.id, "sign_out_everywhere");
-  issueSession(req, res, user, true);
+  issueSession(req, res, user, true, "sign_out_everywhere");
   res.json({ ok: true });
 });
 

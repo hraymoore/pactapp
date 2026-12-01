@@ -114,7 +114,10 @@
           "children": [
             { "id": "settings-password", "label": "Password", "href": "dashboard.html#settings/settings-password", "icon": null, "requiresLogin": true, "children": [] },
             { "id": "settings-mfa", "label": "Two-Factor Authentication", "href": "dashboard.html#settings/settings-mfa", "icon": null, "requiresLogin": true, "children": [] },
-            { "id": "settings-identity", "label": "Identity Verification", "href": "dashboard.html#settings/settings-identity", "icon": null, "requiresLogin": true, "children": [] }
+            { "id": "settings-identity", "label": "Identity Verification", "href": "dashboard.html#settings/settings-identity", "icon": null, "requiresLogin": true, "children": [] },
+            { "id": "settings-connections", "label": "Connected sign-in methods", "href": "dashboard.html#settings/settings-connections", "icon": null, "requiresLogin": true, "children": [] },
+            { "id": "settings-devices", "label": "Active devices", "href": "dashboard.html#settings/settings-devices", "icon": null, "requiresLogin": true, "children": [] },
+            { "id": "settings-login-activity", "label": "Login activity", "href": "dashboard.html#settings/settings-login-activity", "icon": null, "requiresLogin": true, "children": [] }
           ]
         },
         {

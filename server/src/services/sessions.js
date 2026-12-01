@@ -91,7 +91,7 @@ function createSession(userId, req) {
     ipHint,
     userAgent
   );
-  return { refreshToken, familyId };
+  return { refreshToken, familyId, deviceName, ipHint };
 }
 
 const REUSE = "reuse"; // a revoked token was presented again — the real attack signal
@@ -203,15 +203,34 @@ function findSessionFamilyByRefreshToken(rawToken) {
 
 // The one place every login-issuing route calls to actually log someone
 // in: signs the short-lived access JWT, opens a new refresh-token
-// session family, and sets both cookies. `rememberMe` defaults true for
-// flows the brief doesn't give an explicit checkbox to (signup, OAuth,
-// reactivate) — only the password login form exposes "Keep me signed
-// in" and can pass false for a browser-session-only cookie.
-function issueSession(req, res, user, rememberMe = true) {
+// session family, sets both cookies, and records the sign-in to the
+// Login Activity log. `rememberMe` defaults true for flows the brief
+// doesn't give an explicit checkbox to (signup, OAuth, reactivate) —
+// only the password login form exposes "Keep me signed in" and can
+// pass false for a browser-session-only cookie. `method` is a short
+// label for the activity log ("password", "mfa", "google",
+// "microsoft", "reactivate") — purely descriptive, carries no authority.
+function issueSession(req, res, user, rememberMe = true, method = "password") {
   res.cookie("pact_token", signToken(user), ACCESS_COOKIE_OPTS);
-  const { refreshToken, familyId } = createSession(user.id, req);
+  const { refreshToken, familyId, deviceName, ipHint } = createSession(user.id, req);
   res.cookie("pact_refresh", refreshToken, refreshCookieOpts(rememberMe));
+  db.prepare("INSERT INTO login_events (user_id, method, device_name, ip_hint) VALUES (?, ?, ?, ?)").run(
+    user.id,
+    method,
+    deviceName,
+    ipHint
+  );
   return familyId;
+}
+
+function listLoginEvents(userId, limit = 25) {
+  // id DESC as a tiebreaker: created_at only has second resolution, and
+  // a fast burst of activity (e.g. signup immediately followed by a
+  // login) can land in the same second, which `ORDER BY created_at`
+  // alone wouldn't order consistently.
+  return db
+    .prepare("SELECT method, device_name, ip_hint, created_at FROM login_events WHERE user_id = ? ORDER BY created_at DESC, id DESC LIMIT ?")
+    .all(userId, limit);
 }
 
 function clearSessionCookies(res) {
@@ -230,6 +249,7 @@ module.exports = {
   revokeAllForUser,
   revokeByIdForUser,
   listActiveSessions,
+  listLoginEvents,
   findSessionFamilyByRefreshToken,
   REUSE,
   EXPIRED,

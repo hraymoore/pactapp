@@ -302,9 +302,8 @@ function reactivateMember({ organizationId, targetUserId, actingUserId }) {
 }
 
 // What an Owner/Admin sees before removing someone — "what they own,"
-// with options to transfer or revoke. webhookEndpoints stays 0 until
-// Phase 4 adds that table; api_keys/oauth_apps are real counts as of
-// Phase 3.
+// with options to transfer or revoke. api_keys/oauth_apps/webhook
+// endpoints are all real counts as of Phase 3/4.
 function offboardingPreview({ organizationId, targetUserId }) {
   const ownedContracts = db
     .prepare(`SELECT COUNT(*) as n FROM contracts WHERE organization_id = ? AND owner_id = ?`)
@@ -315,10 +314,13 @@ function offboardingPreview({ organizationId, targetUserId }) {
   const oauthApps = db
     .prepare(`SELECT COUNT(*) as n FROM oauth_apps WHERE organization_id = ? AND created_by_user_id = ? AND revoked_at IS NULL`)
     .get(organizationId, targetUserId).n;
+  const webhookEndpoints = db
+    .prepare(`SELECT COUNT(*) as n FROM webhook_endpoints WHERE organization_id = ? AND created_by_user_id = ?`)
+    .get(organizationId, targetUserId).n;
   return {
     ownedContracts,
     apiKeys,
-    webhookEndpoints: 0,
+    webhookEndpoints,
     oauthApps,
   };
 }
@@ -329,10 +331,14 @@ function offboardingPreview({ organizationId, targetUserId }) {
 // left — same "nothing about a contract's content changes when an
 // account closes" principle already used for closed user accounts).
 // transferToUserId is accepted for a future "hand these off instead of
-// killing them" option but not implemented yet — every key/app the
-// removed member created is simply revoked, a safe default since an
-// org that actually wants to keep using one can always mint a fresh
-// one under the new owner. webhooksRevoked stays 0 until Phase 4.
+// killing them" option but not implemented yet — every key/app/
+// endpoint the removed member created is simply revoked/deleted, a
+// safe default since an org that actually wants to keep using one can
+// always mint a fresh one under the new owner. Deliberately queries
+// webhook_endpoints directly by SQL rather than importing
+// services/webhooks.js's own delete helper — that module already
+// requires THIS one (for isEnterpriseOrg/logOrgAudit), so importing it
+// back here would be a circular require.
 function revokeDeveloperAssetsForMember({ organizationId, targetUserId, transferToUserId }) {
   const keys = db.prepare(`UPDATE api_keys SET revoked_at = datetime('now') WHERE organization_id = ? AND created_by_user_id = ? AND revoked_at IS NULL`).run(organizationId, targetUserId);
   const apps = db.prepare(`SELECT id FROM oauth_apps WHERE organization_id = ? AND created_by_user_id = ? AND revoked_at IS NULL`).all(organizationId, targetUserId);
@@ -340,7 +346,8 @@ function revokeDeveloperAssetsForMember({ organizationId, targetUserId, transfer
     db.prepare(`UPDATE oauth_apps SET revoked_at = datetime('now') WHERE id = ?`).run(app.id);
     db.prepare(`UPDATE oauth_refresh_tokens SET revoked_at = datetime('now'), revoked_reason = 'app_revoked' WHERE oauth_app_id = ? AND revoked_at IS NULL`).run(app.id);
   }
-  return { apiKeysRevoked: keys.changes, webhooksRevoked: 0, oauthAppsHandled: apps.length };
+  const webhooks = db.prepare(`DELETE FROM webhook_endpoints WHERE organization_id = ? AND created_by_user_id = ?`).run(organizationId, targetUserId);
+  return { apiKeysRevoked: keys.changes, webhooksRevoked: webhooks.changes, oauthAppsHandled: apps.length };
 }
 
 function removeMember({ organizationId, targetUserId, actingUserId, transferAssetsToUserId }) {

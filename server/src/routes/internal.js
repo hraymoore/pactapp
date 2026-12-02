@@ -59,4 +59,11 @@ router.post("/run-ownership-transfers", requireInternalSecret, (req, res) => {
   res.json({ ok: true, ...run() });
 });
 
+// Async like run-recurring-billing above — each due delivery is a real
+// network call to a third party.
+router.post("/run-webhook-deliveries", requireInternalSecret, async (req, res) => {
+  const { run } = require("../../scripts/send-webhook-deliveries");
+  res.json({ ok: true, ...(await run()) });
+});
+
 module.exports = router;

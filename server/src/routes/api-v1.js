@@ -26,6 +26,7 @@ const { contentHash, createContractFromTemplate } = require("../services/contrac
 const { logAudit } = require("../services/signing");
 const { snapshotVersion, listVersions } = require("../services/versions");
 const { snapshotTemplateVersion, listTemplateVersions } = require("../services/template-versions");
+const { enqueueEvent } = require("../services/webhooks");
 const { hasConsented: hasEsignConsent } = require("../services/esign-consent");
 const { businessPartyLabel } = require("../services/organizations");
 const { renderContractPdf } = require("../services/pdf");
@@ -184,8 +185,8 @@ router.post(
       state: state || null,
       organizationId: req.apiAuth.organizationId,
       sourceNote: `Contract "${name.trim()}" created via the API.`,
+      isTest: req.apiAuth.environment === "test",
     });
-    db.prepare(`UPDATE contracts SET is_test = ? WHERE id = ?`).run(req.apiAuth.environment === "test" ? 1 : 0, contractId);
 
     if (counterparty && counterparty.name && counterparty.email) {
       const token = crypto.randomBytes(24).toString("hex");
@@ -231,6 +232,7 @@ router.patch("/contracts/:id", requireApiKey("contracts:write"), writeLimiter, (
   );
   logAudit(contract.id, { name: "API", email: "api" }, "edited", "Draft edited via the API.");
   const updated = db.prepare(`SELECT * FROM contracts WHERE id = ?`).get(contract.id);
+  enqueueEvent(req.apiAuth.organizationId, "contract.updated", publicContract(updated), { isTest: req.apiAuth.environment === "test" });
   res.setHeader("ETag", computeEtag(updated));
   res.json({ data: publicContract(updated) });
 });
@@ -266,6 +268,7 @@ router.post(
     db.prepare(`UPDATE contracts SET status = 'pending', updated_at = datetime('now') WHERE id = ?`).run(contract.id);
     logAudit(contract.id, { name: "API", email: "api" }, "sent", `Sent to ${party.name} <${party.email}> for signature via the API.`);
     const updated = db.prepare(`SELECT * FROM contracts WHERE id = ?`).get(contract.id);
+    enqueueEvent(req.apiAuth.organizationId, "contract.sent", publicContract(updated), { isTest: req.apiAuth.environment === "test" });
     res.json({ data: publicContract(updated) });
   })
 );
@@ -336,6 +339,7 @@ router.post(
       )
       .run(String(name).trim(), String(genre).trim(), String(description).trim(), String(body), req.apiAuth.organizationId, req.apiAuth.environment === "test" ? 1 : 0);
     const template = db.prepare(`SELECT * FROM templates WHERE id = ?`).get(info.lastInsertRowid);
+    enqueueEvent(req.apiAuth.organizationId, "template.created", publicTemplate(template), { isTest: req.apiAuth.environment === "test" });
     res.status(201).json({ data: publicTemplate(template) });
   })
 );
@@ -368,6 +372,7 @@ router.patch("/templates/:id", requireApiKey("templates:write"), writeLimiter, (
     `UPDATE templates SET name = COALESCE(?, name), description = COALESCE(?, description), body = COALESCE(?, body), api_version = api_version + 1 WHERE id = ?`
   ).run(name ? String(name).trim() : null, description ? String(description).trim() : null, body !== undefined ? String(body) : null, template.id);
   const updated = db.prepare(`SELECT * FROM templates WHERE id = ?`).get(template.id);
+  enqueueEvent(req.apiAuth.organizationId, "template.updated", publicTemplate(updated), { isTest: req.apiAuth.environment === "test" });
   res.setHeader("ETag", computeEtag({ id: updated.id, updated_at: `${updated.api_version}` }));
   res.json({ data: publicTemplate(updated) });
 });

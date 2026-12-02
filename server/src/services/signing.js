@@ -1,4 +1,5 @@
 const db = require("../db");
+const { enqueueEvent } = require("./webhooks");
 
 function logAudit(contractId, actor, action, detail) {
   db.prepare(
@@ -69,6 +70,24 @@ function applySignature({ partyId, typedSignature, ip }) {
       "fully_executed",
       "Contract signed by all parties and locked. Every change from this point on is a time-stamped amendment."
     );
+    // Fires regardless of whether the contract was created via the
+    // dashboard or the API — this is the one chokepoint both signing
+    // paths (public token-based and authenticated in-app) share, so
+    // it's also the one place "notify me when a contract is signed"
+    // can be wired without touching either caller.
+    const contract = db.prepare("SELECT * FROM contracts WHERE id = ?").get(party.contract_id);
+    if (contract.organization_id) {
+      enqueueEvent(contract.organization_id, "contract.signed", {
+        id: contract.id,
+        name: contract.name,
+        status: contract.status,
+        genre: contract.genre,
+        state: contract.state,
+        template_id: contract.template_id,
+        organization_id: contract.organization_id,
+        locked_at: contract.locked_at,
+      }, { isTest: !!contract.is_test });
+    }
   }
 
   return { allSigned };

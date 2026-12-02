@@ -1085,6 +1085,59 @@ CREATE TABLE IF NOT EXISTS oauth_refresh_tokens (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS idx_oauth_refresh_family ON oauth_refresh_tokens(family_id);
+
+-- Enterprise API brief, Phase 4. Unlike api_keys/oauth_apps' secrets
+-- (bearer credentials we only ever need to COMPARE, so a hash is
+-- enough), a webhook's signing secret is used by US to HMAC-sign every
+-- outgoing delivery — it must be recoverable, so it's stored encrypted
+-- (services/webhook-crypto.js's AES-256-GCM), never as a hash.
+-- previous_signing_secret_encrypted/previous_secret_expires_at support
+-- "secret rotation with 24h overlap": for that window, deliveries are
+-- signed with BOTH the current and previous secret (Stripe's own
+-- documented convention), giving the org time to switch their
+-- verification code over before the old secret stops being honored.
+CREATE TABLE IF NOT EXISTS webhook_endpoints (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  organization_id INTEGER NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+  created_by_user_id INTEGER NOT NULL REFERENCES users(id),
+  url TEXT NOT NULL,
+  description TEXT,
+  environment TEXT NOT NULL CHECK (environment IN ('live', 'test')),
+  event_types TEXT NOT NULL DEFAULT '',
+  signing_secret_encrypted TEXT NOT NULL,
+  signing_secret_prefix TEXT NOT NULL,
+  previous_signing_secret_encrypted TEXT,
+  previous_secret_expires_at TEXT,
+  status TEXT NOT NULL DEFAULT 'enabled' CHECK (status IN ('enabled', 'disabled')),
+  consecutive_failures INTEGER NOT NULL DEFAULT 0,
+  disabled_at TEXT,
+  disabled_reason TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_webhook_endpoints_org ON webhook_endpoints(organization_id);
+
+-- One row per event delivery ATTEMPT SET (not per attempt — attempts
+-- are tracked by attempt_count/next_attempt_at on the same row, so the
+-- delivery log reads as one line per logical delivery, same as every
+-- real webhook provider's dashboard). event_id is the value sent in
+-- the Pact-Event-Id header and the payload's own "id" field — stable
+-- across retries of the SAME delivery, so a receiver can dedupe.
+CREATE TABLE IF NOT EXISTS webhook_deliveries (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  webhook_endpoint_id INTEGER NOT NULL REFERENCES webhook_endpoints(id) ON DELETE CASCADE,
+  event_id TEXT NOT NULL,
+  event_type TEXT NOT NULL,
+  payload TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'delivered', 'failed', 'exhausted')),
+  attempt_count INTEGER NOT NULL DEFAULT 0,
+  next_attempt_at TEXT NOT NULL DEFAULT (datetime('now')),
+  last_attempted_at TEXT,
+  last_response_status INTEGER,
+  last_response_body TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_webhook_deliveries_endpoint ON webhook_deliveries(webhook_endpoint_id);
+CREATE INDEX IF NOT EXISTS idx_webhook_deliveries_due ON webhook_deliveries(status, next_attempt_at);
 `);
 
 // contract_payment_terms.structure's CHECK constraint can't be widened

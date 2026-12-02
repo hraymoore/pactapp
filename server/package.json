@@ -18,7 +18,9 @@
     "recurring-billing": "node scripts/ping-recurring-billing.js",
     "recurring-billing-local": "node scripts/send-recurring-billing.js",
     "intake-form-purge": "node scripts/ping-intake-form-purge.js",
-    "intake-form-purge-local": "node scripts/send-intake-form-purge.js"
+    "intake-form-purge-local": "node scripts/send-intake-form-purge.js",
+    "ownership-transfers": "node scripts/ping-ownership-transfers.js",
+    "ownership-transfers-local": "node scripts/send-ownership-transfers.js"
   },
   "engines": {
     "node": ">=22.5.0"

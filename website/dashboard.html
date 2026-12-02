@@ -340,6 +340,24 @@
               <button class="btn btn-gold btn-sm" id="bizOAuthAppCreateBtn" style="margin-top:10px;">Create OAuth App</button>
               <p id="bizOAuthAppError" class="alert alert-ruby" style="margin-top:10px;"></p>
             </div>
+
+            <h4 style="font-size:0.9rem;margin:24px 0 10px;padding-top:16px;border-top:1px solid var(--border-dark);">Webhooks</h4>
+            <div id="bizWebhooksList"></div>
+            <div id="bizWebhookCreated" style="display:none;margin-top:12px;padding:12px;border-radius:8px;background:rgba(255,255,255,0.04);">
+              <p style="font-size:0.85rem;color:var(--emerald-bright);">Copy the signing secret now — it won't be shown again. Use it to verify the <code>Pact-Signature</code> header on every delivery.</p>
+              <pre id="bizWebhookSecretRaw" style="word-break:break-all;white-space:pre-wrap;font-size:0.85rem;background:transparent;padding:0;margin:6px 0;"></pre>
+              <button class="btn btn-ghost-dark btn-sm" id="bizWebhookSecretDismiss">I've saved it</button>
+            </div>
+            <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border-dark);">
+              <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;">
+                <div class="field" style="margin-bottom:0;flex:1;min-width:220px;"><label>URL (https://, or http://localhost for testing)</label><input id="bizWebhookUrl" placeholder="https://example.com/webhooks/pact"></div>
+                <div class="field" style="margin-bottom:0;"><label>Environment</label><select id="bizWebhookEnv"><option value="live">Live</option><option value="test">Test</option></select></div>
+              </div>
+              <div style="margin-top:8px;font-size:0.8rem;color:var(--silver);">Events (none selected = all events):</div>
+              <div id="bizWebhookEvents" style="display:flex;flex-wrap:wrap;gap:10px;margin:6px 0;"></div>
+              <button class="btn btn-gold btn-sm" id="bizWebhookCreateBtn" style="margin-top:10px;">Add Webhook</button>
+              <p id="bizWebhookError" class="alert alert-ruby" style="margin-top:10px;"></p>
+            </div>
           </div>
         </div>
 
@@ -3091,6 +3109,19 @@
     return DEV_TOOLS_SCOPES.filter(s => document.getElementById(`${idPrefix}-${s}`)?.checked);
   }
 
+  const WEBHOOK_EVENT_TYPES = ["contract.created", "contract.updated", "contract.sent", "contract.signed", "template.created", "template.updated"];
+
+  function eventCheckboxesHtml(idPrefix) {
+    return WEBHOOK_EVENT_TYPES.map(e => `
+      <label style="display:flex;gap:6px;align-items:center;font-family:var(--font-body);letter-spacing:0;text-transform:none;font-weight:400;font-size:0.82rem;">
+        <input type="checkbox" value="${e}" id="${idPrefix}-${e}" style="width:auto;"> ${e}
+      </label>`).join("");
+  }
+
+  function selectedEvents(idPrefix) {
+    return WEBHOOK_EVENT_TYPES.filter(e => document.getElementById(`${idPrefix}-${e}`)?.checked);
+  }
+
   // Role-based UI hide only — every real check (manage_own vs.
   // manage_all, Enterprise-tier gate) is re-enforced server-side on
   // every single route, so this just avoids showing a form a member
@@ -3109,9 +3140,11 @@
 
     document.getElementById("bizApiKeyScopes").innerHTML = scopeCheckboxesHtml("bizApiKeyScope");
     document.getElementById("bizOAuthAppScopes").innerHTML = scopeCheckboxesHtml("bizOAuthAppScope");
+    document.getElementById("bizWebhookEvents").innerHTML = eventCheckboxesHtml("bizWebhookEvent");
 
     await renderBizApiKeys();
     await renderBizOAuthApps();
+    await renderBizWebhooks();
 
     document.getElementById("bizApiKeyCreateBtn").addEventListener("click", async () => {
       const errBox = document.getElementById("bizApiKeyError");
@@ -3167,6 +3200,31 @@
     document.getElementById("bizOAuthAppDismiss").addEventListener("click", () => {
       document.getElementById("bizOAuthAppCreated").style.display = "none";
       document.getElementById("bizOAuthAppRaw").textContent = "";
+    });
+
+    document.getElementById("bizWebhookCreateBtn").addEventListener("click", async () => {
+      const errBox = document.getElementById("bizWebhookError");
+      errBox.classList.remove("show");
+      const url = document.getElementById("bizWebhookUrl").value.trim();
+      const environment = document.getElementById("bizWebhookEnv").value;
+      if (!url) { errBox.textContent = "A URL is required."; errBox.classList.add("show"); return; }
+      try {
+        const result = await withStepUp(() => apiJson(`/api/organizations/${CURRENT_ORG.id}/webhook-endpoints`, {
+          method: "POST",
+          body: JSON.stringify({ url, environment, eventTypes: selectedEvents("bizWebhookEvent") }),
+        }));
+        document.getElementById("bizWebhookSecretRaw").textContent = result.signingSecret;
+        document.getElementById("bizWebhookCreated").style.display = "";
+        document.getElementById("bizWebhookUrl").value = "";
+        await renderBizWebhooks();
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.classList.add("show");
+      }
+    });
+    document.getElementById("bizWebhookSecretDismiss").addEventListener("click", () => {
+      document.getElementById("bizWebhookCreated").style.display = "none";
+      document.getElementById("bizWebhookSecretRaw").textContent = "";
     });
   }
 
@@ -3245,6 +3303,70 @@
         try {
           await apiJson(`/api/organizations/${CURRENT_ORG.id}/oauth-apps/${btn.dataset.revokeApp}`, { method: "DELETE" });
           await renderBizOAuthApps();
+        } catch (err) {
+          alert(err.message);
+        }
+      });
+    });
+  }
+
+  async function renderBizWebhooks() {
+    const { webhookEndpoints } = await apiJson(`/api/organizations/${CURRENT_ORG.id}/webhook-endpoints`);
+    const wrap = document.getElementById("bizWebhooksList");
+    wrap.innerHTML = webhookEndpoints.length ? "" : '<p style="font-size:0.85rem;color:var(--silver);">No webhooks yet.</p>';
+    webhookEndpoints.forEach(w => {
+      const row = document.createElement("div");
+      row.style.cssText = "display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-size:0.85rem;flex-wrap:wrap;gap:6px;";
+      const status = w.status === "disabled" ? `<span style="color:var(--ruby-bright);">disabled${w.disabledReason ? ` — ${escapeHtmlBiz(w.disabledReason)}` : ""}</span>` : '<span style="color:var(--emerald-bright);">enabled</span>';
+      row.innerHTML = `
+        <span>${escapeHtmlBiz(w.url)} <span class="mini-tag">${w.environment}</span> ${status} <span style="color:var(--silver);">${w.eventTypes.length ? w.eventTypes.join(", ") : "all events"}</span></span>
+        <span>
+          <button class="btn btn-ghost-dark btn-sm" data-webhook-test="${w.id}">Send Test</button>
+          <button class="btn btn-ghost-dark btn-sm" data-webhook-roll="${w.id}">Roll Secret</button>
+          <button class="btn btn-ghost-dark btn-sm" data-webhook-toggle="${w.id}" data-current-status="${w.status}">${w.status === "disabled" ? "Enable" : "Disable"}</button>
+          <button class="icon-btn" title="Remove" data-webhook-remove="${w.id}">&times;</button>
+        </span>`;
+      wrap.appendChild(row);
+    });
+    wrap.querySelectorAll("[data-webhook-test]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        try {
+          await apiJson(`/api/organizations/${CURRENT_ORG.id}/webhook-endpoints/${btn.dataset.webhookTest}/send-test`, { method: "POST" });
+          alert("Test event sent.");
+        } catch (err) {
+          alert(err.message);
+        }
+      });
+    });
+    wrap.querySelectorAll("[data-webhook-roll]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        if (!confirm("Roll this webhook's signing secret? The old secret stays valid for 24 hours so you have time to update your receiver.")) return;
+        try {
+          const result = await withStepUp(() => apiJson(`/api/organizations/${CURRENT_ORG.id}/webhook-endpoints/${btn.dataset.webhookRoll}/roll-secret`, { method: "POST" }));
+          document.getElementById("bizWebhookSecretRaw").textContent = result.signingSecret;
+          document.getElementById("bizWebhookCreated").style.display = "";
+        } catch (err) {
+          alert(err.message);
+        }
+      });
+    });
+    wrap.querySelectorAll("[data-webhook-toggle]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const action = btn.dataset.currentStatus === "disabled" ? "enable" : "disable";
+        try {
+          await apiJson(`/api/organizations/${CURRENT_ORG.id}/webhook-endpoints/${btn.dataset.webhookToggle}/${action}`, { method: "POST" });
+          await renderBizWebhooks();
+        } catch (err) {
+          alert(err.message);
+        }
+      });
+    });
+    wrap.querySelectorAll("[data-webhook-remove]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        if (!confirm("Remove this webhook? This can't be undone.")) return;
+        try {
+          await apiJson(`/api/organizations/${CURRENT_ORG.id}/webhook-endpoints/${btn.dataset.webhookRemove}`, { method: "DELETE" });
+          await renderBizWebhooks();
         } catch (err) {
           alert(err.message);
         }

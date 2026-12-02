@@ -50,6 +50,19 @@ const {
   publicOAuthApp,
   parseRedirectUris,
 } = require("../services/oauth-apps");
+const {
+  EVENT_TYPES: WEBHOOK_EVENT_TYPES,
+  publicEndpoint: publicWebhookEndpoint,
+  createWebhookEndpoint,
+  listWebhookEndpointsForOrg,
+  findEndpointById,
+  rollEndpointSecret,
+  setEndpointEnabled,
+  deleteEndpoint: deleteWebhookEndpoint,
+  listDeliveries,
+  resendDelivery,
+  sendTestEvent,
+} = require("../services/webhooks");
 
 router.use(express.json());
 router.use(requireAuth);
@@ -848,6 +861,135 @@ router.delete("/:id/oauth-apps/:appId", (req, res) => {
   revokeApp(org.id, app.id);
   logOrgAudit({ organizationId: org.id, actorUserId: req.user.id, action: "oauth_app.revoked", detail: `name=${app.name}`, ip: req.ip, userAgent: req.get("user-agent") });
   res.json({ ok: true });
+});
+
+// --- Webhook endpoints ------------------------------------------------
+
+router.get("/:id/webhook-endpoints", (req, res) => {
+  const org = db.prepare("SELECT * FROM organizations WHERE id = ?").get(req.params.id);
+  if (!org) return res.status(404).json({ error: "Organization not found." });
+  try {
+    const membership = requireMembership(org.id, req.user.id);
+    requireDeveloperOrg(org);
+    const access = developerToolsAccess(org, membership);
+    if (!access.any) return res.status(403).json({ error: "You don't have access to developer tools for this organization." });
+    res.json({ webhookEndpoints: listWebhookEndpointsForOrg(org.id, access.manageAll ? null : req.user.id), eventTypes: WEBHOOK_EVENT_TYPES });
+  } catch (err) {
+    res.status(err.status || 500).json({ error: err.message, upgradeRequired: err.upgradeRequired });
+  }
+});
+
+router.post("/:id/webhook-endpoints", (req, res) => {
+  const org = db.prepare("SELECT * FROM organizations WHERE id = ?").get(req.params.id);
+  if (!org) return res.status(404).json({ error: "Organization not found." });
+  try {
+    const membership = requireMembership(org.id, req.user.id);
+    requireDeveloperOrg(org);
+    if (!developerToolsAccess(org, membership).any) return res.status(403).json({ error: "You don't have access to developer tools for this organization." });
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message, upgradeRequired: err.upgradeRequired });
+  }
+  if (!hasValidStepUp(req)) {
+    return res.status(403).json({ error: "Please re-enter your password to continue.", stepUpRequired: true });
+  }
+  const { url, description, environment, eventTypes } = req.body || {};
+  if (!url) return res.status(400).json({ error: "A URL is required." });
+  if (environment !== "live" && environment !== "test") return res.status(400).json({ error: "environment must be 'live' or 'test'." });
+  try {
+    const created = createWebhookEndpoint({ organizationId: org.id, createdByUserId: req.user.id, url: String(url).trim(), description, environment, eventTypes });
+    logOrgAudit({ organizationId: org.id, actorUserId: req.user.id, action: "webhook_endpoint.created", detail: `url=${url}`, ip: req.ip, userAgent: req.get("user-agent") });
+    res.status(201).json({ ok: true, signingSecret: created.rawSecret, webhookEndpoint: publicWebhookEndpoint(findEndpointById(org.id, created.id)) });
+  } catch (err) {
+    res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+function loadWebhookEndpointAccess(req, res) {
+  const org = db.prepare("SELECT * FROM organizations WHERE id = ?").get(req.params.id);
+  if (!org) {
+    res.status(404).json({ error: "Organization not found." });
+    return null;
+  }
+  let membership;
+  try {
+    membership = requireMembership(org.id, req.user.id);
+    requireDeveloperOrg(org);
+  } catch (err) {
+    res.status(err.status || 500).json({ error: err.message, upgradeRequired: err.upgradeRequired });
+    return null;
+  }
+  const access = developerToolsAccess(org, membership);
+  if (!access.any) {
+    res.status(403).json({ error: "You don't have access to developer tools for this organization." });
+    return null;
+  }
+  const endpoint = findEndpointById(org.id, req.params.endpointId);
+  if (!endpoint) {
+    res.status(404).json({ error: "Webhook endpoint not found." });
+    return null;
+  }
+  if (!access.manageAll && endpoint.created_by_user_id !== req.user.id) {
+    res.status(403).json({ error: "You can only manage webhook endpoints you created yourself." });
+    return null;
+  }
+  return { org, endpoint };
+}
+
+router.post("/:id/webhook-endpoints/:endpointId/roll-secret", (req, res) => {
+  const ctx = loadWebhookEndpointAccess(req, res);
+  if (!ctx) return;
+  if (!hasValidStepUp(req)) {
+    return res.status(403).json({ error: "Please re-enter your password to continue.", stepUpRequired: true });
+  }
+  const rolled = rollEndpointSecret(ctx.org.id, ctx.endpoint.id);
+  if (!rolled) return res.status(404).json({ error: "Webhook endpoint not found." });
+  logOrgAudit({ organizationId: ctx.org.id, actorUserId: req.user.id, action: "webhook_endpoint.secret_rolled", detail: `url=${ctx.endpoint.url}`, ip: req.ip, userAgent: req.get("user-agent") });
+  res.json({ ok: true, signingSecret: rolled.rawSecret });
+});
+
+router.post("/:id/webhook-endpoints/:endpointId/enable", (req, res) => {
+  const ctx = loadWebhookEndpointAccess(req, res);
+  if (!ctx) return;
+  setEndpointEnabled(ctx.org.id, ctx.endpoint.id, true);
+  logOrgAudit({ organizationId: ctx.org.id, actorUserId: req.user.id, action: "webhook_endpoint.enabled", detail: `url=${ctx.endpoint.url}`, ip: req.ip, userAgent: req.get("user-agent") });
+  res.json({ ok: true });
+});
+
+router.post("/:id/webhook-endpoints/:endpointId/disable", (req, res) => {
+  const ctx = loadWebhookEndpointAccess(req, res);
+  if (!ctx) return;
+  setEndpointEnabled(ctx.org.id, ctx.endpoint.id, false);
+  logOrgAudit({ organizationId: ctx.org.id, actorUserId: req.user.id, action: "webhook_endpoint.disabled", detail: `url=${ctx.endpoint.url}`, ip: req.ip, userAgent: req.get("user-agent") });
+  res.json({ ok: true });
+});
+
+router.delete("/:id/webhook-endpoints/:endpointId", (req, res) => {
+  const ctx = loadWebhookEndpointAccess(req, res);
+  if (!ctx) return;
+  deleteWebhookEndpoint(ctx.org.id, ctx.endpoint.id);
+  logOrgAudit({ organizationId: ctx.org.id, actorUserId: req.user.id, action: "webhook_endpoint.deleted", detail: `url=${ctx.endpoint.url}`, ip: req.ip, userAgent: req.get("user-agent") });
+  res.json({ ok: true });
+});
+
+router.get("/:id/webhook-endpoints/:endpointId/deliveries", (req, res) => {
+  const ctx = loadWebhookEndpointAccess(req, res);
+  if (!ctx) return;
+  res.json({ deliveries: listDeliveries(ctx.org.id, ctx.endpoint.id) });
+});
+
+router.post("/:id/webhook-endpoints/:endpointId/deliveries/:deliveryId/resend", (req, res) => {
+  const ctx = loadWebhookEndpointAccess(req, res);
+  if (!ctx) return;
+  const id = resendDelivery(ctx.org.id, ctx.endpoint.id, req.params.deliveryId);
+  if (!id) return res.status(404).json({ error: "Delivery not found." });
+  res.status(202).json({ ok: true, deliveryId: id });
+});
+
+router.post("/:id/webhook-endpoints/:endpointId/send-test", (req, res) => {
+  const ctx = loadWebhookEndpointAccess(req, res);
+  if (!ctx) return;
+  const id = sendTestEvent(ctx.org.id, ctx.endpoint.id);
+  res.status(202).json({ ok: true, deliveryId: id });
 });
 
 module.exports = router;

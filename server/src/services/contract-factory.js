@@ -3,6 +3,7 @@ const db = require("../db");
 const { logAudit } = require("./signing");
 const { stateName } = require("../us-states");
 const { businessPartyLabel } = require("./organizations");
+const { enqueueEvent } = require("./webhooks");
 
 function contentHash(body) {
   return crypto.createHash("sha256").update(body, "utf8").digest("hex");
@@ -22,7 +23,7 @@ function applyGoverningLaw(body, stateCode) {
 // purchase fulfillment (services/purchases.js) so both produce an
 // identical contract + owner-party + audit-log shape. Tier/payment
 // authorization is the caller's job — this just creates the row.
-function createContractFromTemplate({ ownerId, ownerName, ownerEmail, name, template, state, organizationId, sourceNote }) {
+function createContractFromTemplate({ ownerId, ownerName, ownerEmail, name, template, state, organizationId, sourceNote, isTest = false }) {
   let body = template ? template.body : "[Start drafting your contract here.]";
   const genre = template ? template.genre : null;
   const aiRestricted = template ? template.ai_restricted : 0;
@@ -30,7 +31,7 @@ function createContractFromTemplate({ ownerId, ownerName, ownerEmail, name, temp
 
   const info = db
     .prepare(
-      "INSERT INTO contracts (owner_id, name, genre, body, status, template_id, content_hash, state, ai_restricted, organization_id) VALUES (?, ?, ?, ?, 'draft', ?, ?, ?, ?, ?)"
+      "INSERT INTO contracts (owner_id, name, genre, body, status, template_id, content_hash, state, ai_restricted, organization_id, is_test) VALUES (?, ?, ?, ?, 'draft', ?, ?, ?, ?, ?, ?)"
     )
     .run(
       ownerId,
@@ -41,7 +42,8 @@ function createContractFromTemplate({ ownerId, ownerName, ownerEmail, name, temp
       contentHash(body),
       state || null,
       aiRestricted ? 1 : 0,
-      organizationId || null
+      organizationId || null,
+      isTest ? 1 : 0
     );
   const contractId = info.lastInsertRowid;
 
@@ -63,7 +65,29 @@ function createContractFromTemplate({ ownerId, ownerName, ownerEmail, name, temp
     sourceNote || `Contract "${name}" created${template ? " from a template" : ""}.`
   );
 
+  if (organizationId) {
+    const contract = db.prepare("SELECT * FROM contracts WHERE id = ?").get(contractId);
+    enqueueEvent(organizationId, "contract.created", publicContractForWebhook(contract), { isTest });
+  }
+
   return contractId;
+}
+
+// A deliberately small, webhook-specific projection — not the API's
+// own publicContract() from routes/api-v1.js, since pulling in that
+// module here would reach back into the whole /v1 router just for a
+// shape helper. Same spirit: identifiers and status, never body text.
+function publicContractForWebhook(contract) {
+  return {
+    id: contract.id,
+    name: contract.name,
+    status: contract.status,
+    genre: contract.genre,
+    state: contract.state,
+    template_id: contract.template_id,
+    organization_id: contract.organization_id,
+    created_at: contract.created_at,
+  };
 }
 
 module.exports = { contentHash, createContractFromTemplate, applyGoverningLaw };

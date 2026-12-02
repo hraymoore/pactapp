@@ -8,7 +8,7 @@ function attachUser(req, res, next) {
     if (payload) {
       const user = db
         .prepare(
-          "SELECT id, name, email, tier, tier_expires_at, account_type, legal_first_name, legal_last_name, date_of_birth, created_at, temp_password_expires_at, account_status, mfa_enabled FROM users WHERE id = ?"
+          "SELECT id, name, email, tier, tier_expires_at, account_type, legal_first_name, legal_last_name, date_of_birth, created_at, temp_password_expires_at, account_status, mfa_enabled, has_password FROM users WHERE id = ?"
         )
         .get(payload.sub);
       // A closed account's token can still be cryptographically valid (JWTs
@@ -31,6 +31,7 @@ function attachUser(req, res, next) {
           created_at: user.created_at,
           passwordIsTemporary: !!user.temp_password_expires_at,
           mfaEnabled: !!user.mfa_enabled,
+          hasPassword: !!user.has_password,
         };
       }
     }

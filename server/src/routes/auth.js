@@ -220,7 +220,12 @@ router.post("/login", (req, res) => {
 // already verified moments ago; a matching TOTP (or one-time backup) code
 // proves the second factor. Only then does the real session cookie get
 // issued.
-router.post("/mfa/verify-login", (req, res) => {
+// Rate-limited for the same reason /refresh and /step-up are: this is the
+// one place a guessed/stolen challenge token's TOTP or backup code could
+// be brute-forced, and unlike /login it had no attempt throttling at all
+// until now — the 5-minute challenge-token expiry alone doesn't meaningfully
+// bound a fast guesser.
+router.post("/mfa/verify-login", sensitiveAuthLimiter, (req, res) => {
   const { code } = req.body || {};
   // The password-login flow passes the challenge token in the body (it
   // already only ever lived in JS memory, never a URL). The OAuth

@@ -42,7 +42,7 @@ function withIdempotency(handler) {
     if (!idempotencyKey) {
       return apiError(req, res, 400, "idempotency_key_required", "An Idempotency-Key header is required for this request.");
     }
-    const check = checkIdempotency(req.apiAuth.keyId, idempotencyKey, req.method, req.path, req.body);
+    const check = checkIdempotency(req.apiAuth.credentialKey, idempotencyKey, req.method, req.path, req.body);
     if (check && check.conflict) {
       return apiError(req, res, 422, "idempotency_key_reused", "This Idempotency-Key was already used with a different request body.");
     }
@@ -51,7 +51,7 @@ function withIdempotency(handler) {
     }
     const jsonFn = res.json.bind(res);
     res.json = (body) => {
-      storeIdempotency(req.apiAuth.keyId, idempotencyKey, req.method, req.path, req.body, res.statusCode, body);
+      storeIdempotency(req.apiAuth.credentialKey, idempotencyKey, req.method, req.path, req.body, res.statusCode, body);
       return jsonFn(body);
     };
     handler(req, res);

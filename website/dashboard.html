@@ -248,8 +248,10 @@
           <p id="bizEnterpriseUpgradeNote" style="display:none;font-size:0.85rem;color:var(--silver);">Token-based invitations, the full role matrix (Developer, Contracts Manager, Billing, Viewer), ownership transfer, and the org-wide audit log are Enterprise features. <a href="pricing.html" style="color:var(--gold-bright);">Upgrade to Enterprise</a> to use them.</p>
 
           <div id="bizEnterpriseContent" style="display:none;">
-            <h4 style="font-size:0.9rem;margin:0 0 10px;">Pending invitations <span id="bizInviteCount" style="font-weight:400;font-size:0.8rem;color:var(--silver);"></span></h4>
-            <div id="bizPendingInvites"></div>
+            <div id="bizPendingInvitesSection">
+              <h4 style="font-size:0.9rem;margin:0 0 10px;">Pending invitations <span id="bizInviteCount" style="font-weight:400;font-size:0.8rem;color:var(--silver);"></span></h4>
+              <div id="bizPendingInvites"></div>
+            </div>
 
             <div id="bizEntInviteRow" style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border-dark);">
               <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;">
@@ -286,6 +288,57 @@
                 <input type="checkbox" id="bizRequireMfaAll" style="width:auto;">
                 Require two-factor authentication for every member
               </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- API keys + OAuth apps. Only shown to a member with some
+             developer_tools permission (Owner/Admin/Developer) — this
+             is an ordinary role-based UI hide, not the tier "upgrade"
+             gate above, since every check that actually matters is
+             re-enforced server-side regardless of what this hides.
+             Lives under the existing Business section for now, same as
+             Team Management above — Phase 5 of the brief owns the real
+             "Developers & Integrations" menu placement. -->
+        <div class="card" style="margin-top:20px;" id="bizDeveloperTools">
+          <h3>API Keys &amp; OAuth Apps <span class="mini-tag">Enterprise</span></h3>
+          <p id="bizDevToolsNoAccess" style="display:none;font-size:0.85rem;color:var(--silver);">Your role doesn't include developer-tools access.</p>
+
+          <div id="bizDevToolsContent" style="display:none;">
+            <h4 style="font-size:0.9rem;margin:0 0 10px;">API Keys</h4>
+            <div id="bizApiKeysList"></div>
+            <div id="bizApiKeyCreated" style="display:none;margin-top:12px;padding:12px;border-radius:8px;background:rgba(255,255,255,0.04);">
+              <p style="font-size:0.85rem;color:var(--emerald-bright);">Copy this key now — it won't be shown again.</p>
+              <pre id="bizApiKeyRaw" style="word-break:break-all;white-space:pre-wrap;font-size:0.85rem;background:transparent;padding:0;margin:6px 0;"></pre>
+              <button class="btn btn-ghost-dark btn-sm" id="bizApiKeyDismiss">I've saved it</button>
+            </div>
+            <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border-dark);">
+              <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;">
+                <div class="field" style="margin-bottom:0;flex:1;min-width:160px;"><label>Name</label><input id="bizApiKeyName" placeholder="e.g. Billing sync"></div>
+                <div class="field" style="margin-bottom:0;"><label>Environment</label><select id="bizApiKeyEnv"><option value="live">Live</option><option value="test">Test</option></select></div>
+                <div class="field" style="margin-bottom:0;"><label>Expires (days, max 365)</label><input id="bizApiKeyExpiry" type="number" min="1" max="365" placeholder="90" style="width:100px;"></div>
+              </div>
+              <div style="margin-top:8px;font-size:0.8rem;color:var(--silver);">Scopes:</div>
+              <div id="bizApiKeyScopes" style="display:flex;flex-wrap:wrap;gap:10px;margin:6px 0;"></div>
+              <div class="field" style="margin-bottom:0;max-width:420px;"><label>IP allowlist (optional, comma-separated: exact IPs or IPv4 CIDR)</label><input id="bizApiKeyIpAllowlist" placeholder="203.0.113.5, 198.51.100.0/24"></div>
+              <button class="btn btn-gold btn-sm" id="bizApiKeyCreateBtn" style="margin-top:10px;">Create API Key</button>
+              <p id="bizApiKeyError" class="alert alert-ruby" style="margin-top:10px;"></p>
+            </div>
+
+            <h4 style="font-size:0.9rem;margin:24px 0 10px;padding-top:16px;border-top:1px solid var(--border-dark);">OAuth Apps</h4>
+            <div id="bizOAuthAppsList"></div>
+            <div id="bizOAuthAppCreated" style="display:none;margin-top:12px;padding:12px;border-radius:8px;background:rgba(255,255,255,0.04);">
+              <p style="font-size:0.85rem;color:var(--emerald-bright);">Copy the client secret now — it won't be shown again.</p>
+              <pre id="bizOAuthAppRaw" style="word-break:break-all;white-space:pre-wrap;font-size:0.85rem;background:transparent;padding:0;margin:6px 0;"></pre>
+              <button class="btn btn-ghost-dark btn-sm" id="bizOAuthAppDismiss">I've saved it</button>
+            </div>
+            <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border-dark);">
+              <div class="field" style="margin-bottom:0;max-width:300px;"><label>Name</label><input id="bizOAuthAppName" placeholder="e.g. Partner Portal"></div>
+              <div class="field" style="margin-bottom:0;margin-top:10px;max-width:420px;"><label>Redirect URIs (one per line, https:// required)</label><textarea id="bizOAuthAppRedirects" rows="2" style="width:100%;"></textarea></div>
+              <div style="margin-top:8px;font-size:0.8rem;color:var(--silver);">Scopes:</div>
+              <div id="bizOAuthAppScopes" style="display:flex;flex-wrap:wrap;gap:10px;margin:6px 0;"></div>
+              <button class="btn btn-gold btn-sm" id="bizOAuthAppCreateBtn" style="margin-top:10px;">Create OAuth App</button>
+              <p id="bizOAuthAppError" class="alert alert-ruby" style="margin-top:10px;"></p>
             </div>
           </div>
         </div>
@@ -2743,6 +2796,7 @@
     await renderBizMembers();
     await renderBizContracts();
     await setupEnterpriseTeam();
+    await setupDeveloperTools();
 
     document.getElementById("bizInviteBtn").addEventListener("click", async () => {
       const email = document.getElementById("bizInviteEmail").value.trim();
@@ -2907,8 +2961,14 @@
     content.style.display = "";
     const canManage = CURRENT_ORG.myRole === "owner" || CURRENT_ORG.myRole === "admin";
     document.getElementById("bizEntInviteRow").style.display = canManage ? "" : "none";
+    document.getElementById("bizPendingInvitesSection").style.display = canManage ? "" : "none";
 
-    await renderBizPendingInvites();
+    // GET /:id/invitations is owner/admin-only server-side — calling it
+    // as any other role 403s, which went uncaught here (a pre-existing
+    // bug: every prior test of this page only ever loaded it as owner).
+    // Found while adding Phase 3's Developer Tools card and testing a
+    // Viewer-role member on this same page for the first time.
+    if (canManage) await renderBizPendingInvites();
     document.getElementById("bizTransferSection").style.display = CURRENT_ORG.myRole === "owner" ? "" : "none";
     await renderBizTransferSection();
 
@@ -3016,6 +3076,180 @@
         alert(err.message);
       }
     };
+  }
+
+  const DEV_TOOLS_SCOPES = ["contracts:read", "contracts:write", "contracts:send", "templates:read", "templates:write", "forms:read", "members:read"];
+
+  function scopeCheckboxesHtml(idPrefix) {
+    return DEV_TOOLS_SCOPES.map(s => `
+      <label style="display:flex;gap:6px;align-items:center;font-family:var(--font-body);letter-spacing:0;text-transform:none;font-weight:400;font-size:0.82rem;">
+        <input type="checkbox" value="${s}" id="${idPrefix}-${s}" style="width:auto;"> ${s}
+      </label>`).join("");
+  }
+
+  function selectedScopes(idPrefix) {
+    return DEV_TOOLS_SCOPES.filter(s => document.getElementById(`${idPrefix}-${s}`)?.checked);
+  }
+
+  // Role-based UI hide only — every real check (manage_own vs.
+  // manage_all, Enterprise-tier gate) is re-enforced server-side on
+  // every single route, so this just avoids showing a form a member
+  // couldn't actually submit anyway.
+  async function setupDeveloperTools() {
+    const noAccess = document.getElementById("bizDevToolsNoAccess");
+    const content = document.getElementById("bizDevToolsContent");
+    const canAccess = ["owner", "admin", "developer"].includes(CURRENT_ORG.myRole);
+    if (!CURRENT_ORG.isEnterprise || !canAccess) {
+      noAccess.style.display = CURRENT_ORG.isEnterprise ? "" : "none";
+      content.style.display = "none";
+      return;
+    }
+    noAccess.style.display = "none";
+    content.style.display = "";
+
+    document.getElementById("bizApiKeyScopes").innerHTML = scopeCheckboxesHtml("bizApiKeyScope");
+    document.getElementById("bizOAuthAppScopes").innerHTML = scopeCheckboxesHtml("bizOAuthAppScope");
+
+    await renderBizApiKeys();
+    await renderBizOAuthApps();
+
+    document.getElementById("bizApiKeyCreateBtn").addEventListener("click", async () => {
+      const errBox = document.getElementById("bizApiKeyError");
+      errBox.classList.remove("show");
+      const name = document.getElementById("bizApiKeyName").value.trim();
+      const environment = document.getElementById("bizApiKeyEnv").value;
+      const expiresInDays = document.getElementById("bizApiKeyExpiry").value ? Number(document.getElementById("bizApiKeyExpiry").value) : undefined;
+      const ipAllowlist = document.getElementById("bizApiKeyIpAllowlist").value.split(",").map(s => s.trim()).filter(Boolean);
+      if (!name) { errBox.textContent = "A name is required."; errBox.classList.add("show"); return; }
+      try {
+        const result = await withStepUp(() => apiJson(`/api/organizations/${CURRENT_ORG.id}/api-keys`, {
+          method: "POST",
+          body: JSON.stringify({ name, environment, scopes: selectedScopes("bizApiKeyScope"), expiresInDays, ipAllowlist }),
+        }));
+        document.getElementById("bizApiKeyRaw").textContent = result.rawKey;
+        document.getElementById("bizApiKeyCreated").style.display = "";
+        document.getElementById("bizApiKeyName").value = "";
+        document.getElementById("bizApiKeyExpiry").value = "";
+        document.getElementById("bizApiKeyIpAllowlist").value = "";
+        await renderBizApiKeys();
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.classList.add("show");
+      }
+    });
+    document.getElementById("bizApiKeyDismiss").addEventListener("click", () => {
+      document.getElementById("bizApiKeyCreated").style.display = "none";
+      document.getElementById("bizApiKeyRaw").textContent = "";
+    });
+
+    document.getElementById("bizOAuthAppCreateBtn").addEventListener("click", async () => {
+      const errBox = document.getElementById("bizOAuthAppError");
+      errBox.classList.remove("show");
+      const name = document.getElementById("bizOAuthAppName").value.trim();
+      const redirectUris = document.getElementById("bizOAuthAppRedirects").value.split("\n").map(s => s.trim()).filter(Boolean);
+      if (!name) { errBox.textContent = "A name is required."; errBox.classList.add("show"); return; }
+      if (!redirectUris.length) { errBox.textContent = "At least one redirect URI is required."; errBox.classList.add("show"); return; }
+      try {
+        const result = await withStepUp(() => apiJson(`/api/organizations/${CURRENT_ORG.id}/oauth-apps`, {
+          method: "POST",
+          body: JSON.stringify({ name, redirectUris, scopes: selectedScopes("bizOAuthAppScope") }),
+        }));
+        document.getElementById("bizOAuthAppRaw").textContent = `Client ID: ${result.clientId}\nClient Secret: ${result.clientSecret}`;
+        document.getElementById("bizOAuthAppCreated").style.display = "";
+        document.getElementById("bizOAuthAppName").value = "";
+        document.getElementById("bizOAuthAppRedirects").value = "";
+        await renderBizOAuthApps();
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.classList.add("show");
+      }
+    });
+    document.getElementById("bizOAuthAppDismiss").addEventListener("click", () => {
+      document.getElementById("bizOAuthAppCreated").style.display = "none";
+      document.getElementById("bizOAuthAppRaw").textContent = "";
+    });
+  }
+
+  async function renderBizApiKeys() {
+    const { apiKeys } = await apiJson(`/api/organizations/${CURRENT_ORG.id}/api-keys`);
+    const wrap = document.getElementById("bizApiKeysList");
+    wrap.innerHTML = apiKeys.length ? "" : '<p style="font-size:0.85rem;color:var(--silver);">No API keys yet.</p>';
+    apiKeys.forEach(k => {
+      const row = document.createElement("div");
+      row.style.cssText = "display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-size:0.85rem;flex-wrap:wrap;gap:6px;";
+      const status = k.revokedAt ? '<span style="color:var(--ruby-bright);">revoked</span>' : (k.expiresAt && new Date(k.expiresAt) < new Date() ? '<span style="color:var(--ruby-bright);">expired</span>' : '<span style="color:var(--emerald-bright);">active</span>');
+      row.innerHTML = `
+        <span>${escapeHtmlBiz(k.name)} <code>${escapeHtmlBiz(k.keyPrefix)}…</code> <span class="mini-tag">${k.environment}</span> ${status} <span style="color:var(--silver);">${k.scopes.join(", ")}</span></span>
+        <span>
+          ${k.revokedAt ? "" : `<button class="btn btn-ghost-dark btn-sm" data-roll-key="${k.id}">Roll</button> <button class="icon-btn" title="Revoke" data-revoke-key="${k.id}">&times;</button>`}
+        </span>`;
+      wrap.appendChild(row);
+    });
+    wrap.querySelectorAll("[data-roll-key]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        if (!confirm("Roll this key? The old key stops working immediately and a new secret is issued.")) return;
+        try {
+          const result = await withStepUp(() => apiJson(`/api/organizations/${CURRENT_ORG.id}/api-keys/${btn.dataset.rollKey}/roll`, { method: "POST" }));
+          document.getElementById("bizApiKeyRaw").textContent = result.rawKey;
+          document.getElementById("bizApiKeyCreated").style.display = "";
+          await renderBizApiKeys();
+        } catch (err) {
+          alert(err.message);
+        }
+      });
+    });
+    wrap.querySelectorAll("[data-revoke-key]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        if (!confirm("Revoke this API key? This can't be undone.")) return;
+        try {
+          await apiJson(`/api/organizations/${CURRENT_ORG.id}/api-keys/${btn.dataset.revokeKey}`, { method: "DELETE" });
+          await renderBizApiKeys();
+        } catch (err) {
+          alert(err.message);
+        }
+      });
+    });
+  }
+
+  async function renderBizOAuthApps() {
+    const { oauthApps } = await apiJson(`/api/organizations/${CURRENT_ORG.id}/oauth-apps`);
+    const wrap = document.getElementById("bizOAuthAppsList");
+    wrap.innerHTML = oauthApps.length ? "" : '<p style="font-size:0.85rem;color:var(--silver);">No OAuth apps yet.</p>';
+    oauthApps.forEach(a => {
+      const row = document.createElement("div");
+      row.style.cssText = "display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-size:0.85rem;flex-wrap:wrap;gap:6px;";
+      const status = a.revokedAt ? '<span style="color:var(--ruby-bright);">revoked</span>' : '<span style="color:var(--emerald-bright);">active</span>';
+      row.innerHTML = `
+        <span>${escapeHtmlBiz(a.name)} <code>${escapeHtmlBiz(a.clientId)}</code> ${status} <span style="color:var(--silver);">${a.scopes.join(", ")}</span></span>
+        <span>
+          ${a.revokedAt ? "" : `<button class="btn btn-ghost-dark btn-sm" data-roll-app="${a.id}">Roll Secret</button> <button class="icon-btn" title="Revoke" data-revoke-app="${a.id}">&times;</button>`}
+        </span>`;
+      wrap.appendChild(row);
+    });
+    wrap.querySelectorAll("[data-roll-app]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        if (!confirm("Roll this app's client secret? The old secret stops working immediately.")) return;
+        try {
+          const result = await withStepUp(() => apiJson(`/api/organizations/${CURRENT_ORG.id}/oauth-apps/${btn.dataset.rollApp}/roll-secret`, { method: "POST" }));
+          document.getElementById("bizOAuthAppRaw").textContent = `Client ID: ${result.clientId}\nClient Secret: ${result.clientSecret}`;
+          document.getElementById("bizOAuthAppCreated").style.display = "";
+          await renderBizOAuthApps();
+        } catch (err) {
+          alert(err.message);
+        }
+      });
+    });
+    wrap.querySelectorAll("[data-revoke-app]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        if (!confirm("Revoke this OAuth app? This can't be undone and signs out every token it issued.")) return;
+        try {
+          await apiJson(`/api/organizations/${CURRENT_ORG.id}/oauth-apps/${btn.dataset.revokeApp}`, { method: "DELETE" });
+          await renderBizOAuthApps();
+        } catch (err) {
+          alert(err.message);
+        }
+      });
+    });
   }
 
   async function renderBizContracts() {

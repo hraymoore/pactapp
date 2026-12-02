@@ -24,9 +24,32 @@ const {
   cancelOwnershipTransfer,
   finalizeDueOwnershipTransfers,
   listOrgAuditLog,
+  logOrgAudit,
   MAX_INVITES_PER_DAY,
 } = require("../services/enterprise-org");
 const { logAudit } = require("../services/signing");
+const {
+  DEFAULT_EXPIRY_DAYS,
+  MAX_EXPIRY_DAYS,
+  resolveExpiresAt,
+  createApiKey,
+  listApiKeysForOrg,
+  findApiKeyById,
+  revokeApiKey,
+  rollApiKey,
+  publicApiKey,
+  isValidIpAllowlistEntry,
+} = require("../services/api-keys");
+const { validateScopes } = require("../services/api-scopes");
+const {
+  createOAuthApp,
+  listOAuthAppsForOrg,
+  findAppById,
+  revokeApp,
+  rollAppSecret,
+  publicOAuthApp,
+  parseRedirectUris,
+} = require("../services/oauth-apps");
 
 router.use(express.json());
 router.use(requireAuth);
@@ -611,6 +634,220 @@ router.get("/:id/audit-log", (req, res) => {
   } catch (err) {
     res.status(err.status || 500).json({ error: err.message });
   }
+});
+
+// --- Developer tools: API keys + OAuth apps (Enterprise only, Phase 3) --
+//
+// developer_tools:manage_all (Owner/Admin) sees and manages every key/
+// app in the org; developer_tools:manage_own (Developer) only ever
+// sees and manages the ones IT created — never another member's, even
+// within the same org (a 403, not a 404 — this is a same-org
+// permission boundary, not the cross-org existence leak the brief's
+// 404 rule is about). Creating or rolling a secret requires step-up
+// (password re-entry) since both actions reveal a new raw secret,
+// mirroring "granting Admin requires step-up" from Phase 1.
+
+function developerToolsAccess(org, membership) {
+  const manageAll = hasPermission(org.id, membership, "developer_tools:manage_all");
+  const manageOwn = hasPermission(org.id, membership, "developer_tools:manage_own");
+  return { manageAll, manageOwn, any: manageAll || manageOwn };
+}
+
+function requireDeveloperOrg(org) {
+  if (!isEnterpriseOrg(org.id)) {
+    const err = new Error("API keys and OAuth apps require the Enterprise tier.");
+    err.status = 403;
+    err.upgradeRequired = true;
+    throw err;
+  }
+}
+
+router.get("/:id/api-keys", (req, res) => {
+  const org = db.prepare("SELECT * FROM organizations WHERE id = ?").get(req.params.id);
+  if (!org) return res.status(404).json({ error: "Organization not found." });
+  try {
+    const membership = requireMembership(org.id, req.user.id);
+    requireDeveloperOrg(org);
+    const access = developerToolsAccess(org, membership);
+    if (!access.any) return res.status(403).json({ error: "You don't have access to developer tools for this organization." });
+    res.json({ apiKeys: listApiKeysForOrg(org.id, access.manageAll ? null : req.user.id) });
+  } catch (err) {
+    res.status(err.status || 500).json({ error: err.message, upgradeRequired: err.upgradeRequired });
+  }
+});
+
+router.post("/:id/api-keys", (req, res) => {
+  const org = db.prepare("SELECT * FROM organizations WHERE id = ?").get(req.params.id);
+  if (!org) return res.status(404).json({ error: "Organization not found." });
+  try {
+    const membership = requireMembership(org.id, req.user.id);
+    requireDeveloperOrg(org);
+    if (!developerToolsAccess(org, membership).any) return res.status(403).json({ error: "You don't have access to developer tools for this organization." });
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message, upgradeRequired: err.upgradeRequired });
+  }
+  if (!hasValidStepUp(req)) {
+    return res.status(403).json({ error: "Please re-enter your password to continue.", stepUpRequired: true });
+  }
+  const { name, environment, scopes, expiresInDays, ipAllowlist } = req.body || {};
+  if (!name || !String(name).trim()) return res.status(400).json({ error: "A name is required." });
+  if (environment !== "live" && environment !== "test") return res.status(400).json({ error: "environment must be 'live' or 'test'." });
+  const { valid, invalid, scopes: cleanScopes } = validateScopes(scopes);
+  if (!valid) return res.status(400).json({ error: `Unknown scope(s): ${invalid.join(", ")}` });
+  const allowlistEntries = (Array.isArray(ipAllowlist) ? ipAllowlist : []).map((s) => String(s).trim()).filter(Boolean);
+  for (const entry of allowlistEntries) {
+    if (!isValidIpAllowlistEntry(entry)) return res.status(400).json({ error: `'${entry}' is not a valid IP address or IPv4 CIDR range.` });
+  }
+  try {
+    const expiresAt = resolveExpiresAt(expiresInDays);
+    const created = createApiKey({ organizationId: org.id, createdByUserId: req.user.id, name: String(name).trim(), scopes: cleanScopes, environment, expiresAt });
+    if (allowlistEntries.length) db.prepare(`UPDATE api_keys SET ip_allowlist = ? WHERE id = ?`).run(allowlistEntries.join(","), created.id);
+    logOrgAudit({ organizationId: org.id, actorUserId: req.user.id, action: "api_key.created", detail: `name=${name} environment=${environment}`, ip: req.ip, userAgent: req.get("user-agent") });
+    res.status(201).json({ ok: true, rawKey: created.rawKey, apiKey: publicApiKey(findApiKeyById(org.id, created.id)) });
+  } catch (err) {
+    res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+router.post("/:id/api-keys/:keyId/roll", (req, res) => {
+  const org = db.prepare("SELECT * FROM organizations WHERE id = ?").get(req.params.id);
+  if (!org) return res.status(404).json({ error: "Organization not found." });
+  let membership;
+  try {
+    membership = requireMembership(org.id, req.user.id);
+    requireDeveloperOrg(org);
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message, upgradeRequired: err.upgradeRequired });
+  }
+  const access = developerToolsAccess(org, membership);
+  if (!access.any) return res.status(403).json({ error: "You don't have access to developer tools for this organization." });
+  const key = findApiKeyById(org.id, req.params.keyId);
+  if (!key) return res.status(404).json({ error: "API key not found." });
+  if (!access.manageAll && key.created_by_user_id !== req.user.id) {
+    return res.status(403).json({ error: "You can only manage API keys you created yourself." });
+  }
+  if (!hasValidStepUp(req)) {
+    return res.status(403).json({ error: "Please re-enter your password to continue.", stepUpRequired: true });
+  }
+  const rolled = rollApiKey(org.id, key.id, req.user.id);
+  if (!rolled) return res.status(404).json({ error: "API key not found or already revoked." });
+  logOrgAudit({ organizationId: org.id, actorUserId: req.user.id, action: "api_key.rolled", detail: `name=${key.name}`, ip: req.ip, userAgent: req.get("user-agent") });
+  res.json({ ok: true, rawKey: rolled.rawKey, apiKey: publicApiKey(findApiKeyById(org.id, rolled.id)) });
+});
+
+router.delete("/:id/api-keys/:keyId", (req, res) => {
+  const org = db.prepare("SELECT * FROM organizations WHERE id = ?").get(req.params.id);
+  if (!org) return res.status(404).json({ error: "Organization not found." });
+  let membership;
+  try {
+    membership = requireMembership(org.id, req.user.id);
+    requireDeveloperOrg(org);
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message, upgradeRequired: err.upgradeRequired });
+  }
+  const access = developerToolsAccess(org, membership);
+  if (!access.any) return res.status(403).json({ error: "You don't have access to developer tools for this organization." });
+  const key = findApiKeyById(org.id, req.params.keyId);
+  if (!key) return res.status(404).json({ error: "API key not found." });
+  if (!access.manageAll && key.created_by_user_id !== req.user.id) {
+    return res.status(403).json({ error: "You can only manage API keys you created yourself." });
+  }
+  revokeApiKey(org.id, key.id);
+  logOrgAudit({ organizationId: org.id, actorUserId: req.user.id, action: "api_key.revoked", detail: `name=${key.name}`, ip: req.ip, userAgent: req.get("user-agent") });
+  res.json({ ok: true });
+});
+
+// --- OAuth apps -----------------------------------------------------------
+
+router.get("/:id/oauth-apps", (req, res) => {
+  const org = db.prepare("SELECT * FROM organizations WHERE id = ?").get(req.params.id);
+  if (!org) return res.status(404).json({ error: "Organization not found." });
+  try {
+    const membership = requireMembership(org.id, req.user.id);
+    requireDeveloperOrg(org);
+    const access = developerToolsAccess(org, membership);
+    if (!access.any) return res.status(403).json({ error: "You don't have access to developer tools for this organization." });
+    res.json({ oauthApps: listOAuthAppsForOrg(org.id, access.manageAll ? null : req.user.id) });
+  } catch (err) {
+    res.status(err.status || 500).json({ error: err.message, upgradeRequired: err.upgradeRequired });
+  }
+});
+
+router.post("/:id/oauth-apps", (req, res) => {
+  const org = db.prepare("SELECT * FROM organizations WHERE id = ?").get(req.params.id);
+  if (!org) return res.status(404).json({ error: "Organization not found." });
+  try {
+    const membership = requireMembership(org.id, req.user.id);
+    requireDeveloperOrg(org);
+    if (!developerToolsAccess(org, membership).any) return res.status(403).json({ error: "You don't have access to developer tools for this organization." });
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message, upgradeRequired: err.upgradeRequired });
+  }
+  if (!hasValidStepUp(req)) {
+    return res.status(403).json({ error: "Please re-enter your password to continue.", stepUpRequired: true });
+  }
+  const { name, redirectUris, scopes } = req.body || {};
+  if (!name || !String(name).trim()) return res.status(400).json({ error: "A name is required." });
+  const uris = (Array.isArray(redirectUris) ? redirectUris : String(redirectUris || "").split("\n")).map((s) => String(s).trim()).filter(Boolean);
+  if (uris.length === 0) return res.status(400).json({ error: "At least one redirect URI is required." });
+  for (const uri of uris) {
+    if (!/^https:\/\//.test(uri) && !/^http:\/\/localhost(:\d+)?\//.test(uri)) {
+      return res.status(400).json({ error: `Redirect URI '${uri}' must be https:// (http://localhost is allowed for local development).` });
+    }
+  }
+  const { valid, invalid, scopes: cleanScopes } = validateScopes(scopes);
+  if (!valid) return res.status(400).json({ error: `Unknown scope(s): ${invalid.join(", ")}` });
+  const created = createOAuthApp({ organizationId: org.id, createdByUserId: req.user.id, name: String(name).trim(), redirectUris: uris, scopes: cleanScopes });
+  logOrgAudit({ organizationId: org.id, actorUserId: req.user.id, action: "oauth_app.created", detail: `name=${name}`, ip: req.ip, userAgent: req.get("user-agent") });
+  res.status(201).json({ ok: true, clientId: created.clientId, clientSecret: created.rawSecret, oauthApp: publicOAuthApp(findAppById(org.id, created.id)) });
+});
+
+router.post("/:id/oauth-apps/:appId/roll-secret", (req, res) => {
+  const org = db.prepare("SELECT * FROM organizations WHERE id = ?").get(req.params.id);
+  if (!org) return res.status(404).json({ error: "Organization not found." });
+  let membership;
+  try {
+    membership = requireMembership(org.id, req.user.id);
+    requireDeveloperOrg(org);
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message, upgradeRequired: err.upgradeRequired });
+  }
+  const access = developerToolsAccess(org, membership);
+  if (!access.any) return res.status(403).json({ error: "You don't have access to developer tools for this organization." });
+  const app = findAppById(org.id, req.params.appId);
+  if (!app) return res.status(404).json({ error: "OAuth app not found." });
+  if (!access.manageAll && app.created_by_user_id !== req.user.id) {
+    return res.status(403).json({ error: "You can only manage OAuth apps you created yourself." });
+  }
+  if (!hasValidStepUp(req)) {
+    return res.status(403).json({ error: "Please re-enter your password to continue.", stepUpRequired: true });
+  }
+  const rolled = rollAppSecret(org.id, app.id);
+  if (!rolled) return res.status(404).json({ error: "OAuth app not found or already revoked." });
+  logOrgAudit({ organizationId: org.id, actorUserId: req.user.id, action: "oauth_app.secret_rolled", detail: `name=${app.name}`, ip: req.ip, userAgent: req.get("user-agent") });
+  res.json({ ok: true, clientId: rolled.clientId, clientSecret: rolled.rawSecret });
+});
+
+router.delete("/:id/oauth-apps/:appId", (req, res) => {
+  const org = db.prepare("SELECT * FROM organizations WHERE id = ?").get(req.params.id);
+  if (!org) return res.status(404).json({ error: "Organization not found." });
+  let membership;
+  try {
+    membership = requireMembership(org.id, req.user.id);
+    requireDeveloperOrg(org);
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message, upgradeRequired: err.upgradeRequired });
+  }
+  const access = developerToolsAccess(org, membership);
+  if (!access.any) return res.status(403).json({ error: "You don't have access to developer tools for this organization." });
+  const app = findAppById(org.id, req.params.appId);
+  if (!app) return res.status(404).json({ error: "OAuth app not found." });
+  if (!access.manageAll && app.created_by_user_id !== req.user.id) {
+    return res.status(403).json({ error: "You can only manage OAuth apps you created yourself." });
+  }
+  revokeApp(org.id, app.id);
+  logOrgAudit({ organizationId: org.id, actorUserId: req.user.id, action: "oauth_app.revoked", detail: `name=${app.name}`, ip: req.ip, userAgent: req.get("user-agent") });
+  res.json({ ok: true });
 });
 
 module.exports = router;

@@ -140,6 +140,33 @@ function verifyStepUpToken(token) {
   }
 }
 
+// Enterprise API OAuth apps (brief Phase 3): the access token a
+// client_credentials or authorization_code token exchange hands back.
+// Short-lived (1h, per the brief) and never stored server-side — unlike
+// every other JWT in this file, which only ever proves something about
+// a Pact USER, this one is a full /v1 credential in its own right, so
+// middleware/api-auth.js's requireApiKey accepts either this or a
+// pact_live_/pact_test_ API key. userId is null for client_credentials
+// (no person involved); organizationId/scopes/oauthAppId are always set.
+const OAUTH_ACCESS_PURPOSE = "oauth_access";
+const OAUTH_ACCESS_TOKEN_TTL = "1h";
+function signOAuthAccessToken({ userId, organizationId, oauthAppId, scopes }) {
+  return jwt.sign(
+    { sub: userId || null, organizationId, oauthAppId, scopes, purpose: OAUTH_ACCESS_PURPOSE },
+    getSecret(),
+    { expiresIn: OAUTH_ACCESS_TOKEN_TTL }
+  );
+}
+
+function verifyOAuthAccessToken(token) {
+  try {
+    const payload = jwt.verify(token, getSecret(), { clockTolerance: CLOCK_TOLERANCE_SECONDS });
+    return payload.purpose === OAUTH_ACCESS_PURPOSE ? payload : null;
+  } catch (err) {
+    return null;
+  }
+}
+
 // Unambiguous alphabet (no 0/O/1/I/l) so a temp password read out of an
 // email doesn't get mistyped.
 const TEMP_PASSWORD_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789";
@@ -168,4 +195,6 @@ module.exports = {
   verifyOAuthLinkToken,
   signStepUpToken,
   verifyStepUpToken,
+  signOAuthAccessToken,
+  verifyOAuthAccessToken,
 };

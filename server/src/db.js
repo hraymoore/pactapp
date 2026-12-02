@@ -961,6 +961,65 @@ CREATE TABLE IF NOT EXISTS org_audit_log (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS idx_org_audit_log_org ON org_audit_log(organization_id, created_at DESC);
+
+-- Enterprise API brief, Phase 2. API keys are Enterprise-only (same
+-- gate as everything else from this brief) and belong to an org and
+-- the member who created them, per Phase 1's "keys are owned by an org
+-- and a member" rule and Phase 3's revoke-on-removal cascade. Built
+-- with the fuller column set Phase 3 actually specifies (ip allow-
+-- list, expiry, last-used tracking) now rather than adding them in a
+-- second rebuild later — Phase 2 only exercises a subset of them.
+CREATE TABLE IF NOT EXISTS api_keys (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  organization_id INTEGER NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+  created_by_user_id INTEGER NOT NULL REFERENCES users(id),
+  name TEXT NOT NULL,
+  description TEXT,
+  environment TEXT NOT NULL CHECK (environment IN ('live', 'test')),
+  key_prefix TEXT NOT NULL,
+  key_hash TEXT NOT NULL UNIQUE,
+  scopes TEXT NOT NULL DEFAULT '',
+  ip_allowlist TEXT,
+  expires_at TEXT,
+  last_used_at TEXT,
+  last_used_ip TEXT,
+  revoked_at TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_api_keys_org ON api_keys(organization_id);
+
+-- One row per (key, Idempotency-Key) actually used on a POST that
+-- creates or sends something. A replay within the 24h window returns
+-- the stored response verbatim instead of repeating the side effect;
+-- request_fingerprint catches the same idempotency key being reused
+-- with a genuinely different request body, which is a caller bug, not
+-- a safe replay. Cleanup is read-time (queries only ever look at rows
+-- newer than 24h); nothing needs to delete old rows for correctness.
+CREATE TABLE IF NOT EXISTS idempotency_records (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  api_key_id INTEGER NOT NULL REFERENCES api_keys(id) ON DELETE CASCADE,
+  idempotency_key TEXT NOT NULL,
+  request_fingerprint TEXT NOT NULL,
+  response_status INTEGER NOT NULL,
+  response_body TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE (api_key_id, idempotency_key)
+);
+
+-- A version snapshot taken immediately before an API-driven template
+-- edit overwrites templates.body — mirrors contract_versions/
+-- services/versions.js exactly, same reasoning (a redline needs
+-- something real to diff against, not just "something changed").
+CREATE TABLE IF NOT EXISTS template_versions (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  template_id INTEGER NOT NULL REFERENCES templates(id) ON DELETE CASCADE,
+  version INTEGER NOT NULL,
+  body TEXT NOT NULL,
+  saved_by_name TEXT,
+  saved_by_email TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_template_versions_template ON template_versions(template_id);
 `);
 
 // contract_payment_terms.structure's CHECK constraint can't be widened
@@ -1172,6 +1231,23 @@ for (const stmt of [
   // org-wide setting here is additive and never retroactively changes
   // behavior for an org that predates it.
   "ALTER TABLE organizations ADD COLUMN require_mfa_for_all INTEGER NOT NULL DEFAULT 0",
+  // Enterprise API brief, Phase 2B. NULL organization_id = Pact's own
+  // built-in library (read-only through the API, per the brief);
+  // non-NULL = an org's own custom template, the only kind the API can
+  // create/edit. api_version (NOT the pre-existing `version` column,
+  // which is a human string label like "1.0" for the built-in
+  // library's own content revisions — a different thing entirely)
+  // starts real templates at 1 so the first template_versions row
+  // (taken before the SECOND edit) is clearly "the original."
+  "ALTER TABLE templates ADD COLUMN organization_id INTEGER REFERENCES organizations(id)",
+  "ALTER TABLE templates ADD COLUMN api_version INTEGER NOT NULL DEFAULT 1",
+  // Sandbox isolation for pk_test_ keys (Phase 2's "test and live data
+  // never mix"): a test key only ever sees/creates is_test=1 rows, a
+  // live key only ever sees/creates is_test=0 ones, enforced in
+  // routes/api-v1.js on every query — never left to the client to ask
+  // for the right partition.
+  "ALTER TABLE contracts ADD COLUMN is_test INTEGER NOT NULL DEFAULT 0",
+  "ALTER TABLE templates ADD COLUMN is_test INTEGER NOT NULL DEFAULT 0",
 ]) {
   try {
     db.exec(stmt);

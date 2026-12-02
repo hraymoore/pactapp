@@ -131,6 +131,22 @@
             { "id": "settings-payouts", "label": "Payout Setup", "href": "dashboard.html#settings/settings-payouts", "icon": null, "requiresLogin": true, "children": [] }
           ]
         },
+        {
+          "id": "dev-integrations",
+          "label": "Developers & Integrations",
+          "href": null,
+          "icon": "🧩",
+          "requiresLogin": true,
+          "children": [
+            { "id": "dev-integrations-catalog", "label": "Integrations", "href": "dashboard.html#business/devIntegrations", "icon": null, "requiresLogin": true, "children": [] },
+            { "id": "dev-api-keys", "label": "API Keys", "href": "dashboard.html#business/devApiKeys", "icon": null, "requiresLogin": true, "children": [] },
+            { "id": "dev-webhooks", "label": "Webhooks", "href": "dashboard.html#business/devWebhooks", "icon": null, "requiresLogin": true, "children": [] },
+            { "id": "dev-oauth-apps", "label": "OAuth Apps", "href": "dashboard.html#business/devOAuthApps", "icon": null, "requiresLogin": true, "children": [] },
+            { "id": "dev-usage", "label": "Usage", "href": "dashboard.html#business/devUsage", "icon": null, "requiresLogin": true, "children": [] },
+            { "id": "dev-docs", "label": "Docs", "href": "developers.html", "icon": null, "requiresLogin": false, "children": [] },
+            { "id": "dev-team", "label": "Team", "href": "dashboard.html#business/bizEnterpriseTeam", "icon": null, "requiresLogin": true, "children": [] }
+          ]
+        },
         { "id": "settings-privacy", "label": "Privacy & Data", "href": "dashboard.html#settings/settings-profile", "icon": "🗂️", "requiresLogin": true, "children": [] },
         { "id": "settings-close", "label": "Close account", "href": "dashboard.html#settings/settings-close", "icon": null, "requiresLogin": true, "children": [] }
       ]

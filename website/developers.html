@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Developers — Pact</title>
+<meta name="description" content="Pact Enterprise API reference: authentication, resources, pagination, idempotency, errors, rate limits, and webhooks.">
+<link rel="canonical" href="https://www.pactappstore.com/developers.html">
+<meta name="robots" content="noindex, follow">
+<meta name="theme-color" content="#0b0c0f">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="/static/brand/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="/static/brand/favicon.ico?v=2" sizes="any">
+<link rel="icon" href="/static/brand/favicon-32.png?v=2" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/static/brand/apple-touch-icon.png?v=2">
+<link rel="stylesheet" href="css/style.css?v=5">
+<style>
+  .legal-wrap { max-width: 820px; margin: 0 auto; }
+  .legal-wrap h2 { font-size: 1.15rem; margin-top: 2.2em; }
+  .legal-wrap h2:first-of-type { margin-top: 0; }
+  .legal-wrap h3 { font-size: 0.98rem; margin-top: 1.6em; }
+  .legal-wrap p { line-height: 1.7; }
+  .legal-toc { columns: 2; column-gap: 24px; font-size: 0.86rem; margin: 20px 0 0; }
+  .legal-toc a { color: var(--ink-soft); display: block; margin-bottom: 6px; }
+  .legal-toc a:hover { color: var(--ruby); }
+  .dev-note { background: rgba(156,31,59,0.08); border: 1px solid var(--ruby); color: var(--ink); padding: 16px 20px; border-radius: var(--radius-m); font-size: 0.9rem; margin-bottom: 30px; }
+  .dev-note strong { color: var(--ruby); }
+  pre.code-block { background: rgba(0,0,0,0.35); border: 1px solid var(--border-dark); border-radius: 8px; padding: 14px 16px; font-size: 0.82rem; overflow-x: auto; line-height: 1.55; }
+  table.dev-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; margin: 10px 0 20px; }
+  table.dev-table th, table.dev-table td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--border-dark); vertical-align: top; }
+  table.dev-table th { color: var(--ink-soft); font-weight: 600; }
+  code.inline { background: rgba(255,255,255,0.06); padding: 1px 5px; border-radius: 4px; font-size: 0.9em; }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="wrap">
+    <a href="index.html" class="brand"><img src="/static/brand/pact-logo.svg?v=2" alt="Pact" width="34" height="34"> Pact</a>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="templates.html">Templates</a>
+      <div class="nav-dropdown">
+        <button class="nav-dropdown-toggle" type="button">More <span class="nav-dropdown-caret">&#9662;</span></button>
+        <div class="nav-dropdown-menu">
+          <a href="forms.html">Forms</a>
+          <a href="packets.html">Packets</a>
+          <a href="quotes.html">Quotes</a>
+          <a href="intake-forms.html">Intake Forms</a>
+          <a href="document-requests.html">Requests</a>
+          <a href="calendar.html">Calendar</a>
+          <a href="contractor-payments.html">Payment Tracker</a>
+          <a href="wishlist.html">Suggestions</a>
+          <a href="features.html">Security &amp; AI</a>
+        </div>
+      </div>
+      <a href="pricing.html">Pricing</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+    </div>
+    <div class="nav-actions">
+      <div data-auth="out" style="display:flex;gap:12px;">
+        <a href="login.html" class="btn btn-ghost-dark btn-sm">Log In</a>
+        <a href="signup.html" class="btn btn-gold btn-sm">Create Profile</a>
+      </div>
+      <div data-auth="in" style="display:none;align-items:center;gap:12px;">
+        <span class="tier-pill" data-user-tier>Starter</span>
+        <a href="dashboard.html" class="avatar" data-user-avatar>P</a>
+      </div>
+    </div>
+    <button class="nav-toggle" aria-label="Menu">&#9776;</button>
+  </div>
+</nav>
+
+<section class="section section-paper" style="padding-top:60px;">
+  <div class="wrap">
+    <div class="legal-wrap">
+      <div class="eyebrow">Enterprise API</div>
+      <h1 style="margin-bottom:6px;">Pact Developer Docs</h1>
+      <p style="color:var(--ink-soft);margin-bottom:0;">Reference for the Pact Enterprise API (<code class="inline">/api/v1</code>) — available to organizations on the Enterprise tier. Manage API keys, OAuth apps, and webhooks from Settings &amp; Account &rsaquo; Developers &amp; Integrations.</p>
+
+      <div class="dev-note">
+        <strong>Reference docs for now, not an interactive console.</strong> An in-page "try it" console, an OpenAPI 3.1 spec file, and a Postman collection are planned but not published yet — everything below is accurate today and safe to build against, it just isn't clickable.
+      </div>
+
+      <nav class="legal-toc">
+        <a href="#quickstart">Quickstart</a>
+        <a href="#auth">Authentication</a>
+        <a href="#resources">Resources</a>
+        <a href="#pagination">Pagination</a>
+        <a href="#idempotency">Idempotency</a>
+        <a href="#errors">Errors</a>
+        <a href="#rate-limits">Rate limits</a>
+        <a href="#webhooks">Webhooks</a>
+        <a href="#changelog">Changelog</a>
+      </nav>
+
+      <h2 id="quickstart">Quickstart</h2>
+      <p>Create an API key from Settings &amp; Account &rsaquo; Developers &amp; Integrations &rsaquo; API Keys, then call any endpoint with it as a Bearer token:</p>
+      <pre class="code-block">curl https://www.pactappstore.com/api/v1/contracts \
+  -H "Authorization: Bearer pact_live_••••••••••••••••••••••"</pre>
+      <p>Keys are prefixed <code class="inline">pact_live_</code> or <code class="inline">pact_test_</code>. A test-mode key only ever sees test-mode data — it's a fully isolated sandbox, never mixed with live records.</p>
+
+      <h2 id="auth">Authentication</h2>
+      <p>Two credential types work on every <code class="inline">/api/v1</code> route, as a Bearer token in the <code class="inline">Authorization</code> header:</p>
+      <table class="dev-table">
+        <tr><th>Credential</th><th>Use case</th><th>Lifetime</th></tr>
+        <tr><td>API key</td><td>Server-to-server, created once per integration</td><td>Until revoked or its expiry (90 days by default, 365-day max)</td></tr>
+        <tr><td>OAuth access token</td><td>Authorization Code (a person consents) or Client Credentials (pure server-to-server)</td><td>1 hour, refreshable via a refresh token (Authorization Code only)</td></tr>
+      </table>
+      <p>Every key and token is scoped. A request missing a required scope gets <code class="inline">403 missing_scope</code>. Current scopes: <code class="inline">contracts:read</code>, <code class="inline">contracts:write</code>, <code class="inline">contracts:send</code>, <code class="inline">templates:read</code>, <code class="inline">templates:write</code>, <code class="inline">forms:read</code>, <code class="inline">members:read</code>.</p>
+      <p>OAuth apps are created and managed from the same Developers &amp; Integrations page. The authorization endpoint is <code class="inline">GET /api/oauth-apps/authorize</code> (PKCE required); the token endpoint is <code class="inline">POST /api/oauth-apps/token</code>, supporting <code class="inline">authorization_code</code>, <code class="inline">refresh_token</code>, and <code class="inline">client_credentials</code> grants per RFC 6749.</p>
+
+      <h2 id="resources">Resources</h2>
+      <table class="dev-table">
+        <tr><th>Resource</th><th>Operations</th></tr>
+        <tr><td><code class="inline">/v1/contracts</code></td><td>List, get, get history, get PDF, create (from a template or scratch), update a draft, send for signature</td></tr>
+        <tr><td><code class="inline">/v1/templates</code></td><td>List (built-in + your own), get, list versions, create your own, update your own (built-in templates are read-only)</td></tr>
+        <tr><td><code class="inline">/v1/forms</code></td><td>List the reference form registry (read-only)</td></tr>
+        <tr><td><code class="inline">/v1/members</code></td><td>List your organization's active members (read-only)</td></tr>
+      </table>
+      <p>Deleting a contract or template via the API isn't supported yet — both routes return <code class="inline">405</code> with an <code class="inline">Allow</code> header. A signed or in-signing contract is immutable; editing it returns <code class="inline">409 contract_locked</code>.</p>
+      <p>Every response is scoped to your own organization. A request for another organization's resource returns <code class="inline">404</code>, never <code class="inline">403</code> — Pact never confirms that a resource exists for an org you can't access.</p>
+
+      <h2 id="pagination">Pagination</h2>
+      <p>List endpoints use cursor pagination: <code class="inline">?limit=25&amp;starting_after=&lt;cursor&gt;</code>. <code class="inline">limit</code> defaults to 25, caps at 100. Each response includes <code class="inline">has_more</code> and <code class="inline">next_cursor</code>.</p>
+
+      <h2 id="idempotency">Idempotency</h2>
+      <p>Every POST that creates or sends something requires an <code class="inline">Idempotency-Key</code> header. Replaying the same key with the same request body within 24 hours returns the original response verbatim — no duplicate side effect. Reusing the same key with a <em>different</em> body is a client bug, not a safe replay, and returns <code class="inline">422 idempotency_key_reused</code>.</p>
+
+      <h2 id="errors">Errors</h2>
+      <p>Every error shares one shape:</p>
+      <pre class="code-block">{
+  "error": {
+    "type": "invalid_request_error",
+    "code": "name_required",
+    "message": "name is required.",
+    "request_id": "a1b2c3d4-...",
+    "doc_url": "https://www.pactappstore.com/developers#error-name_required"
+  }
+}</pre>
+      <p><code class="inline">request_id</code> also comes back as the <code class="inline">X-Request-Id</code> response header on every call — include it if you ever need support's help debugging a specific request.</p>
+
+      <h2 id="rate-limits">Rate limits</h2>
+      <p>600 requests/minute per credential on reads, 60/minute on writes (create/update/send). Every response carries <code class="inline">X-RateLimit-Limit</code>, <code class="inline">X-RateLimit-Remaining</code>, and (once limited) <code class="inline">Retry-After</code>. Repeated failed authentication from one IP address (an invalid or missing key, not a valid key that's merely out of scope) is throttled separately at 10/minute and triggers a short lockout.</p>
+
+      <h2 id="webhooks">Webhooks</h2>
+      <p>Register an endpoint from Developers &amp; Integrations &rsaquo; Webhooks. Each delivery is a signed HTTPS POST:</p>
+      <pre class="code-block">POST https://your-app.example.com/webhooks/pact
+Pact-Event-Id: evt_8f2a...
+Pact-Signature: t=1733164800,v1=5257a869e7ecebeda32affa62cdca3fa51cad7e77a0e56ff536d0ce8e108d8bd
+
+{
+  "id": "evt_8f2a...",
+  "type": "contract.signed",
+  "created": 1733164800,
+  "data": { "object": { "id": 412, "status": "signed", "...": "..." } }
+}</pre>
+      <p>Verify it by recomputing the signature with the signing secret you were shown at creation (shown once — rolling it keeps the old secret valid for 24 hours so you have time to switch over):</p>
+      <pre class="code-block">const crypto = require("crypto");
+const [, t, , v1] = signatureHeader.match(/t=(\d+),v1=([0-9a-f]+)/);
+const expected = crypto.createHmac("sha256", signingSecret)
+  .update(`${t}.${rawRequestBody}`)
+  .digest("hex");
+if (expected !== v1) throw new Error("invalid signature");
+// Also reject if Math.abs(Date.now()/1000 - Number(t)) > 300 (5 minutes)
+// to guard against a replayed request.</pre>
+      <p>Event types today: <code class="inline">contract.created</code>, <code class="inline">contract.updated</code>, <code class="inline">contract.sent</code>, <code class="inline">contract.signed</code>, <code class="inline">template.created</code>, <code class="inline">template.updated</code>. A failed delivery retries with backoff (5m, 30m, 2h, 6h, 12h, 24h, 48h, 72h) for up to roughly 3 days before it's marked exhausted; an endpoint auto-disables after 5 consecutive exhausted deliveries and emails your organization's Owner/Admins. The delivery log (with resend and send-test) is on the same Webhooks page.</p>
+
+      <h2 id="changelog">Changelog</h2>
+      <p><strong>Current:</strong> <code class="inline">/v1</code> — contracts and templates (read/create/update), API keys, OAuth apps (Authorization Code + PKCE, Client Credentials), webhooks. No breaking changes shipped yet.</p>
+
+      <p style="margin-top:3em;font-size:0.78rem;color:var(--ink-soft);">Questions: <a href="mailto:support@pactappstore.com">support@pactappstore.com</a></p>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <div class="brand" style="margin-bottom:14px;"><img src="/static/brand/pact-logo.svg?v=2" alt="Pact" width="34" height="34"> Pact</div>
+        <p style="max-width:280px;">The contract platform built for how modern business actually gets agreed to.</p>
+      </div>
+      <div><h4>Product</h4><a href="templates.html">Templates</a><a href="forms.html">Tax &amp; Government Forms</a><a href="packets.html">Packets</a><a href="quotes.html">Quotes</a><a href="intake-forms.html">Intake Forms</a><a href="document-requests.html">Requests</a><a href="calendar.html">Calendar</a><a href="contractor-payments.html">Payment Tracker</a><a href="wishlist.html">Suggestions</a><a href="pricing.html">Pricing</a><a href="features.html">Security &amp; AI</a><a href="dashboard.html">Dashboard</a></div>
+      <div><h4>Company</h4><a href="about.html">About</a><a href="contact.html">Contact</a><a href="signup.html">Create a Profile</a><a href="login.html">Log In</a></div>
+      <div><h4>Legal</h4><a href="terms.html">Terms of Service</a><a href="privacy.html">Privacy Policy</a><a href="esignature-disclosure.html">e-Signature Disclosure</a></div>
+    </div>
+    <div class="footer-bottom"><span>&copy; 2026 Pact. All rights reserved.</span><span>Free &middot; Starter &middot; Everyday &middot; Professional &middot; Enterprise</span></div>
+  </div>
+</footer>
+
+<script src="js/mobile-menu.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

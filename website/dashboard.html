@@ -292,20 +292,27 @@
           </div>
         </div>
 
-        <!-- API keys + OAuth apps. Only shown to a member with some
+        <!-- Developers & Integrations. Only shown to a member with some
              developer_tools permission (Owner/Admin/Developer) — this
              is an ordinary role-based UI hide, not the tier "upgrade"
              gate above, since every check that actually matters is
              re-enforced server-side regardless of what this hides.
-             Lives under the existing Business section for now, same as
-             Team Management above — Phase 5 of the brief owns the real
-             "Developers & Integrations" menu placement. -->
+             Lives under the existing Business section (Phase 5 of the
+             brief's own menu placement points data/menu.json's new
+             "Developers & Integrations" group, nested under Settings &
+             Account, at anchors inside THIS card via the existing
+             #business/<anchor> deep-link mechanism — no new routing
+             needed, just ids to scroll to). -->
         <div class="card" style="margin-top:20px;" id="bizDeveloperTools">
-          <h3>API Keys &amp; OAuth Apps <span class="mini-tag">Enterprise</span></h3>
+          <h3>Developers &amp; Integrations <span class="mini-tag">Enterprise</span></h3>
           <p id="bizDevToolsNoAccess" style="display:none;font-size:0.85rem;color:var(--silver);">Your role doesn't include developer-tools access.</p>
 
           <div id="bizDevToolsContent" style="display:none;">
-            <h4 style="font-size:0.9rem;margin:0 0 10px;">API Keys</h4>
+            <h4 id="devIntegrations" style="font-size:0.9rem;margin:0 0 10px;">Integrations</h4>
+            <p style="font-size:0.8rem;color:var(--silver);margin:0 0 10px;">Connect Pact to the tools your team already uses. Most of these are coming soon — Stripe is already connected via Billing.</p>
+            <div id="bizIntegrationsCatalog" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;"></div>
+
+            <h4 id="devApiKeys" style="font-size:0.9rem;margin:24px 0 10px;padding-top:16px;border-top:1px solid var(--border-dark);">API Keys</h4>
             <div id="bizApiKeysList"></div>
             <div id="bizApiKeyCreated" style="display:none;margin-top:12px;padding:12px;border-radius:8px;background:rgba(255,255,255,0.04);">
               <p style="font-size:0.85rem;color:var(--emerald-bright);">Copy this key now — it won't be shown again.</p>
@@ -325,7 +332,7 @@
               <p id="bizApiKeyError" class="alert alert-ruby" style="margin-top:10px;"></p>
             </div>
 
-            <h4 style="font-size:0.9rem;margin:24px 0 10px;padding-top:16px;border-top:1px solid var(--border-dark);">OAuth Apps</h4>
+            <h4 id="devOAuthApps" style="font-size:0.9rem;margin:24px 0 10px;padding-top:16px;border-top:1px solid var(--border-dark);">OAuth Apps</h4>
             <div id="bizOAuthAppsList"></div>
             <div id="bizOAuthAppCreated" style="display:none;margin-top:12px;padding:12px;border-radius:8px;background:rgba(255,255,255,0.04);">
               <p style="font-size:0.85rem;color:var(--emerald-bright);">Copy the client secret now — it won't be shown again.</p>
@@ -341,7 +348,7 @@
               <p id="bizOAuthAppError" class="alert alert-ruby" style="margin-top:10px;"></p>
             </div>
 
-            <h4 style="font-size:0.9rem;margin:24px 0 10px;padding-top:16px;border-top:1px solid var(--border-dark);">Webhooks</h4>
+            <h4 id="devWebhooks" style="font-size:0.9rem;margin:24px 0 10px;padding-top:16px;border-top:1px solid var(--border-dark);">Webhooks</h4>
             <div id="bizWebhooksList"></div>
             <div id="bizWebhookCreated" style="display:none;margin-top:12px;padding:12px;border-radius:8px;background:rgba(255,255,255,0.04);">
               <p style="font-size:0.85rem;color:var(--emerald-bright);">Copy the signing secret now — it won't be shown again. Use it to verify the <code>Pact-Signature</code> header on every delivery.</p>
@@ -358,6 +365,10 @@
               <button class="btn btn-gold btn-sm" id="bizWebhookCreateBtn" style="margin-top:10px;">Add Webhook</button>
               <p id="bizWebhookError" class="alert alert-ruby" style="margin-top:10px;"></p>
             </div>
+
+            <h4 id="devUsage" style="font-size:0.9rem;margin:24px 0 10px;padding-top:16px;border-top:1px solid var(--border-dark);">Usage</h4>
+            <p style="font-size:0.8rem;color:var(--silver);margin:0 0 10px;">A quick snapshot of what's active. A full usage/anomaly dashboard is coming in a later update.</p>
+            <div id="bizUsageSummary" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;"></div>
           </div>
         </div>
 
@@ -3096,6 +3107,45 @@
     };
   }
 
+  let INTEGRATIONS_CATALOG_PROMISE = null;
+  function loadIntegrationsCatalog() {
+    if (!INTEGRATIONS_CATALOG_PROMISE) INTEGRATIONS_CATALOG_PROMISE = fetch("data/integrations.json").then(r => r.json());
+    return INTEGRATIONS_CATALOG_PROMISE;
+  }
+
+  async function renderBizIntegrations() {
+    const catalog = await loadIntegrationsCatalog();
+    const wrap = document.getElementById("bizIntegrationsCatalog");
+    wrap.innerHTML = catalog.map(i => `
+      <div style="padding:12px;border:1px solid var(--border-dark);border-radius:8px;">
+        <div style="font-size:1.3rem;">${i.icon}</div>
+        <div style="font-weight:600;font-size:0.9rem;margin-top:4px;">${escapeHtmlBiz(i.name)}</div>
+        <div style="font-size:0.78rem;color:var(--silver);margin:2px 0 8px;">${escapeHtmlBiz(i.description)}</div>
+        ${i.status === "connected"
+          ? `<a href="${i.connectHref || "#"}" class="btn btn-ghost-dark btn-sm" style="text-decoration:none;display:inline-block;color:var(--emerald-bright);border-color:var(--emerald-bright);">Connected</a>`
+          : `<button class="btn btn-ghost-dark btn-sm" disabled title="Coming soon">Coming soon</button>`}
+      </div>`).join("");
+  }
+
+  async function renderBizUsage() {
+    const [{ apiKeys }, { oauthApps }, { webhookEndpoints }] = await Promise.all([
+      apiJson(`/api/organizations/${CURRENT_ORG.id}/api-keys`),
+      apiJson(`/api/organizations/${CURRENT_ORG.id}/oauth-apps`),
+      apiJson(`/api/organizations/${CURRENT_ORG.id}/webhook-endpoints`),
+    ]);
+    const tiles = [
+      { label: "Active API keys", value: apiKeys.filter(k => !k.revokedAt).length },
+      { label: "OAuth apps", value: oauthApps.filter(a => !a.revokedAt).length },
+      { label: "Webhook endpoints", value: webhookEndpoints.length },
+      { label: "Webhooks enabled", value: webhookEndpoints.filter(w => w.status === "enabled").length },
+    ];
+    document.getElementById("bizUsageSummary").innerHTML = tiles.map(t => `
+      <div style="padding:10px;border:1px solid var(--border-dark);border-radius:8px;text-align:center;">
+        <div style="font-size:1.4rem;font-weight:700;">${t.value}</div>
+        <div style="font-size:0.75rem;color:var(--silver);">${t.label}</div>
+      </div>`).join("");
+  }
+
   const DEV_TOOLS_SCOPES = ["contracts:read", "contracts:write", "contracts:send", "templates:read", "templates:write", "forms:read", "members:read"];
 
   function scopeCheckboxesHtml(idPrefix) {
@@ -3142,9 +3192,19 @@
     document.getElementById("bizOAuthAppScopes").innerHTML = scopeCheckboxesHtml("bizOAuthAppScope");
     document.getElementById("bizWebhookEvents").innerHTML = eventCheckboxesHtml("bizWebhookEvent");
 
+    await renderBizIntegrations();
     await renderBizApiKeys();
     await renderBizOAuthApps();
     await renderBizWebhooks();
+    await renderBizUsage();
+
+    // This card's content was hidden (display:none) until just now, so
+    // a deep link like #business/devWebhooks that arrived before this
+    // async setup finished couldn't actually scroll to it yet (an
+    // invisible element has no meaningful position) — redo that part
+    // of handleDashDeepLink's job now that there's something to scroll to.
+    const [, devAnchorId] = (window.location.hash || "").replace(/^#/, "").split("/");
+    if (devAnchorId) document.getElementById(devAnchorId)?.scrollIntoView({ behavior: "smooth", block: "start" });
 
     document.getElementById("bizApiKeyCreateBtn").addEventListener("click", async () => {
       const errBox = document.getElementById("bizApiKeyError");

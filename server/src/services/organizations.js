@@ -19,9 +19,11 @@ function normalizeEin(ein) {
 // Matches the "Team members" row on pricing.html's comparison table
 // exactly (Free 1, Starter 1, Everyday 3, Professional 10, Enterprise
 // Unlimited) — that table is the one place this limit is promised to
-// customers, so it's the source of truth here. Free/Starter cap at 1
-// (just the account holder), meaning the Business feature itself isn't
-// available below Everyday — there's no one to invite.
+// customers, so it's the source of truth here. Free and Starter both
+// cap at 1 (just the account holder, profile-only) — the Business
+// feature itself starts at Everyday. Enterprise is additionally gated
+// to Business accounts only (see routes/billing.js) — that's an
+// account-type rule, not a seat-count one, so it isn't expressed here.
 const TEAM_MEMBER_LIMITS = { free: 1, starter: 1, everyday: 3, pro: 10, business: Infinity };
 
 function teamMemberLimit(tier) {

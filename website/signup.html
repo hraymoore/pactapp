@@ -157,7 +157,12 @@
     personalInputs.forEach(id => document.getElementById(id).required = type === "personal");
     businessInputs.forEach(id => document.getElementById(id).required = type === "business");
   }
-  setAccountType("personal");
+  // Enterprise is sold as a Business-account feature (see pricing.html),
+  // so a visitor arriving via its "Choose Enterprise" link starts on the
+  // Business form already — still changeable, just pre-selected so they
+  // don't accidentally create a Personal profile and find out later it
+  // can't pick Enterprise after all.
+  setAccountType(params.get("tier") === "business" ? "business" : "personal");
   document.getElementById("typePersonalBtn").addEventListener("click", () => setAccountType("personal"));
   document.getElementById("typeBusinessBtn").addEventListener("click", () => setAccountType("business"));
 

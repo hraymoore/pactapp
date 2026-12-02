@@ -31,6 +31,18 @@ const {
 // PRICE_CENTS[tier]` unknown-tier check below).
 const TIER_PRICE_CENTS = { starter: 999, everyday: 1599, pro: 2799, business: 12999 };
 
+// Enterprise is the only tier gated by account type rather than just a
+// seat limit — it's sold as a Business-account feature on the pricing
+// page, and account_type is set once at signup (there's no later
+// conversion flow), so this is checked at the one place a tier change
+// can actually happen, for both the monthly and annual-pass paths.
+function businessAccountRequiredError() {
+  return {
+    error: "Enterprise is only available on a Business account. Create a new Business profile from Sign Up to choose it.",
+    requiresBusinessAccount: true,
+  };
+}
+
 // Stripe requires the raw body for signature verification, so this route is
 // registered with express.raw() ahead of the global express.json() parser
 // in index.js and must not use requireAuth (Stripe calls it directly).
@@ -116,6 +128,10 @@ router.get("/status", requireAuth, (req, res) => res.json({ configured: billingC
 router.post("/checkout", requireAuth, async (req, res) => {
   const { tier } = req.body || {};
 
+  if (tier === "business" && req.user.accountType !== "business") {
+    return res.status(403).json(businessAccountRequiredError());
+  }
+
   // Downgrading (or landing back) on Free never touches Stripe — it's not
   // a $0 subscription, it's the absence of one. If they had a real paid
   // subscription, cancel it immediately (best-effort, same as closing an
@@ -173,6 +189,9 @@ router.post("/checkout-annual", requireAuth, async (req, res) => {
   const { tier } = req.body || {};
   if (!ANNUAL_PASS_PRICE_CENTS[tier]) {
     return res.status(400).json({ error: "Annual passes are only available for the Professional and Enterprise tiers." });
+  }
+  if (tier === "business" && req.user.accountType !== "business") {
+    return res.status(403).json(businessAccountRequiredError());
   }
 
   if (!billingConfigured()) {

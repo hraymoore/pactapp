@@ -2185,8 +2185,20 @@
     TIER_ORDER.forEach(t => {
       const btn = document.createElement("button");
       btn.className = "btn btn-ghost-dark btn-sm";
-      btn.textContent = t === CURRENT_USER.tier ? `Current: ${TIER_LABEL[t]}` : `Switch to ${TIER_LABEL[t]}`;
-      if (t === CURRENT_USER.tier) btn.disabled = true;
+      // Enterprise is sold as a Business-account feature — account_type
+      // is set once at signup with no later conversion, so a personal
+      // account simply can't get there from here. Disabled up front
+      // (with a reason) rather than letting the click round-trip to the
+      // server's 403 only to show the same thing via alert().
+      const businessOnlyBlocked = t === "business" && CURRENT_USER.accountType !== "business";
+      if (businessOnlyBlocked) {
+        btn.textContent = `${TIER_LABEL[t]} (Business accounts only)`;
+        btn.disabled = true;
+        btn.title = "Enterprise is only available on a Business account. Create a new Business profile from Sign Up to choose it.";
+      } else {
+        btn.textContent = t === CURRENT_USER.tier ? `Current: ${TIER_LABEL[t]}` : `Switch to ${TIER_LABEL[t]}`;
+        if (t === CURRENT_USER.tier) btn.disabled = true;
+      }
       btn.addEventListener("click", async () => {
         try {
           const data = await apiJson("/api/billing/checkout", { method: "POST", body: JSON.stringify({ tier: t }) });
@@ -2213,7 +2225,14 @@
     }
 
     function wireAnnualPassButton(id, tier) {
-      document.getElementById(id).addEventListener("click", async (e) => {
+      const btn0 = document.getElementById(id);
+      if (tier === "business" && CURRENT_USER.accountType !== "business") {
+        btn0.disabled = true;
+        btn0.textContent = "Enterprise Annual (Business accounts only)";
+        btn0.title = "Enterprise is only available on a Business account. Create a new Business profile from Sign Up to choose it.";
+        return;
+      }
+      btn0.addEventListener("click", async (e) => {
         const btn = e.target;
         btn.disabled = true;
         try {

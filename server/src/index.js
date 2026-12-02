@@ -55,6 +55,7 @@ app.use("/api/terms", require("./routes/terms"));
 app.use("/api/esign-consent", require("./routes/esign-consent"));
 app.use("/api/mfa", require("./routes/mfa"));
 app.use("/api/internal", require("./routes/internal"));
+app.use("/api/v1", require("./routes/api-v1"));
 
 // dotfiles: "allow" — express.static hides dot-directories by default,
 // which would otherwise 404 /.well-known/assetlinks.json (needed to verify

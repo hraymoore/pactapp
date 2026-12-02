@@ -2,7 +2,7 @@ const express = require("express");
 const router = express.Router();
 const rateLimit = require("express-rate-limit");
 const db = require("../db");
-const { signMfaChallengeToken, signOAuthTransitToken, verifyOAuthTransitToken, signOAuthLinkToken, verifyOAuthLinkToken, verifyStepUpToken } = require("../auth-utils");
+const { signMfaChallengeToken, signOAuthTransitToken, verifyOAuthTransitToken, signOAuthLinkToken, verifyOAuthLinkToken, signStepUpToken, verifyStepUpToken } = require("../auth-utils");
 const { mailerConfigured, sendMail } = require("../services/mailer");
 const { requireAuth, requireStepUp } = require("../middleware/auth");
 const { recordAcceptance, clientIp } = require("../services/terms");
@@ -57,6 +57,26 @@ function redirectUriFor(req, provider) {
   return `${req.protocol}://${req.get("host")}/api/auth/oauth/${provider}/callback`;
 }
 
+// Where to send the user back to after a link/step-up round trip. Only
+// ever a same-origin relative path — never allow an open redirect through
+// this, since it's attacker-reachable via the ?return= query param.
+function sanitizeReturnTo(raw) {
+  if (typeof raw !== "string" || !raw || raw.length > 300) return null;
+  if (!/^\/(?!\/)[A-Za-z0-9\-._~!$&'()*+,;=:@%/#?]*$/.test(raw)) return null;
+  return raw;
+}
+
+// Inserts a query param before any #hash fragment — `${url}?x=1` is wrong
+// once `url` already has a #hash (the param would land inside the hash,
+// not as a real query param). Bitten by exactly this earlier in Phase 2.
+function appendParam(url, key, value) {
+  const hashIndex = url.indexOf("#");
+  const base = hashIndex === -1 ? url : url.slice(0, hashIndex);
+  const hash = hashIndex === -1 ? "" : url.slice(hashIndex);
+  const sep = base.includes("?") ? "&" : "?";
+  return `${base}${sep}${key}=${encodeURIComponent(value)}${hash}`;
+}
+
 function assertKnownProvider(req, res, next) {
   if (!PROVIDERS[req.params.provider]) return res.status(404).json({ error: "Unknown provider." });
   next();
@@ -73,6 +93,15 @@ router.get("/:provider/start", oauthLimiter, assertKnownProvider, async (req, re
   // check should always already pass; it's checked again here as the
   // real enforcement, never trusting the client alone.
   const linkMode = req.query.mode === "link";
+  // A social-only account (has_password = 0) can't produce the password
+  // /api/auth/step-up normally requires, which otherwise locks it out of
+  // every step-up-gated action entirely (data export, sign-out-everywhere,
+  // revoking a device, unlinking) — there's nothing to step up WITH. This
+  // mode re-runs the provider's own sign-in as the proof instead: requiring
+  // an existing step-up to start it would be circular, so it only requires
+  // being logged in already, same as linkMode.
+  const stepUpMode = req.query.mode === "stepup";
+  const returnTo = sanitizeReturnTo(req.query.return) || "/dashboard.html#settings/settings-devices";
   if (linkMode) {
     if (!req.user) return res.redirect("/login.html");
     if (!isProviderConfigured(provider)) return res.redirect("/dashboard.html#settings/settings-connections");
@@ -81,6 +110,9 @@ router.get("/:provider/start", oauthLimiter, assertKnownProvider, async (req, re
     if (!stepUpPayload || stepUpPayload.sub !== req.user.id) {
       return res.redirect("/dashboard.html#settings/settings-connections");
     }
+  } else if (stepUpMode) {
+    if (!req.user) return res.redirect("/login.html");
+    if (!isProviderConfigured(provider)) return res.redirect(returnTo);
   } else if (!isProviderConfigured(provider)) {
     return res.redirect("/login.html?oauthError=not_configured");
   }
@@ -89,7 +121,17 @@ router.get("/:provider/start", oauthLimiter, assertKnownProvider, async (req, re
     const { url, state, nonce, codeVerifier } = await buildAuthorizationRequest(provider, redirectUriFor(req, provider));
     res.cookie(
       "pact_oauth_transit",
-      signOAuthTransitToken({ provider, state, nonce, codeVerifier, linkMode, linkUserId: linkMode ? req.user.id : undefined }),
+      signOAuthTransitToken({
+        provider,
+        state,
+        nonce,
+        codeVerifier,
+        linkMode,
+        linkUserId: linkMode ? req.user.id : undefined,
+        stepUpMode,
+        stepUpUserId: stepUpMode ? req.user.id : undefined,
+        returnTo: linkMode || stepUpMode ? returnTo : undefined,
+      }),
       TRANSIT_COOKIE_OPTS
     );
     res.redirect(url);
@@ -124,72 +166,104 @@ router.get("/:provider/callback", oauthLimiter, assertKnownProvider, async (req,
 
   const { subject, email, emailVerified, name } = claims;
 
-  if (transit.linkMode) {
-    const existingIdentity = findIdentity(provider, subject);
-    if (existingIdentity) {
-      const already = existingIdentity.user_id === transit.linkUserId ? "already" : "in_use";
-      return res.redirect(`/dashboard.html?linked=${already}#settings/settings-connections`);
-    }
-    linkIdentity({ userId: transit.linkUserId, provider, subject, email, emailVerified });
-    const linkedUser = db.prepare("SELECT email FROM users WHERE id = ?").get(transit.linkUserId);
-    if (linkedUser && mailerConfigured()) {
-      sendMail({
-        to: linkedUser.email,
-        subject: "A sign-in method was linked to your Pact account",
-        text: `A ${provider === "google" ? "Google" : "Microsoft"} account was just linked to your Pact profile. If this wasn't you, change your password immediately and contact support.`,
-      });
-    }
-    return res.redirect("/dashboard.html?linked=1#settings/settings-connections");
-  }
-
-  // Outcome 1: known identity — sign in.
-  const identity = findIdentity(provider, subject);
-  if (identity) {
-    const user = db.prepare("SELECT * FROM users WHERE id = ?").get(identity.user_id);
-    if (!user || user.account_status !== "active") {
-      return res.redirect("/login.html?oauthError=account_unavailable");
-    }
-    touchIdentity(identity.id);
-    if (user.mfa_enabled) {
-      // Pact's own MFA still applies after a social sign-in — the
-      // provider's prompt doesn't substitute for it. Challenge token
-      // travels in a cookie the user's own JS never touches, never a
-      // URL; the existing /mfa/verify-login route picks it up from
-      // there (see its cookie fallback).
-      res.cookie("pact_oauth_mfa_challenge", signMfaChallengeToken(user), {
+  // Everything below is synchronous (no further `await`) once claims are
+  // in hand, so it already can't interleave with another request's own
+  // run of this same block — but ANY unexpected throw here (a DB error, a
+  // mailer hiccup, anything) would otherwise become an unhandled rejection
+  // in this async handler, which on this Node version kills the whole
+  // server process, not just this one request. Wrapped so a single bad
+  // request can't take the site down.
+  try {
+    if (transit.stepUpMode) {
+      // Proves "it's really you" via the provider instead of a password —
+      // the step-up a social-only account (has_password = 0) has no other
+      // way to produce. Only accepted if the identity that just signed in
+      // is already linked to the SAME user who started this flow; anyone
+      // else's (or an unlinked) identity doesn't grant step-up for them.
+      const identity = findIdentity(provider, subject);
+      const returnTo = transit.returnTo || "/dashboard.html#settings/settings-devices";
+      if (!identity || identity.user_id !== transit.stepUpUserId) {
+        return res.redirect(appendParam(returnTo, "stepUp", "failed"));
+      }
+      res.cookie("pact_step_up", signStepUpToken(identity.user_id), {
         httpOnly: true,
         sameSite: "lax",
         secure: process.env.NODE_ENV === "production",
-        maxAge: 5 * 60 * 1000,
+        maxAge: 10 * 60 * 1000,
       });
-      return res.redirect("/login.html?mfaRequired=1");
+      return res.redirect(appendParam(returnTo, "stepUp", "1"));
     }
-    issueSession(req, res, user, true, provider);
-    return res.redirect("/dashboard.html");
-  }
 
-  // Outcome 3 (checked before 2): email matches an existing account —
-  // never auto-merge. The user must prove ownership of THAT account by
-  // signing in to it normally, then confirm linking.
-  if (email) {
-    const existingByEmail = db.prepare("SELECT id FROM users WHERE email = ?").get(email);
-    if (existingByEmail) {
-      res.cookie(
-        "pact_oauth_pending_link",
-        signOAuthLinkToken({ provider, subject, email, emailVerified }),
-        TRANSIT_COOKIE_OPTS
-      );
-      return res.redirect("/login.html?linkPending=1");
+    if (transit.linkMode) {
+      const existingIdentity = findIdentity(provider, subject);
+      if (existingIdentity) {
+        const already = existingIdentity.user_id === transit.linkUserId ? "already" : "in_use";
+        return res.redirect(`/dashboard.html?linked=${already}#settings/settings-connections`);
+      }
+      linkIdentity({ userId: transit.linkUserId, provider, subject, email, emailVerified });
+      const linkedUser = db.prepare("SELECT email FROM users WHERE id = ?").get(transit.linkUserId);
+      if (linkedUser && mailerConfigured()) {
+        sendMail({
+          to: linkedUser.email,
+          subject: "A sign-in method was linked to your Pact account",
+          text: `A ${provider === "google" ? "Google" : "Microsoft"} account was just linked to your Pact profile. If this wasn't you, change your password immediately and contact support.`,
+        });
+      }
+      return res.redirect("/dashboard.html?linked=1#settings/settings-connections");
     }
-  }
 
-  // Outcome 2: brand-new identity, no email collision — create the
-  // account (email verified only if the provider verified it) and send
-  // them to finish their profile. No SSN/EIN collected here; those stay
-  // in the existing identity-verification flow.
-  const newUser = createSocialOnlyUser({ provider, subject, email, emailVerified, displayName: name });
-  issueSession(req, res, newUser, true, provider);
-  res.redirect("/complete-profile.html?newAccount=1");
+    // Outcome 1: known identity — sign in.
+    const identity = findIdentity(provider, subject);
+    if (identity) {
+      const user = db.prepare("SELECT * FROM users WHERE id = ?").get(identity.user_id);
+      if (!user || user.account_status !== "active") {
+        return res.redirect("/login.html?oauthError=account_unavailable");
+      }
+      touchIdentity(identity.id);
+      if (user.mfa_enabled) {
+        // Pact's own MFA still applies after a social sign-in — the
+        // provider's prompt doesn't substitute for it. Challenge token
+        // travels in a cookie the user's own JS never touches, never a
+        // URL; the existing /mfa/verify-login route picks it up from
+        // there (see its cookie fallback).
+        res.cookie("pact_oauth_mfa_challenge", signMfaChallengeToken(user), {
+          httpOnly: true,
+          sameSite: "lax",
+          secure: process.env.NODE_ENV === "production",
+          maxAge: 5 * 60 * 1000,
+        });
+        return res.redirect("/login.html?mfaRequired=1");
+      }
+      issueSession(req, res, user, true, provider);
+      return res.redirect("/dashboard.html");
+    }
+
+    // Outcome 3 (checked before 2): email matches an existing account —
+    // never auto-merge. The user must prove ownership of THAT account by
+    // signing in to it normally, then confirm linking.
+    if (email) {
+      const existingByEmail = db.prepare("SELECT id FROM users WHERE email = ?").get(email);
+      if (existingByEmail) {
+        res.cookie(
+          "pact_oauth_pending_link",
+          signOAuthLinkToken({ provider, subject, email, emailVerified }),
+          TRANSIT_COOKIE_OPTS
+        );
+        return res.redirect("/login.html?linkPending=1");
+      }
+    }
+
+    // Outcome 2: brand-new identity, no email collision — create the
+    // account (email verified only if the provider verified it) and send
+    // them to finish their profile. No SSN/EIN collected here; those stay
+    // in the existing identity-verification flow.
+    const newUser = createSocialOnlyUser({ provider, subject, email, emailVerified, displayName: name });
+    issueSession(req, res, newUser, true, provider);
+    res.redirect("/complete-profile.html?newAccount=1");
+  } catch (err) {
+    console.error(`[oauth] ${provider} callback post-processing failed:`, err.message);
+    res.redirect("/login.html?oauthError=failed");
+  }
 });
 
 // Finishes Outcome 3: called only once the user is authenticated (by

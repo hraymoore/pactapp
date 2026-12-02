@@ -2410,7 +2410,14 @@
   // for less-traveled settings flows (see renderBizMembers' role-change
   // handler) — a nicer modal is a good follow-up, not required for this
   // to work correctly.
+  //
+  // A social-only account (signed up via Google/Microsoft, never set a
+  // password — CURRENT_USER.hasPassword === false) has no password to
+  // give here, so it goes through the provider instead (see
+  // ensureStepUpViaProvider below) rather than being permanently unable
+  // to export data, sign out everywhere, revoke a device, or unlink.
   async function ensureStepUp() {
+    if (!CURRENT_USER.hasPassword) return ensureStepUpViaProvider();
     const password = prompt("Please re-enter your password to continue:");
     if (!password) return false;
     const body = { password };
@@ -2428,6 +2435,26 @@
       return false;
     }
     return true;
+  }
+
+  // Re-runs the provider's own sign-in as proof of identity, since there's
+  // no password to ask for. This is a full-page navigation away and back
+  // (the OAuth handshake can't happen inside a fetch), so it can't return
+  // true synchronously the way the password path does — the step-up
+  // cookie lands on the way back instead, and the user re-clicks whatever
+  // they were doing, which will now succeed on the first try.
+  async function ensureStepUpViaProvider() {
+    const { identities } = await apiJson("/api/auth/oauth/identities");
+    if (!identities.length) {
+      alert("Your account has no password and no connected sign-in method on file, which shouldn't be possible — contact support.");
+      return false;
+    }
+    const provider = identities[0].provider;
+    const label = provider === "google" ? "Google" : "Microsoft";
+    if (!confirm(`To confirm it's you, you'll be asked to sign in with ${label} again. Continue?`)) return false;
+    const returnTo = window.location.pathname + window.location.hash;
+    window.location.href = `/api/auth/oauth/${provider}/start?mode=stepup&return=${encodeURIComponent(returnTo)}`;
+    return false;
   }
 
   // Runs `action` (an apiJson(...) call); if the server says step-up is
@@ -2470,6 +2497,20 @@
       note.style.color = linkedParam === "in_use" ? "var(--ruby-bright)" : "var(--emerald-bright)";
       const url = new URL(window.location.href);
       url.searchParams.delete("linked");
+      history.replaceState(null, "", url.pathname + url.search + url.hash);
+    }
+
+    // Landed back here after ensureStepUpViaProvider()'s round trip.
+    // stepUp=1 means the cookie is already set — just clean the URL and
+    // let the user re-click whatever they were doing. stepUp=failed means
+    // the provider sign-in resolved to a different (or no) identity.
+    const stepUpParam = new URLSearchParams(window.location.search).get("stepUp");
+    if (stepUpParam) {
+      if (stepUpParam === "failed") {
+        alert("That didn't verify as your account — please try again.");
+      }
+      const url = new URL(window.location.href);
+      url.searchParams.delete("stepUp");
       history.replaceState(null, "", url.pathname + url.search + url.hash);
     }
   }

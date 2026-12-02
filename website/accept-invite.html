@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accept Invitation — Pact</title>
+<meta name="description" content="Accept an invitation to join a team on Pact.">
+<link rel="canonical" href="https://www.pactappstore.com/accept-invite.html">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b0c0f">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="/static/brand/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="/static/brand/favicon.ico?v=2" sizes="any">
+<link rel="icon" href="/static/brand/favicon-32.png?v=2" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/static/brand/apple-touch-icon.png?v=2">
+<link rel="stylesheet" href="css/style.css?v=5">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="wrap">
+    <a href="index.html" class="brand"><img src="/static/brand/pact-logo.svg?v=2" alt="Pact" width="34" height="34"> Pact</a>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="templates.html">Templates</a>
+      <a href="pricing.html">Pricing</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+    </div>
+    <div class="nav-actions">
+      <div data-auth="out" style="display:flex;gap:12px;">
+        <a href="login.html" class="btn btn-ghost-dark btn-sm">Log In</a>
+        <a href="signup.html" class="btn btn-gold btn-sm">Create Profile</a>
+      </div>
+      <div data-auth="in" style="display:none;align-items:center;gap:12px;">
+        <span class="tier-pill" data-user-tier>Starter</span>
+        <a href="dashboard.html" class="avatar" data-user-avatar>P</a>
+      </div>
+    </div>
+    <button class="nav-toggle" aria-label="Menu">&#9776;</button>
+  </div>
+</nav>
+
+<div class="auth-shell">
+  <div class="auth-card">
+    <div class="eyebrow" style="justify-content:center;display:flex;">Team invitation</div>
+    <h2 class="center" id="inviteHeadline">Loading your invitation…</h2>
+    <p class="center" id="inviteSubline" style="font-size:0.9rem;"></p>
+
+    <div id="formAlert" class="alert alert-ruby"></div>
+
+    <div id="loggedOutPrompt" style="display:none;text-align:center;">
+      <p style="font-size:0.9rem;">Log in or create a profile with the email this invitation was sent to, then come back to this link to accept it.</p>
+      <div style="display:flex;gap:10px;justify-content:center;margin-top:14px;">
+        <a id="loginLink" href="#" class="btn btn-ghost-dark">Log In</a>
+        <a id="signupLink" href="#" class="btn btn-gold">Create Profile</a>
+      </div>
+    </div>
+
+    <button type="button" class="btn btn-gold btn-block" id="acceptBtn" style="display:none;">Accept Invitation</button>
+  </div>
+</div>
+
+<script src="js/mobile-menu.js"></script>
+<script src="js/app.js"></script>
+<script>
+  (async () => {
+    const params = new URLSearchParams(window.location.search);
+    const token = params.get("token");
+    const headline = document.getElementById("inviteHeadline");
+    const subline = document.getElementById("inviteSubline");
+    const alertBox = document.getElementById("formAlert");
+
+    if (!token) {
+      headline.textContent = "Invalid invitation link";
+      subline.textContent = "This link is missing its invitation token.";
+      return;
+    }
+
+    const returnTo = `accept-invite.html?token=${encodeURIComponent(token)}`;
+    document.getElementById("loginLink").href = `login.html?next=${encodeURIComponent(returnTo)}`;
+    document.getElementById("signupLink").href = `signup.html?next=${encodeURIComponent(returnTo)}`;
+
+    const user = await PactAPI.me();
+    if (!user) {
+      headline.textContent = "You've been invited to join a team on Pact";
+      subline.textContent = "Log in or create a profile with the invited email to continue.";
+      document.getElementById("loggedOutPrompt").style.display = "";
+      return;
+    }
+
+    let preview;
+    try {
+      preview = await apiJson(`/api/organizations/invitations/preview?token=${encodeURIComponent(token)}`);
+    } catch (err) {
+      headline.textContent = "This invitation can't be used";
+      subline.textContent = err.message;
+      return;
+    }
+
+    headline.textContent = `Join ${preview.organizationName} on Pact`;
+    subline.textContent = `You've been invited as ${preview.role.replace("_", " ")}. This invitation was sent to ${preview.email}.`;
+
+    if (user.email.toLowerCase() !== preview.email.toLowerCase()) {
+      alertBox.textContent = `This invitation was sent to ${preview.email}, but you're logged in as ${user.email}. Log out and sign in as the invited email to accept it.`;
+      alertBox.classList.add("show");
+      return;
+    }
+
+    const acceptBtn = document.getElementById("acceptBtn");
+    acceptBtn.style.display = "";
+    acceptBtn.addEventListener("click", async () => {
+      acceptBtn.disabled = true;
+      acceptBtn.textContent = "Accepting…";
+      try {
+        await apiJson("/api/organizations/invitations/accept", { method: "POST", body: JSON.stringify({ token }) });
+        window.location.href = "dashboard.html#business";
+      } catch (err) {
+        alertBox.textContent = err.message;
+        alertBox.classList.add("show");
+        acceptBtn.disabled = false;
+        acceptBtn.textContent = "Accept Invitation";
+      }
+    });
+  })();
+</script>
+</body>
+</html>

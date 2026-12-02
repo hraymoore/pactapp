@@ -54,4 +54,9 @@ router.post("/run-intake-form-purge", requireInternalSecret, (req, res) => {
   res.json({ ok: true, ...run() });
 });
 
+router.post("/run-ownership-transfers", requireInternalSecret, (req, res) => {
+  const { run } = require("../../scripts/send-ownership-transfers");
+  res.json({ ok: true, ...run() });
+});
+
 module.exports = router;

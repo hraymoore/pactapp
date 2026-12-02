@@ -237,6 +237,59 @@
           <p id="bizAtCapNote" style="display:none;margin-top:16px;padding-top:16px;border-top:1px solid var(--border-dark);font-size:0.85rem;color:var(--silver);">This Business is at its member limit for the owner's current tier. <a href="pricing.html" style="color:var(--gold-bright);">Upgrade</a> to add more.</p>
         </div>
 
+        <!-- Enterprise-only team management: invitations, the 6-role matrix,
+             ownership transfer, org-wide MFA setting. Everyday/Professional
+             orgs never see this card — the Members card above is their
+             whole experience, unchanged. A non-Enterprise org that can
+             manage members still sees an upgrade note instead of nothing,
+             per the brief's "show the section, don't hide it" rule. -->
+        <div class="card" style="margin-top:20px;" id="bizEnterpriseTeam">
+          <h3>Team Management <span class="mini-tag">Enterprise</span></h3>
+          <p id="bizEnterpriseUpgradeNote" style="display:none;font-size:0.85rem;color:var(--silver);">Token-based invitations, the full role matrix (Developer, Contracts Manager, Billing, Viewer), ownership transfer, and the org-wide audit log are Enterprise features. <a href="pricing.html" style="color:var(--gold-bright);">Upgrade to Enterprise</a> to use them.</p>
+
+          <div id="bizEnterpriseContent" style="display:none;">
+            <h4 style="font-size:0.9rem;margin:0 0 10px;">Pending invitations <span id="bizInviteCount" style="font-weight:400;font-size:0.8rem;color:var(--silver);"></span></h4>
+            <div id="bizPendingInvites"></div>
+
+            <div id="bizEntInviteRow" style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border-dark);">
+              <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;">
+                <div class="field" style="margin-bottom:0;flex:1;min-width:200px;"><label>Invite by email</label><input id="bizEntInviteEmail" type="email" placeholder="colleague@example.com"></div>
+                <div class="field" style="margin-bottom:0;">
+                  <label>Role</label>
+                  <select id="bizEntInviteRole">
+                    <option value="viewer">Viewer</option>
+                    <option value="contracts_manager">Contracts Manager</option>
+                    <option value="billing">Billing</option>
+                    <option value="developer">Developer</option>
+                    <option value="admin">Admin</option>
+                  </select>
+                </div>
+                <button class="btn btn-gold" id="bizEntInviteBtn">Invite</button>
+              </div>
+              <p id="bizEntInviteError" class="alert alert-ruby" style="margin-top:12px;"></p>
+            </div>
+
+            <div id="bizTransferSection" style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border-dark);display:none;">
+              <h4 style="font-size:0.9rem;margin:0 0 10px;">Ownership transfer</h4>
+              <div id="bizTransferPending" style="display:none;font-size:0.85rem;"></div>
+              <div id="bizTransferStart" style="display:none;">
+                <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;">
+                  <div class="field" style="margin-bottom:0;flex:1;min-width:200px;"><label>New owner</label><select id="bizTransferTarget"></select></div>
+                  <button class="btn btn-ghost-dark" id="bizTransferBtn">Request Transfer</button>
+                </div>
+                <p style="font-size:0.78rem;color:var(--silver);margin-top:6px;">Requires re-entering your password. The new owner must accept, then a 24-hour cooling-off period applies before it takes effect — either of you can cancel until then.</p>
+              </div>
+            </div>
+
+            <div id="bizMfaAllRow" style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border-dark);display:none;">
+              <label style="display:flex;gap:8px;align-items:center;font-family:var(--font-body);letter-spacing:0;text-transform:none;font-weight:400;">
+                <input type="checkbox" id="bizRequireMfaAll" style="width:auto;">
+                Require two-factor authentication for every member
+              </label>
+            </div>
+          </div>
+        </div>
+
         <div class="dash-head" style="margin-top:30px;">
           <div><h3 style="margin-bottom:4px;">Contract Directory</h3><p style="margin:0;font-size:0.85rem;">Every contract created under this business, from any member.</p></div>
         </div>
@@ -2640,6 +2693,7 @@
 
   // ---- business ----
   let CURRENT_ORG = null;
+  let LATEST_BIZ_MEMBERS = [];
   let ALL_BIZ_CONTRACTS = [];
   let BIZ_STATUS_FILTER = "All";
   let BIZ_STATE_FILTER = "All";
@@ -2688,6 +2742,7 @@
 
     await renderBizMembers();
     await renderBizContracts();
+    await setupEnterpriseTeam();
 
     document.getElementById("bizInviteBtn").addEventListener("click", async () => {
       const email = document.getElementById("bizInviteEmail").value.trim();
@@ -2729,56 +2784,238 @@
     });
   }
 
+  const ENTERPRISE_ROLE_LABELS = { owner: "Owner", admin: "Admin", developer: "Developer", contracts_manager: "Contracts Manager", billing: "Billing", viewer: "Viewer" };
+
   async function renderBizMembers() {
-    const { members } = await apiJson(`/api/organizations/${CURRENT_ORG.id}`);
+    const data = await apiJson(`/api/organizations/${CURRENT_ORG.id}`);
+    const members = data.members;
+    LATEST_BIZ_MEMBERS = members;
     const canManage = CURRENT_ORG.myRole === "owner" || CURRENT_ORG.myRole === "admin";
+    const enterprise = CURRENT_ORG.isEnterprise;
     const wrap = document.getElementById("bizMemberList");
     wrap.innerHTML = "";
     members.forEach(m => {
       const row = document.createElement("div");
       row.style.cssText = "display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border-dark);";
-      const canEditThisRow = canManage && m.user_id !== CURRENT_USER.id;
+      // Legacy orgs can still edit/remove an owner row (multi-owner is
+      // tolerated there, unchanged from before this phase) — only
+      // Enterprise's single-owner model takes the owner row out of this
+      // UI entirely, since changing it only ever happens via transfer.
+      const canEditThisRow = canManage && m.user_id !== CURRENT_USER.id && !(enterprise && m.role === "owner");
+      const roleOptions = enterprise
+        ? Object.entries(ENTERPRISE_ROLE_LABELS).filter(([v]) => v !== "owner").map(([v, label]) => `<option value="${v}" ${m.role === v ? "selected" : ""}>${label}</option>`).join("")
+        : `<option value="member" ${m.role === "member" ? "selected" : ""}>Member</option>
+           <option value="admin" ${m.role === "admin" ? "selected" : ""}>Admin</option>
+           ${CURRENT_ORG.myRole === "owner" ? `<option value="owner" ${m.role === "owner" ? "selected" : ""}>Owner</option>` : ""}`;
+      const statusTag = m.status === "suspended" ? ' <span class="mini-tag" style="background:var(--ruby);">Suspended</span>' : "";
       row.innerHTML = `
-        <span style="font-size:0.85rem;">${escapeHtmlBiz(m.name)} <span style="color:var(--silver);">&lt;${escapeHtmlBiz(m.email)}&gt;</span></span>
+        <span style="font-size:0.85rem;">${escapeHtmlBiz(m.name)} <span style="color:var(--silver);">&lt;${escapeHtmlBiz(m.email)}&gt;</span>${statusTag}</span>
         <span style="display:flex;gap:8px;align-items:center;">
           ${canEditThisRow
-            ? `<select data-role-select="${m.id}" style="width:auto;padding:4px 8px;font-size:0.8rem;">
-                 <option value="member" ${m.role === "member" ? "selected" : ""}>Member</option>
-                 <option value="admin" ${m.role === "admin" ? "selected" : ""}>Admin</option>
-                 ${CURRENT_ORG.myRole === "owner" ? `<option value="owner" ${m.role === "owner" ? "selected" : ""}>Owner</option>` : ""}
-               </select>
+            ? `<select data-role-select="${m.id}" style="width:auto;padding:4px 8px;font-size:0.8rem;">${roleOptions}</select>
+               ${enterprise
+                 ? m.status === "suspended"
+                   ? `<button class="btn btn-ghost-dark btn-sm" data-reactivate-member="${m.id}">Reactivate</button>`
+                   : `<button class="btn btn-ghost-dark btn-sm" data-suspend-member="${m.id}">Suspend</button>`
+                 : ""}
                <button class="icon-btn" title="Remove" data-remove-member="${m.id}">&times;</button>`
-            : `<span class="mini-tag">${m.role}</span>`}
+            : `<span class="mini-tag">${ENTERPRISE_ROLE_LABELS[m.role] || m.role}</span>`}
         </span>`;
       wrap.appendChild(row);
     });
     wrap.querySelectorAll("[data-role-select]").forEach(sel => {
       sel.addEventListener("change", async () => {
         try {
-          await apiJson(`/api/organizations/${CURRENT_ORG.id}/members/${sel.dataset.roleSelect}`, {
+          await withStepUpIfGrantingAdmin(sel.value, () => apiJson(`/api/organizations/${CURRENT_ORG.id}/members/${sel.dataset.roleSelect}`, {
             method: "PUT",
             body: JSON.stringify({ role: sel.value }),
-          });
+          }));
           await renderBizMembers();
         } catch (err) {
           alert(err.message);
           await renderBizMembers();
+        }
+      });
+    });
+    wrap.querySelectorAll("[data-suspend-member]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        if (!confirm("Suspend this member? They'll lose access immediately but can be reactivated any time.")) return;
+        try {
+          await apiJson(`/api/organizations/${CURRENT_ORG.id}/members/${btn.dataset.suspendMember}/suspend`, { method: "POST" });
+          await renderBizMembers();
+        } catch (err) {
+          alert(err.message);
+        }
+      });
+    });
+    wrap.querySelectorAll("[data-reactivate-member]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        try {
+          await apiJson(`/api/organizations/${CURRENT_ORG.id}/members/${btn.dataset.reactivateMember}/reactivate`, { method: "POST" });
+          await renderBizMembers();
+        } catch (err) {
+          alert(err.message);
         }
       });
     });
     wrap.querySelectorAll("[data-remove-member]").forEach(btn => {
       btn.addEventListener("click", async () => {
-        if (!confirm("Remove this member from the business?")) return;
+        const memberId = btn.dataset.removeMember;
+        let confirmMessage = "Remove this member from the business?";
+        if (enterprise) {
+          try {
+            const preview = await apiJson(`/api/organizations/${CURRENT_ORG.id}/members/${memberId}/offboarding-preview`);
+            confirmMessage = `Remove this member? They own ${preview.ownedContracts} contract(s) in this directory — those stay exactly as they are. This also signs them out of Pact immediately.`;
+          } catch (err) { /* fall back to the generic confirm text below */ }
+        }
+        if (!confirm(confirmMessage)) return;
         try {
-          await apiJson(`/api/organizations/${CURRENT_ORG.id}/members/${btn.dataset.removeMember}`, { method: "DELETE" });
+          await apiJson(`/api/organizations/${CURRENT_ORG.id}/members/${memberId}`, { method: "DELETE" });
           CURRENT_ORG.memberCount -= 1;
           updateBizMemberCountUI();
           await renderBizMembers();
+          if (enterprise) await renderBizTransferSection();
         } catch (err) {
           alert(err.message);
         }
       });
     });
+  }
+
+  // The existing ensureStepUp()/withStepUp() helpers (Settings > Security)
+  // already handle the password(+MFA) prompt-and-retry — reused here
+  // rather than re-implemented, since granting Admin needs the exact same
+  // "re-enter your password" proof the brief asks for.
+  async function withStepUpIfGrantingAdmin(role, action) {
+    if (role !== "admin") return action();
+    return withStepUp(action);
+  }
+
+  // Everything below is Enterprise-only: invitations, ownership transfer,
+  // and the org-wide MFA setting. Everyday/Professional orgs never see
+  // this card's content — bizEnterpriseUpgradeNote shows instead, same
+  // "show the section, don't hide it" pattern as the rest of this brief.
+  async function setupEnterpriseTeam() {
+    const upgradeNote = document.getElementById("bizEnterpriseUpgradeNote");
+    const content = document.getElementById("bizEnterpriseContent");
+    if (!CURRENT_ORG.isEnterprise) {
+      upgradeNote.style.display = "";
+      content.style.display = "none";
+      return;
+    }
+    upgradeNote.style.display = "none";
+    content.style.display = "";
+    const canManage = CURRENT_ORG.myRole === "owner" || CURRENT_ORG.myRole === "admin";
+    document.getElementById("bizEntInviteRow").style.display = canManage ? "" : "none";
+
+    await renderBizPendingInvites();
+    document.getElementById("bizTransferSection").style.display = CURRENT_ORG.myRole === "owner" ? "" : "none";
+    await renderBizTransferSection();
+
+    document.getElementById("bizMfaAllRow").style.display = CURRENT_ORG.myRole === "owner" ? "" : "none";
+    const mfaAllCheckbox = document.getElementById("bizRequireMfaAll");
+    mfaAllCheckbox.checked = !!CURRENT_ORG.require_mfa_for_all;
+    mfaAllCheckbox.onchange = async () => {
+      try {
+        await apiJson(`/api/organizations/${CURRENT_ORG.id}`, { method: "PUT", body: JSON.stringify({ requireMfaForAll: mfaAllCheckbox.checked }) });
+      } catch (err) {
+        alert(err.message);
+        mfaAllCheckbox.checked = !mfaAllCheckbox.checked;
+      }
+    };
+
+    document.getElementById("bizEntInviteBtn").addEventListener("click", async () => {
+      const email = document.getElementById("bizEntInviteEmail").value.trim();
+      const role = document.getElementById("bizEntInviteRole").value;
+      const errBox = document.getElementById("bizEntInviteError");
+      errBox.classList.remove("show");
+      if (!email) {
+        errBox.textContent = "Enter an email address.";
+        errBox.classList.add("show");
+        return;
+      }
+      try {
+        await withStepUpIfGrantingAdmin(role, () => apiJson(`/api/organizations/${CURRENT_ORG.id}/invitations`, {
+          method: "POST",
+          body: JSON.stringify({ email, role }),
+        }));
+        document.getElementById("bizEntInviteEmail").value = "";
+        await renderBizPendingInvites();
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.classList.add("show");
+      }
+    });
+  }
+
+  async function renderBizPendingInvites() {
+    const { invitations, sentToday, dailyLimit } = await apiJson(`/api/organizations/${CURRENT_ORG.id}/invitations`);
+    document.getElementById("bizInviteCount").textContent = `(${sentToday} sent today, limit ${dailyLimit}/day)`;
+    const wrap = document.getElementById("bizPendingInvites");
+    wrap.innerHTML = invitations.length ? "" : '<p style="font-size:0.85rem;color:var(--silver);">No pending invitations.</p>';
+    invitations.forEach(inv => {
+      const row = document.createElement("div");
+      row.style.cssText = "display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-size:0.85rem;";
+      row.innerHTML = `
+        <span>${escapeHtmlBiz(inv.email)} <span class="mini-tag">${ENTERPRISE_ROLE_LABELS[inv.role] || inv.role}</span> <span style="color:var(--silver);">expires ${new Date(inv.expires_at).toLocaleDateString()}</span></span>
+        <button class="icon-btn" title="Revoke" data-revoke-invite="${inv.id}">&times;</button>`;
+      wrap.appendChild(row);
+    });
+    wrap.querySelectorAll("[data-revoke-invite]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        if (!confirm("Revoke this invitation?")) return;
+        try {
+          await apiJson(`/api/organizations/${CURRENT_ORG.id}/invitations/${btn.dataset.revokeInvite}`, { method: "DELETE" });
+          await renderBizPendingInvites();
+        } catch (err) {
+          alert(err.message);
+        }
+      });
+    });
+  }
+
+  async function renderBizTransferSection() {
+    if (CURRENT_ORG.myRole !== "owner") return;
+    const { pendingTransfer } = await apiJson(`/api/organizations/${CURRENT_ORG.id}/transfer-ownership`);
+    const pendingEl = document.getElementById("bizTransferPending");
+    const startEl = document.getElementById("bizTransferStart");
+    if (pendingTransfer) {
+      startEl.style.display = "none";
+      pendingEl.style.display = "";
+      const statusLabel = pendingTransfer.status === "pending_acceptance" ? "waiting for the new owner to accept" : `completes ${new Date(pendingTransfer.completes_at).toLocaleString()}`;
+      pendingEl.innerHTML = `
+        <p>A transfer is pending (${statusLabel}).</p>
+        <button class="btn btn-ghost-dark btn-sm" id="bizCancelTransferBtn">Cancel Transfer</button>`;
+      document.getElementById("bizCancelTransferBtn").addEventListener("click", async () => {
+        try {
+          await apiJson(`/api/organizations/${CURRENT_ORG.id}/transfer-ownership/${pendingTransfer.id}/cancel`, { method: "POST" });
+          await renderBizTransferSection();
+        } catch (err) {
+          alert(err.message);
+        }
+      });
+      return;
+    }
+    pendingEl.style.display = "none";
+    startEl.style.display = "";
+    const select = document.getElementById("bizTransferTarget");
+    select.innerHTML = LATEST_BIZ_MEMBERS
+      .filter(m => m.user_id !== CURRENT_USER.id && m.role !== "owner")
+      .map(m => `<option value="${m.user_id}">${escapeHtmlBiz(m.name)} (${ENTERPRISE_ROLE_LABELS[m.role] || m.role})</option>`)
+      .join("");
+    document.getElementById("bizTransferBtn").onclick = async () => {
+      if (!select.value) { alert("No other members to transfer ownership to."); return; }
+      if (!confirm("Request to transfer ownership? The new owner must accept, then a 24-hour cooling-off period applies.")) return;
+      try {
+        await withStepUp(() => apiJson(`/api/organizations/${CURRENT_ORG.id}/transfer-ownership`, {
+          method: "POST",
+          body: JSON.stringify({ newOwnerUserId: Number(select.value) }),
+        }));
+        await renderBizTransferSection();
+      } catch (err) {
+        alert(err.message);
+      }
+    };
   }
 
   async function renderBizContracts() {

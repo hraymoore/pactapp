@@ -38,7 +38,12 @@ function getMembership(organizationId, userId) {
 
 function requireMembership(organizationId, userId, roles) {
   const membership = getMembership(organizationId, userId);
-  if (!membership) {
+  // status defaults to 'active' for every pre-Phase-1 row (see the
+  // db.js migration) and every row the legacy Everyday/Professional
+  // invite path still creates directly — this only ever excludes an
+  // Enterprise-org row that's actually 'invited', 'suspended', or
+  // 'removed', which should never have passed as a member anyway.
+  if (!membership || membership.status !== "active") {
     const err = new Error("You are not a member of this organization.");
     err.status = 403;
     throw err;

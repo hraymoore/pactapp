@@ -7,12 +7,14 @@ const cookieParser = require("cookie-parser");
 const db = require("./db");
 const { seedTemplates, applyTemplateContentUpdates } = require("./seed-templates");
 const { seedReferenceForms, applyReferenceFormUpdates } = require("./seed-reference-forms");
+const { seedRolePermissions } = require("./services/role-permissions");
 const { attachUser } = require("./middleware/auth");
 
 seedTemplates(db);
 applyTemplateContentUpdates(db);
 seedReferenceForms(db);
 applyReferenceFormUpdates(db);
+seedRolePermissions();
 
 const app = express();
 app.disable("x-powered-by");

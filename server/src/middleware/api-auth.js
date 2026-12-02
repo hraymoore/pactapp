@@ -8,7 +8,8 @@
 const crypto = require("crypto");
 const { rateLimit, ipKeyGenerator } = require("express-rate-limit");
 const db = require("../db");
-const { findActiveApiKeyByRaw, touchApiKey, hasScope } = require("../services/api-keys");
+const { findActiveApiKeyByRaw, touchApiKey, hasScope, ipAllowed } = require("../services/api-keys");
+const { verifyOAuthAccessToken } = require("../auth-utils");
 const { apiError } = require("../services/api-errors");
 
 function requestId(req, res, next) {
@@ -46,6 +47,17 @@ function recordFailedAuth(ip) {
   failedAuthAttempts.set(ip, attempts);
 }
 
+// Confirms the credential's org is still Enterprise RIGHT NOW, never
+// just at issuance — a downgrade or ownership transfer kills an API key
+// AND an OAuth access/refresh token the same instant, per Phase 1's own
+// rule for everything else in this brief.
+function orgIsEnterprise(organizationId) {
+  const owner = db
+    .prepare(`SELECT u.tier FROM organizations o JOIN users u ON u.id = o.owner_user_id WHERE o.id = ?`)
+    .get(organizationId);
+  return !!owner && owner.tier === "business";
+}
+
 function requireApiKey(requiredScope) {
   return (req, res, next) => {
     const ip = ipKeyGenerator(req.ip);
@@ -53,20 +65,52 @@ function requireApiKey(requiredScope) {
       return apiError(req, res, 429, "too_many_failed_auth_attempts", "Too many failed authentication attempts. Try again in a minute.");
     }
     const header = req.get("authorization") || "";
-    const match = /^Bearer\s+(pact_(?:live|test)_\S+)$/.exec(header);
-    if (!match) {
+    const bearerMatch = /^Bearer\s+(\S+)$/.exec(header);
+    if (!bearerMatch) {
       recordFailedAuth(ip);
-      return apiError(req, res, 401, "missing_api_key", "Provide your API key as 'Authorization: Bearer pact_live_...' or 'Authorization: Bearer pact_test_...'.");
+      return apiError(req, res, 401, "missing_api_key", "Provide credentials as 'Authorization: Bearer pact_live_...'/'pact_test_...' (API key) or a Bearer OAuth access token.");
     }
-    const key = findActiveApiKeyByRaw(match[1]);
+    const token = bearerMatch[1];
+
+    // --- OAuth app access token (Phase 3) --------------------------------
+    if (!/^pact_(?:live|test)_/.test(token)) {
+      const payload = verifyOAuthAccessToken(token);
+      if (!payload) {
+        recordFailedAuth(ip);
+        return apiError(req, res, 401, "invalid_api_key", "That bearer token is invalid or expired.");
+      }
+      const app = db.prepare(`SELECT * FROM oauth_apps WHERE id = ?`).get(payload.oauthAppId);
+      if (!app || app.revoked_at) {
+        return apiError(req, res, 401, "invalid_api_key", "This app's access has been revoked.");
+      }
+      if (!orgIsEnterprise(payload.organizationId)) {
+        return apiError(req, res, 401, "org_not_enterprise", "This organization is no longer on the Enterprise tier.");
+      }
+      const scopes = Array.isArray(payload.scopes) ? payload.scopes : [];
+      if (requiredScope && !scopes.includes(requiredScope)) {
+        return apiError(req, res, 403, "missing_scope", `This OAuth token does not have the '${requiredScope}' scope.`);
+      }
+      req.apiAuth = {
+        credentialKey: `oauth:${app.id}`,
+        organizationId: payload.organizationId,
+        // The consenting user for Authorization Code; the app's own
+        // creator for Client Credentials (see services/oauth-apps.js's
+        // token-issuance callers) — never truly null, so e-sign
+        // consent and audit attribution behave the same as an API key.
+        createdByUserId: payload.sub,
+        environment: "live", // OAuth apps don't have a sandbox concept yet (flagged in the PR)
+        scopes,
+      };
+      return next();
+    }
+
+    // --- API key (Phase 2) -----------------------------------------------
+    const key = findActiveApiKeyByRaw(token);
     if (!key) {
       recordFailedAuth(ip);
       return apiError(req, res, 401, "invalid_api_key", "That API key is invalid, revoked, or expired.");
     }
-    const owner = db
-      .prepare(`SELECT u.tier FROM organizations o JOIN users u ON u.id = o.owner_user_id WHERE o.id = ?`)
-      .get(key.organization_id);
-    if (!owner || owner.tier !== "business") {
+    if (!orgIsEnterprise(key.organization_id)) {
       // The org downgraded out of Enterprise after this key was
       // issued (see Phase 1's note on ownership transfer having the
       // same effect) — the key stops working immediately, same as
@@ -74,11 +118,15 @@ function requireApiKey(requiredScope) {
       // Not counted as a guessing attempt: it's a real, known key.
       return apiError(req, res, 401, "org_not_enterprise", "This organization is no longer on the Enterprise tier.");
     }
+    if (!ipAllowed(key, req.ip)) {
+      return apiError(req, res, 401, "ip_not_allowed", "This API key's IP allowlist does not include the requesting address.");
+    }
     if (requiredScope && !hasScope(key, requiredScope)) {
       return apiError(req, res, 403, "missing_scope", `This API key does not have the '${requiredScope}' scope.`);
     }
     touchApiKey(key.id, req.ip);
     req.apiAuth = {
+      credentialKey: `apikey:${key.id}`,
       keyId: key.id,
       organizationId: key.organization_id,
       createdByUserId: key.created_by_user_id,
@@ -100,7 +148,7 @@ function apiRateLimiter({ limit, windowMs = 60 * 1000 }) {
     limit,
     standardHeaders: false,
     legacyHeaders: true,
-    keyGenerator: (req) => (req.apiAuth ? `key:${req.apiAuth.keyId}` : ipKeyGenerator(req.ip)),
+    keyGenerator: (req) => (req.apiAuth ? `cred:${req.apiAuth.credentialKey}` : ipKeyGenerator(req.ip)),
     handler: (req, res) => {
       apiError(req, res, 429, "rate_limit_exceeded", "Rate limit exceeded. Slow down and retry after the time in the Retry-After header.");
     },

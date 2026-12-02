@@ -988,22 +988,26 @@ CREATE TABLE IF NOT EXISTS api_keys (
 );
 CREATE INDEX IF NOT EXISTS idx_api_keys_org ON api_keys(organization_id);
 
--- One row per (key, Idempotency-Key) actually used on a POST that
--- creates or sends something. A replay within the 24h window returns
--- the stored response verbatim instead of repeating the side effect;
--- request_fingerprint catches the same idempotency key being reused
--- with a genuinely different request body, which is a caller bug, not
--- a safe replay. Cleanup is read-time (queries only ever look at rows
--- newer than 24h); nothing needs to delete old rows for correctness.
+-- One row per (credential, Idempotency-Key) actually used on a POST
+-- that creates or sends something. A replay within the 24h window
+-- returns the stored response verbatim instead of repeating the side
+-- effect; request_fingerprint catches the same idempotency key being
+-- reused with a genuinely different request body, which is a caller
+-- bug, not a safe replay. Cleanup is read-time (queries only ever look
+-- at rows newer than 24h); nothing needs to delete old rows for
+-- correctness. credential_key (e.g. "apikey:123" / "oauth:45") rather
+-- than a strict api_keys FK, since Phase 3 adds a second credential
+-- type (OAuth app access tokens) that can hit these same idempotent
+-- routes and has no api_keys row to reference at all.
 CREATE TABLE IF NOT EXISTS idempotency_records (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  api_key_id INTEGER NOT NULL REFERENCES api_keys(id) ON DELETE CASCADE,
+  credential_key TEXT NOT NULL,
   idempotency_key TEXT NOT NULL,
   request_fingerprint TEXT NOT NULL,
   response_status INTEGER NOT NULL,
   response_body TEXT NOT NULL,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
-  UNIQUE (api_key_id, idempotency_key)
+  UNIQUE (credential_key, idempotency_key)
 );
 
 -- A version snapshot taken immediately before an API-driven template
@@ -1020,6 +1024,67 @@ CREATE TABLE IF NOT EXISTS template_versions (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS idx_template_versions_template ON template_versions(template_id);
+
+-- Enterprise API brief, Phase 3. OAuth apps are org-owned, same as API
+-- keys — an app belongs to one org, and the only people who can ever
+-- consent to it reading that org's data are that org's own members
+-- (with a developer_tools permission), not a cross-tenant app
+-- marketplace. redirect_uris is newline-separated; every authorize
+-- request must match one of them EXACTLY (no prefix/wildcard matching
+-- — the standard OAuth open-redirect defense).
+CREATE TABLE IF NOT EXISTS oauth_apps (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  organization_id INTEGER NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+  created_by_user_id INTEGER NOT NULL REFERENCES users(id),
+  name TEXT NOT NULL,
+  client_id TEXT NOT NULL UNIQUE,
+  client_secret_hash TEXT NOT NULL,
+  redirect_uris TEXT NOT NULL,
+  scopes TEXT NOT NULL DEFAULT '',
+  revoked_at TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_oauth_apps_org ON oauth_apps(organization_id);
+
+-- Single-use, short-lived (10 min), PKCE-bound. code_hash never stores
+-- the raw code, same pattern as every other token this app hands out.
+CREATE TABLE IF NOT EXISTS oauth_authorization_codes (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  oauth_app_id INTEGER NOT NULL REFERENCES oauth_apps(id) ON DELETE CASCADE,
+  user_id INTEGER NOT NULL REFERENCES users(id),
+  organization_id INTEGER NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+  code_hash TEXT NOT NULL UNIQUE,
+  redirect_uri TEXT NOT NULL,
+  scopes TEXT NOT NULL DEFAULT '',
+  code_challenge TEXT NOT NULL,
+  code_challenge_method TEXT NOT NULL DEFAULT 'S256',
+  expires_at TEXT NOT NULL,
+  used_at TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- Refresh tokens for the Authorization Code grant only — mirrors
+-- services/sessions.js's family/rotation/reuse-detection design exactly
+-- (new row per rotation, old one marked 'rotated' rather than deleted,
+-- so a replayed old token is a detectable REUSE that revokes the whole
+-- family). Client Credentials grant deliberately has no refresh token
+-- here: per RFC 6749, a server-to-server caller just re-authenticates
+-- with its own client secret for a new access token.
+CREATE TABLE IF NOT EXISTS oauth_refresh_tokens (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  oauth_app_id INTEGER NOT NULL REFERENCES oauth_apps(id) ON DELETE CASCADE,
+  user_id INTEGER REFERENCES users(id),
+  organization_id INTEGER NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+  scopes TEXT NOT NULL DEFAULT '',
+  refresh_token_hash TEXT NOT NULL UNIQUE,
+  family_id TEXT NOT NULL,
+  expires_at TEXT NOT NULL,
+  revoked_at TEXT,
+  revoked_reason TEXT,
+  last_used_at TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_oauth_refresh_family ON oauth_refresh_tokens(family_id);
 `);
 
 // contract_payment_terms.structure's CHECK constraint can't be widened
@@ -1096,6 +1161,39 @@ CREATE INDEX IF NOT EXISTS idx_template_versions_template ON template_versions(t
       ALTER TABLE organization_members_rebuilt RENAME TO organization_members;
       CREATE INDEX IF NOT EXISTS idx_org_members_org ON organization_members(organization_id);
       CREATE INDEX IF NOT EXISTS idx_org_members_user ON organization_members(user_id);
+    `);
+  }
+}
+
+// idempotency_records.api_key_id (NOT NULL, FK to api_keys) can't be
+// relaxed with ALTER TABLE — same rebuild recipe, to generalize it to
+// credential_key (TEXT, "apikey:<id>" or "oauth:<id>") now that Phase 3
+// adds OAuth app access tokens as a second credential type that can hit
+// the same idempotent /v1 routes with no api_keys row to reference.
+// Guarded on the column actually being named api_key_id still; any row
+// that existed under the old schema (extremely unlikely — this table
+// only shipped hours earlier, in the same brief, with no UI yet to
+// generate real traffic) survives remapped rather than dropped.
+{
+  const existing = db.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'idempotency_records'").get();
+  if (existing && existing.sql.includes("api_key_id")) {
+    db.exec(`
+      CREATE TABLE idempotency_records_rebuilt (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        credential_key TEXT NOT NULL,
+        idempotency_key TEXT NOT NULL,
+        request_fingerprint TEXT NOT NULL,
+        response_status INTEGER NOT NULL,
+        response_body TEXT NOT NULL,
+        created_at TEXT NOT NULL DEFAULT (datetime('now')),
+        UNIQUE (credential_key, idempotency_key)
+      );
+      INSERT INTO idempotency_records_rebuilt
+        (id, credential_key, idempotency_key, request_fingerprint, response_status, response_body, created_at)
+      SELECT id, 'apikey:' || api_key_id, idempotency_key, request_fingerprint, response_status, response_body, created_at
+      FROM idempotency_records;
+      DROP TABLE idempotency_records;
+      ALTER TABLE idempotency_records_rebuilt RENAME TO idempotency_records;
     `);
   }
 }

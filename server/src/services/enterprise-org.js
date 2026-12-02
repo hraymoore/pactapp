@@ -302,31 +302,45 @@ function reactivateMember({ organizationId, targetUserId, actingUserId }) {
 }
 
 // What an Owner/Admin sees before removing someone — "what they own,"
-// with options to transfer or revoke. api_keys/webhooks/oauth_apps are
-// always 0 for now (those tables don't exist until Phase 3/4); this
-// function is the one place that'll need extending when they do, rather
-// than every caller of it.
+// with options to transfer or revoke. webhookEndpoints stays 0 until
+// Phase 4 adds that table; api_keys/oauth_apps are real counts as of
+// Phase 3.
 function offboardingPreview({ organizationId, targetUserId }) {
   const ownedContracts = db
     .prepare(`SELECT COUNT(*) as n FROM contracts WHERE organization_id = ? AND owner_id = ?`)
     .get(organizationId, targetUserId).n;
+  const apiKeys = db
+    .prepare(`SELECT COUNT(*) as n FROM api_keys WHERE organization_id = ? AND created_by_user_id = ? AND revoked_at IS NULL`)
+    .get(organizationId, targetUserId).n;
+  const oauthApps = db
+    .prepare(`SELECT COUNT(*) as n FROM oauth_apps WHERE organization_id = ? AND created_by_user_id = ? AND revoked_at IS NULL`)
+    .get(organizationId, targetUserId).n;
   return {
     ownedContracts,
-    apiKeys: 0,
+    apiKeys,
     webhookEndpoints: 0,
-    oauthApps: 0,
+    oauthApps,
   };
 }
 
-// Revokes/transfers everything a removed member created in this org that
-// isn't plain contract ownership (handled separately, since contracts
-// aren't deleted or reassigned just because their creator left — same
-// "nothing about a contract's content changes when an account closes"
-// principle already used for closed user accounts). No-ops for keys/
-// webhooks/OAuth apps until Phase 3/4 add real tables to touch; kept as
-// its own function so those phases extend THIS, not every call site.
+// Revokes everything a removed member personally created in this org
+// that isn't plain contract ownership (handled separately, since
+// contracts aren't deleted or reassigned just because their creator
+// left — same "nothing about a contract's content changes when an
+// account closes" principle already used for closed user accounts).
+// transferToUserId is accepted for a future "hand these off instead of
+// killing them" option but not implemented yet — every key/app the
+// removed member created is simply revoked, a safe default since an
+// org that actually wants to keep using one can always mint a fresh
+// one under the new owner. webhooksRevoked stays 0 until Phase 4.
 function revokeDeveloperAssetsForMember({ organizationId, targetUserId, transferToUserId }) {
-  return { apiKeysRevoked: 0, webhooksRevoked: 0, oauthAppsHandled: 0 };
+  const keys = db.prepare(`UPDATE api_keys SET revoked_at = datetime('now') WHERE organization_id = ? AND created_by_user_id = ? AND revoked_at IS NULL`).run(organizationId, targetUserId);
+  const apps = db.prepare(`SELECT id FROM oauth_apps WHERE organization_id = ? AND created_by_user_id = ? AND revoked_at IS NULL`).all(organizationId, targetUserId);
+  for (const app of apps) {
+    db.prepare(`UPDATE oauth_apps SET revoked_at = datetime('now') WHERE id = ?`).run(app.id);
+    db.prepare(`UPDATE oauth_refresh_tokens SET revoked_at = datetime('now'), revoked_reason = 'app_revoked' WHERE oauth_app_id = ? AND revoked_at IS NULL`).run(app.id);
+  }
+  return { apiKeysRevoked: keys.changes, webhooksRevoked: 0, oauthAppsHandled: apps.length };
 }
 
 function removeMember({ organizationId, targetUserId, actingUserId, transferAssetsToUserId }) {

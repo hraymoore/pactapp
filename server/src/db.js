@@ -879,6 +879,88 @@ CREATE TABLE IF NOT EXISTS login_events (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS idx_login_events_user ON login_events(user_id, created_at DESC);
+
+-- Enterprise org features (Enterprise API brief, Phase 1). Everyday/
+-- Professional orgs keep using organization_members exactly as before
+-- (role in 'owner'/'admin'/'member', direct-add-by-email, no status) —
+-- none of this touches their behavior. Only an Enterprise-tier org
+-- (owner's users.tier = 'business') is ever offered the extra roles,
+-- token-based invitations, or anything below; routes enforce that, not
+-- this schema.
+
+-- A role's permission set, seeded at boot from role-permissions.js and
+-- kept here (rather than only in code) so it's inspectable/adjustable
+-- without a deploy, per the brief's own "keep roles in a data file/table"
+-- instruction. One row per (role, permission) granted.
+CREATE TABLE IF NOT EXISTS role_permissions (
+  role TEXT NOT NULL,
+  permission TEXT NOT NULL,
+  PRIMARY KEY (role, permission)
+);
+
+-- Single-use, expiring invitations — the token a brand-new (or existing)
+-- email clicks to join an org, as opposed to organization_members' old
+-- "add an existing Pact user by email directly" path, which Everyday/
+-- Professional still uses unchanged. token_hash only (never the raw
+-- token), same reasoning as every other token this app hands out.
+CREATE TABLE IF NOT EXISTS organization_invitations (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  organization_id INTEGER NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+  email TEXT NOT NULL,
+  role TEXT NOT NULL,
+  token_hash TEXT NOT NULL UNIQUE,
+  invited_by INTEGER NOT NULL REFERENCES users(id),
+  note TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  expires_at TEXT NOT NULL,
+  accepted_at TEXT,
+  revoked_at TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_org_invitations_org ON organization_invitations(organization_id);
+-- At most one LIVE (not accepted, not revoked) invitation per (org, email)
+-- at a time — re-inviting the same address replaces rather than piles up.
+CREATE UNIQUE INDEX IF NOT EXISTS idx_org_invitations_live_email
+  ON organization_invitations(organization_id, email)
+  WHERE accepted_at IS NULL AND revoked_at IS NULL;
+
+-- Owner -> new-owner handoff. A row exists only while a transfer is in
+-- flight; completed/canceled ones stay for history. completes_at is set
+-- once the new owner accepts (now + 24h) — nothing finalizes before
+-- then, which is the "cooling-off" the brief asks for.
+CREATE TABLE IF NOT EXISTS ownership_transfers (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  organization_id INTEGER NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+  from_user_id INTEGER NOT NULL REFERENCES users(id),
+  to_user_id INTEGER NOT NULL REFERENCES users(id),
+  status TEXT NOT NULL DEFAULT 'pending_acceptance' CHECK (status IN ('pending_acceptance', 'pending_cooldown', 'completed', 'canceled')),
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  accepted_at TEXT,
+  completes_at TEXT,
+  canceled_at TEXT,
+  canceled_by INTEGER REFERENCES users(id)
+);
+CREATE INDEX IF NOT EXISTS idx_ownership_transfers_org ON ownership_transfers(organization_id);
+
+-- Append-only, account/org-level audit log — distinct from the existing
+-- audit_log table, which is scoped to one contract's own history
+-- (signing, approvals, payments). This one covers the org/account-wide
+-- actions the brief calls out: invites, role changes, removals, key/
+-- webhook/OAuth-app lifecycle, sensitive:read access, logins, failed
+-- auth, exports. Never updated or deleted by anything in this app —
+-- that's what "append-only" means here; nothing enforces it at the SQL
+-- level beyond that no code path does an UPDATE or DELETE on it.
+CREATE TABLE IF NOT EXISTS org_audit_log (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  organization_id INTEGER REFERENCES organizations(id) ON DELETE CASCADE,
+  actor_user_id INTEGER REFERENCES users(id),
+  actor_label TEXT,
+  action TEXT NOT NULL,
+  detail TEXT,
+  ip_hint TEXT,
+  user_agent TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_org_audit_log_org ON org_audit_log(organization_id, created_at DESC);
 `);
 
 // contract_payment_terms.structure's CHECK constraint can't be widened
@@ -917,6 +999,44 @@ CREATE INDEX IF NOT EXISTS idx_login_events_user ON login_events(user_id, create
       FROM contract_payment_terms;
       DROP TABLE contract_payment_terms;
       ALTER TABLE contract_payment_terms_rebuilt RENAME TO contract_payment_terms;
+    `);
+  }
+}
+
+// organization_members.role's CHECK constraint is in the same position:
+// widening it from the original 3 roles ('owner', 'admin', 'member') to
+// the Enterprise API brief's 6 needs the same rebuild recipe. Everyday/
+// Professional orgs never get offered anything beyond the original 3 —
+// only the new columns (status/invited_by/invited_at/accepted_at/
+// removed_at) matter to them, backfilled so every existing row reads as
+// an active member that's always been one (accepted_at = created_at),
+// which is simply true for every row that predates this migration.
+{
+  const existing = db.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'organization_members'").get();
+  if (existing && !existing.sql.includes("'developer'")) {
+    db.exec(`
+      CREATE TABLE organization_members_rebuilt (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        organization_id INTEGER NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+        user_id INTEGER NOT NULL REFERENCES users(id),
+        role TEXT NOT NULL CHECK (role IN ('owner', 'admin', 'member', 'developer', 'contracts_manager', 'billing', 'viewer')),
+        status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('invited', 'active', 'suspended', 'removed')),
+        invited_by INTEGER REFERENCES users(id),
+        invited_at TEXT,
+        accepted_at TEXT,
+        removed_at TEXT,
+        mfa_grace_started_at TEXT,
+        created_at TEXT NOT NULL DEFAULT (datetime('now')),
+        UNIQUE (organization_id, user_id)
+      );
+      INSERT INTO organization_members_rebuilt
+        (id, organization_id, user_id, role, status, invited_at, accepted_at, created_at, mfa_grace_started_at)
+      SELECT id, organization_id, user_id, role, 'active', created_at, created_at, created_at, created_at
+      FROM organization_members;
+      DROP TABLE organization_members;
+      ALTER TABLE organization_members_rebuilt RENAME TO organization_members;
+      CREATE INDEX IF NOT EXISTS idx_org_members_org ON organization_members(organization_id);
+      CREATE INDEX IF NOT EXISTS idx_org_members_user ON organization_members(user_id);
     `);
   }
 }
@@ -1047,6 +1167,11 @@ for (const stmt of [
   // login/Settings code checks, never "is password_hash set."
   "ALTER TABLE users ADD COLUMN has_password INTEGER NOT NULL DEFAULT 1",
   "ALTER TABLE users ADD COLUMN primary_login_method TEXT NOT NULL DEFAULT 'password'",
+  // Enterprise API brief, Phase 1. Off by default: an org only pays the
+  // MFA-for-everyone cost if its Owner opts in, same as every other
+  // org-wide setting here is additive and never retroactively changes
+  // behavior for an org that predates it.
+  "ALTER TABLE organizations ADD COLUMN require_mfa_for_all INTEGER NOT NULL DEFAULT 0",
 ]) {
   try {
     db.exec(stmt);

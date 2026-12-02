@@ -67,13 +67,21 @@ function requireTier(tiers) {
 // Routes that already inline a fresh password check of their own
 // (change-password, close account, MFA disable) don't need this too —
 // that inline check already satisfies the same requirement.
-function requireStepUp(req, res, next) {
+// Pulled out of requireStepUp so a route that only SOMETIMES needs it
+// (e.g. "require re-authentication for adding an Admin," but not for
+// every org-management call) can ask the same question inline instead
+// of needing the whole request gated by a fixed middleware.
+function hasValidStepUp(req) {
   const token = req.cookies && req.cookies.pact_step_up;
   const payload = token && verifyStepUpToken(token);
-  if (!payload || !req.user || payload.sub !== req.user.id) {
+  return !!(payload && req.user && payload.sub === req.user.id);
+}
+
+function requireStepUp(req, res, next) {
+  if (!hasValidStepUp(req)) {
     return res.status(403).json({ error: "Please re-enter your password to continue.", stepUpRequired: true });
   }
   next();
 }
 
-module.exports = { attachUser, requireAuth, requireTier, requireStepUp };
+module.exports = { attachUser, requireAuth, requireTier, requireStepUp, hasValidStepUp };

@@ -1,8 +1,31 @@
 const express = require("express");
 const router = express.Router();
 const db = require("../db");
-const { requireAuth } = require("../middleware/auth");
+const { requireAuth, hasValidStepUp } = require("../middleware/auth");
 const { isValidEinFormat, normalizeEin, getMembership, requireMembership, teamMemberLimit } = require("../services/organizations");
+const {
+  isEnterpriseOrg,
+  hasPermission,
+  assertMfaSatisfied,
+  invitationsSentToday,
+  listPendingInvitations,
+  createInvitation,
+  revokeInvitation,
+  findInvitationByToken,
+  acceptInvitation,
+  changeMemberRole,
+  suspendMember,
+  reactivateMember,
+  offboardingPreview,
+  removeMember,
+  pendingOwnershipTransferFor,
+  requestOwnershipTransfer,
+  acceptOwnershipTransfer,
+  cancelOwnershipTransfer,
+  finalizeDueOwnershipTransfers,
+  listOrgAuditLog,
+  MAX_INVITES_PER_DAY,
+} = require("../services/enterprise-org");
 const { logAudit } = require("../services/signing");
 
 router.use(express.json());
@@ -12,7 +35,7 @@ function orgWithRole(org, userId) {
   const membership = getMembership(org.id, userId);
   const owner = db.prepare("SELECT tier FROM users WHERE id = ?").get(org.owner_user_id);
   const memberCount = db
-    .prepare("SELECT COUNT(*) as n FROM organization_members WHERE organization_id = ?")
+    .prepare("SELECT COUNT(*) as n FROM organization_members WHERE organization_id = ? AND status != 'removed'")
     .get(org.id).n;
   const limit = teamMemberLimit(owner ? owner.tier : "free");
   return {
@@ -20,8 +43,39 @@ function orgWithRole(org, userId) {
     myRole: membership ? membership.role : null,
     memberCount,
     memberLimit: Number.isFinite(limit) ? limit : null, // null = unlimited; Infinity doesn't survive JSON
+    isEnterprise: owner ? owner.tier === "business" : false,
   };
 }
+
+// Single-use invitation acceptance — registered before any /:id route so
+// Express never has a chance to match "invitations" itself as an :id.
+// Public in the sense of "no org membership required yet" (the whole
+// point), but still requires being logged in to SOME Pact account —
+// matches "they create a Free profile or sign in with Google/Microsoft"
+// first, per the brief.
+router.post("/invitations/accept", (req, res) => {
+  const { token } = req.body || {};
+  if (!token) return res.status(400).json({ error: "An invitation token is required." });
+  try {
+    const org = acceptInvitation({ rawToken: token, acceptingUser: req.user });
+    res.json({ ok: true, organization: orgWithRole(org, req.user.id) });
+  } catch (err) {
+    res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+// Lets the accept-invite page show what the token is actually for (org
+// name, role) before the user commits. Still behind requireAuth like
+// every other route in this file — a brand-new visitor following the
+// email link signs up or logs in first (same ?next= redirect pattern
+// used elsewhere), then this renders once they're authenticated.
+router.get("/invitations/preview", (req, res) => {
+  const { token } = req.query || {};
+  const invitation = token && findInvitationByToken(String(token));
+  if (!invitation) return res.status(404).json({ error: "That invitation link is invalid, expired, or already used." });
+  const org = db.prepare("SELECT name FROM organizations WHERE id = ?").get(invitation.organization_id);
+  res.json({ organizationName: org ? org.name : "an organization", role: invitation.role, email: invitation.email });
+});
 
 // Team-invite and role-management are the two permissions the site audit
 // calls out as needing MFA once an admin's account has real money/scale
@@ -101,14 +155,21 @@ router.get("/:id", (req, res) => {
   } catch (err) {
     return res.status(err.status || 500).json({ error: err.message });
   }
+  finalizeDueOwnershipTransfers(); // lazy catch-up in case the cron hasn't run yet
   const members = db
     .prepare(
-      `SELECT m.id, m.role, m.created_at, u.id as user_id, u.name, u.email
+      `SELECT m.id, m.role, m.status, m.created_at, u.id as user_id, u.name, u.email
        FROM organization_members m JOIN users u ON u.id = m.user_id
-       WHERE m.organization_id = ? ORDER BY m.created_at ASC`
+       WHERE m.organization_id = ? AND m.status != 'removed' ORDER BY m.created_at ASC`
     )
     .all(org.id);
-  res.json({ organization: orgWithRole(org, req.user.id), members });
+  const refreshedOrg = db.prepare("SELECT * FROM organizations WHERE id = ?").get(org.id);
+  const response = { organization: orgWithRole(refreshedOrg, req.user.id), members };
+  if (isEnterpriseOrg(org.id)) {
+    response.pendingInvitations = listPendingInvitations(org.id);
+    response.pendingOwnershipTransfer = pendingOwnershipTransferFor(org.id);
+  }
+  res.json(response);
 });
 
 router.put("/:id", (req, res) => {
@@ -119,9 +180,22 @@ router.put("/:id", (req, res) => {
   } catch (err) {
     return res.status(err.status || 500).json({ error: err.message });
   }
-  const { name, ein, address, contactEmail, pointOfContact } = req.body || {};
+  const { name, ein, address, contactEmail, pointOfContact, requireMfaForAll } = req.body || {};
   if (ein && !isValidEinFormat(ein)) {
     return res.status(400).json({ error: "EIN should look like 12-3456789." });
+  }
+  // requireMfaForAll is an Enterprise-only org setting (the brief's
+  // "Optional org setting: Require MFA for all members"); silently
+  // ignored for Everyday/Professional rather than erroring, same as any
+  // other field nobody sent (COALESCE pattern below) — and Owner-only,
+  // since it changes every other member's access requirements.
+  if (typeof requireMfaForAll === "boolean" && isEnterpriseOrg(org.id)) {
+    try {
+      requireMembership(org.id, req.user.id, ["owner"]);
+      db.prepare("UPDATE organizations SET require_mfa_for_all = ? WHERE id = ?").run(requireMfaForAll ? 1 : 0, org.id);
+    } catch (err) {
+      return res.status(err.status || 500).json({ error: err.message });
+    }
   }
   db.prepare(
     `UPDATE organizations SET
@@ -187,9 +261,21 @@ router.get("/:id/contracts", (req, res) => {
 // Members — invite an existing Pact profile by email, same "must already
 // have an account" rule as per-contract sharing. owner/admin only; only an
 // owner can grant the admin role (an admin can only add plain members).
-router.post("/:id/members", requireMfaForOrgAdmin, (req, res) => {
+router.post("/:id/members", (req, res) => {
   const org = db.prepare("SELECT * FROM organizations WHERE id = ?").get(req.params.id);
   if (!org) return res.status(404).json({ error: "Organization not found." });
+  if (isEnterpriseOrg(org.id)) {
+    return res.status(400).json({
+      error: "This organization uses invitations instead of adding members directly — use POST /:id/invitations.",
+      useInvitations: true,
+    });
+  }
+  if (MFA_REQUIRED_TIERS.includes(req.user.tier) && !req.user.mfaEnabled) {
+    return res.status(403).json({
+      error: "Team invites and role changes require two-factor authentication on your account. Turn it on in Settings first.",
+      mfaRequired: true,
+    });
+  }
   let membership;
   try {
     membership = requireMembership(org.id, req.user.id, ["owner", "admin"]);
@@ -237,11 +323,15 @@ router.post("/:id/members", requireMfaForOrgAdmin, (req, res) => {
   res.status(201).json({ ok: true });
 });
 
-router.put("/:id/members/:memberId", requireMfaForOrgAdmin, (req, res) => {
+router.put("/:id/members/:memberId", (req, res) => {
   const org = db.prepare("SELECT * FROM organizations WHERE id = ?").get(req.params.id);
   if (!org) return res.status(404).json({ error: "Organization not found." });
+  const enterprise = isEnterpriseOrg(org.id);
+  let membership;
   try {
-    requireMembership(org.id, req.user.id, ["owner"]);
+    // Legacy keeps its original owner-only restriction (checked again
+    // explicitly below); Enterprise lets Admin manage non-Owner roles too.
+    membership = requireMembership(org.id, req.user.id, enterprise ? ["owner", "admin"] : ["owner"]);
   } catch (err) {
     return res.status(err.status || 500).json({ error: err.message });
   }
@@ -250,27 +340,106 @@ router.put("/:id/members/:memberId", requireMfaForOrgAdmin, (req, res) => {
     .get(req.params.memberId, org.id);
   if (!target) return res.status(404).json({ error: "Member not found." });
 
-  const { role } = req.body || {};
-  if (!["owner", "admin", "member"].includes(role)) {
-    return res.status(400).json({ error: "role must be 'owner', 'admin' or 'member'." });
-  }
-  if (target.role === "owner" && role !== "owner") {
-    const otherOwners = db
-      .prepare("SELECT COUNT(*) as n FROM organization_members WHERE organization_id = ? AND role = 'owner' AND id != ?")
-      .get(org.id, target.id).n;
-    if (otherOwners === 0) {
-      return res.status(400).json({ error: "An organization needs at least one owner — promote someone else first." });
+  if (!enterprise) {
+    if (MFA_REQUIRED_TIERS.includes(req.user.tier) && !req.user.mfaEnabled) {
+      return res.status(403).json({
+        error: "Team invites and role changes require two-factor authentication on your account. Turn it on in Settings first.",
+        mfaRequired: true,
+      });
     }
+    const { role } = req.body || {};
+    if (!["owner", "admin", "member"].includes(role)) {
+      return res.status(400).json({ error: "role must be 'owner', 'admin' or 'member'." });
+    }
+    if (target.role === "owner" && role !== "owner") {
+      const otherOwners = db
+        .prepare("SELECT COUNT(*) as n FROM organization_members WHERE organization_id = ? AND role = 'owner' AND id != ?")
+        .get(org.id, target.id).n;
+      if (otherOwners === 0) {
+        return res.status(400).json({ error: "An organization needs at least one owner — promote someone else first." });
+      }
+    }
+    db.prepare("UPDATE organization_members SET role = ? WHERE id = ?").run(role, target.id);
+    return res.json({ ok: true });
   }
-  db.prepare("UPDATE organization_members SET role = ? WHERE id = ?").run(role, target.id);
-  res.json({ ok: true });
+
+  // Enterprise: 6-role matrix, step-up required to grant Admin, and the
+  // real 14-day-grace MFA rule (not the old blanket tier check above).
+  try {
+    assertMfaSatisfied(org.id, membership, req.user);
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message, mfaRequired: err.mfaRequired, graceEndsAt: err.graceEndsAt });
+  }
+  const { role } = req.body || {};
+  if (role === "admin" && !hasValidStepUp(req)) {
+    return res.status(403).json({ error: "Please re-enter your password to continue.", stepUpRequired: true });
+  }
+  try {
+    changeMemberRole({ organizationId: org.id, targetUserId: target.user_id, newRole: role, actingUserId: req.user.id, actingMembership: membership });
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+// Every route on this resource keys :memberId by organization_members.id
+// (the membership row), never users.id — matches the pre-existing PUT/
+// DELETE /:id/members/:memberId convention those two routes already
+// shipped with, so one path segment means one thing everywhere it appears.
+function resolveMemberUserId(organizationId, memberId) {
+  const row = db.prepare("SELECT user_id FROM organization_members WHERE id = ? AND organization_id = ?").get(memberId, organizationId);
+  if (!row) throw Object.assign(new Error("Member not found."), { status: 404 });
+  return row.user_id;
+}
+
+router.post("/:id/members/:memberId/suspend", (req, res) => {
+  const org = db.prepare("SELECT * FROM organizations WHERE id = ?").get(req.params.id);
+  if (!org) return res.status(404).json({ error: "Organization not found." });
+  try {
+    const membership = requireMembership(org.id, req.user.id, ["owner", "admin"]);
+    assertMfaSatisfied(org.id, membership, req.user);
+    const targetUserId = resolveMemberUserId(org.id, req.params.memberId);
+    suspendMember({ organizationId: org.id, targetUserId, actingUserId: req.user.id });
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(err.status || 500).json({ error: err.message, mfaRequired: err.mfaRequired });
+  }
+});
+
+router.post("/:id/members/:memberId/reactivate", (req, res) => {
+  const org = db.prepare("SELECT * FROM organizations WHERE id = ?").get(req.params.id);
+  if (!org) return res.status(404).json({ error: "Organization not found." });
+  try {
+    const membership = requireMembership(org.id, req.user.id, ["owner", "admin"]);
+    assertMfaSatisfied(org.id, membership, req.user);
+    const targetUserId = resolveMemberUserId(org.id, req.params.memberId);
+    reactivateMember({ organizationId: org.id, targetUserId, actingUserId: req.user.id });
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(err.status || 500).json({ error: err.message, mfaRequired: err.mfaRequired });
+  }
+});
+
+router.get("/:id/members/:memberId/offboarding-preview", (req, res) => {
+  const org = db.prepare("SELECT * FROM organizations WHERE id = ?").get(req.params.id);
+  if (!org) return res.status(404).json({ error: "Organization not found." });
+  try {
+    requireMembership(org.id, req.user.id, ["owner", "admin"]);
+    if (!isEnterpriseOrg(org.id)) return res.status(403).json({ error: "This feature requires the Enterprise tier.", upgradeRequired: true });
+    const targetUserId = resolveMemberUserId(org.id, req.params.memberId);
+    res.json(offboardingPreview({ organizationId: org.id, targetUserId }));
+  } catch (err) {
+    res.status(err.status || 500).json({ error: err.message });
+  }
 });
 
 router.delete("/:id/members/:memberId", (req, res) => {
   const org = db.prepare("SELECT * FROM organizations WHERE id = ?").get(req.params.id);
   if (!org) return res.status(404).json({ error: "Organization not found." });
+  const enterprise = isEnterpriseOrg(org.id);
+  let membership;
   try {
-    requireMembership(org.id, req.user.id, ["owner", "admin"]);
+    membership = requireMembership(org.id, req.user.id, ["owner", "admin"]);
   } catch (err) {
     return res.status(err.status || 500).json({ error: err.message });
   }
@@ -279,17 +448,169 @@ router.delete("/:id/members/:memberId", (req, res) => {
     .get(req.params.memberId, org.id);
   if (!target) return res.status(404).json({ error: "Member not found." });
 
-  if (target.role === "owner") {
-    const otherOwners = db
-      .prepare("SELECT COUNT(*) as n FROM organization_members WHERE organization_id = ? AND role = 'owner' AND id != ?")
-      .get(org.id, target.id).n;
-    if (otherOwners === 0) {
-      return res.status(400).json({ error: "Can't remove the only owner — promote someone else first." });
+  if (!enterprise) {
+    if (target.role === "owner") {
+      const otherOwners = db
+        .prepare("SELECT COUNT(*) as n FROM organization_members WHERE organization_id = ? AND role = 'owner' AND id != ?")
+        .get(org.id, target.id).n;
+      if (otherOwners === 0) {
+        return res.status(400).json({ error: "Can't remove the only owner — promote someone else first." });
+      }
     }
+    db.prepare("DELETE FROM organization_members WHERE id = ?").run(target.id);
+    return res.json({ ok: true });
   }
 
-  db.prepare("DELETE FROM organization_members WHERE id = ?").run(target.id);
-  res.json({ ok: true });
+  try {
+    assertMfaSatisfied(org.id, membership, req.user);
+    const { transferAssetsTo } = req.body || {};
+    removeMember({ organizationId: org.id, targetUserId: target.user_id, actingUserId: req.user.id, transferAssetsToUserId: transferAssetsTo || null });
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(err.status || 500).json({ error: err.message, mfaRequired: err.mfaRequired });
+  }
+});
+
+// --- Invitations (Enterprise only) ---------------------------------------
+
+router.get("/:id/invitations", (req, res) => {
+  const org = db.prepare("SELECT * FROM organizations WHERE id = ?").get(req.params.id);
+  if (!org) return res.status(404).json({ error: "Organization not found." });
+  try {
+    requireMembership(org.id, req.user.id, ["owner", "admin"]);
+    if (!isEnterpriseOrg(org.id)) return res.status(403).json({ error: "This feature requires the Enterprise tier.", upgradeRequired: true });
+    res.json({ invitations: listPendingInvitations(org.id), sentToday: invitationsSentToday(org.id), dailyLimit: MAX_INVITES_PER_DAY });
+  } catch (err) {
+    res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+router.post("/:id/invitations", (req, res) => {
+  const org = db.prepare("SELECT * FROM organizations WHERE id = ?").get(req.params.id);
+  if (!org) return res.status(404).json({ error: "Organization not found." });
+  let membership;
+  try {
+    membership = requireMembership(org.id, req.user.id, ["owner", "admin"]);
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message });
+  }
+  if (!isEnterpriseOrg(org.id)) return res.status(403).json({ error: "This feature requires the Enterprise tier.", upgradeRequired: true });
+  try {
+    assertMfaSatisfied(org.id, membership, req.user);
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message, mfaRequired: err.mfaRequired, graceEndsAt: err.graceEndsAt });
+  }
+  const { email, role, note } = req.body || {};
+  if (role === "admin" && membership.role !== "owner") {
+    return res.status(403).json({ error: "Only the owner can grant the admin role." });
+  }
+  if (role === "admin" && !hasValidStepUp(req)) {
+    return res.status(403).json({ error: "Please re-enter your password to continue.", stepUpRequired: true });
+  }
+  // Team-member cap is the ORG OWNER's tier, not the inviter's — same
+  // reasoning as POST /:id/members above (owner is always 'business'
+  // for an Enterprise org anyway, so this is really just Infinity, but
+  // kept consistent rather than special-cased away).
+  const owner = db.prepare("SELECT tier FROM users WHERE id = ?").get(org.owner_user_id);
+  const limit = teamMemberLimit(owner ? owner.tier : "free");
+  const currentCount = db.prepare("SELECT COUNT(*) as n FROM organization_members WHERE organization_id = ? AND status != 'removed'").get(org.id).n;
+  if (currentCount >= limit) {
+    return res.status(403).json({ error: `This Business is at its ${limit}-member limit.`, upgradeRequired: true });
+  }
+  try {
+    const invitation = createInvitation({ organizationId: org.id, email, role, invitedByUserId: req.user.id, note });
+    res.status(201).json({ ok: true, invitation: { id: invitation.id, email: invitation.email, role: invitation.role, expiresAt: invitation.expiresAt } });
+  } catch (err) {
+    res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+router.delete("/:id/invitations/:invitationId", (req, res) => {
+  const org = db.prepare("SELECT * FROM organizations WHERE id = ?").get(req.params.id);
+  if (!org) return res.status(404).json({ error: "Organization not found." });
+  try {
+    requireMembership(org.id, req.user.id, ["owner", "admin"]);
+    revokeInvitation({ organizationId: org.id, invitationId: Number(req.params.invitationId), actingUserId: req.user.id });
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+// --- Ownership transfer (Enterprise only) --------------------------------
+
+router.get("/:id/transfer-ownership", (req, res) => {
+  const org = db.prepare("SELECT * FROM organizations WHERE id = ?").get(req.params.id);
+  if (!org) return res.status(404).json({ error: "Organization not found." });
+  try {
+    requireMembership(org.id, req.user.id);
+    finalizeDueOwnershipTransfers();
+    res.json({ pendingTransfer: pendingOwnershipTransferFor(org.id) || null });
+  } catch (err) {
+    res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+// Requires step-up (password + MFA, since requireStepUp's own check
+// already covers MFA when the account has it) per "Transfer ownership:
+// requires password + MFA."
+router.post("/:id/transfer-ownership", (req, res) => {
+  const org = db.prepare("SELECT * FROM organizations WHERE id = ?").get(req.params.id);
+  if (!org) return res.status(404).json({ error: "Organization not found." });
+  if (!isEnterpriseOrg(org.id)) return res.status(403).json({ error: "This feature requires the Enterprise tier.", upgradeRequired: true });
+  try {
+    requireMembership(org.id, req.user.id, ["owner"]);
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message });
+  }
+  if (!hasValidStepUp(req)) {
+    return res.status(403).json({ error: "Please re-enter your password to continue.", stepUpRequired: true });
+  }
+  const { newOwnerUserId } = req.body || {};
+  try {
+    const transfer = requestOwnershipTransfer({ organizationId: org.id, fromUserId: req.user.id, toUserId: Number(newOwnerUserId) });
+    res.status(201).json({ ok: true, transfer });
+  } catch (err) {
+    res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+router.post("/:id/transfer-ownership/:transferId/accept", (req, res) => {
+  const org = db.prepare("SELECT * FROM organizations WHERE id = ?").get(req.params.id);
+  if (!org) return res.status(404).json({ error: "Organization not found." });
+  try {
+    requireMembership(org.id, req.user.id);
+    const transfer = acceptOwnershipTransfer({ transferId: Number(req.params.transferId), acceptingUserId: req.user.id });
+    res.json({ ok: true, transfer });
+  } catch (err) {
+    res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+router.post("/:id/transfer-ownership/:transferId/cancel", (req, res) => {
+  const org = db.prepare("SELECT * FROM organizations WHERE id = ?").get(req.params.id);
+  if (!org) return res.status(404).json({ error: "Organization not found." });
+  try {
+    requireMembership(org.id, req.user.id);
+    cancelOwnershipTransfer({ transferId: Number(req.params.transferId), actingUserId: req.user.id });
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+// --- Audit log (Enterprise only) ------------------------------------------
+
+router.get("/:id/audit-log", (req, res) => {
+  const org = db.prepare("SELECT * FROM organizations WHERE id = ?").get(req.params.id);
+  if (!org) return res.status(404).json({ error: "Organization not found." });
+  try {
+    requireMembership(org.id, req.user.id, ["owner", "admin"]);
+    if (!isEnterpriseOrg(org.id)) return res.status(403).json({ error: "This feature requires the Enterprise tier.", upgradeRequired: true });
+    res.json({ entries: listOrgAuditLog(org.id) });
+  } catch (err) {
+    res.status(err.status || 500).json({ error: err.message });
+  }
 });
 
 module.exports = router;

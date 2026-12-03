@@ -23,6 +23,11 @@ const PACT_SUB_PROCESSORS = [
     purpose:
       "Malware scanning for every file uploaded to the Archive feature, before it's stored. Cloudmersive receives the file's bytes to scan them; Pact does not store a document in the Archive at all if this scan can't be completed or finds a threat.",
   },
+  {
+    name: "Plausible Analytics",
+    purpose:
+      "Privacy-focused site analytics — no cookies, no cross-site tracking, and IP addresses are not stored. Plausible records only: page views; and these specific product events — sign-up started/completed, template opened, contract created, contract sent, contract signed, and upgrade button clicked. Contract text, names, email addresses, and contract or account IDs are never sent to Plausible.",
+  },
 ];
 
 function renderSubProcessorList(el) {

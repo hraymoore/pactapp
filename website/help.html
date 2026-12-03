@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Help Center — Pact</title>
+<meta name="description" content="Answers to common questions about getting started, templates and forms, signing and sending, billing, security and privacy, and closing your account.">
+<link rel="canonical" href="https://www.pactappstore.com/help.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Pact">
+<meta property="og:title" content="Help Center — Pact">
+<meta property="og:description" content="Answers to common questions about getting started, templates and forms, signing and sending, billing, security and privacy, and closing your account.">
+<meta property="og:image" content="https://www.pactappstore.com/static/brand/pact-og-card.png?v=2">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://www.pactappstore.com/static/brand/pact-og-card.png?v=2">
+<meta name="theme-color" content="#0b0c0f">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="/static/brand/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="/static/brand/favicon.ico?v=2" sizes="any">
+<link rel="icon" href="/static/brand/favicon-32.png?v=2" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/static/brand/apple-touch-icon.png?v=2">
+<link rel="stylesheet" href="css/style.css?v=5">
+<script defer data-domain="pactappstore.com" src="https://plausible.io/js/script.js"></script>
+<script>window.plausible = window.plausible || function() { (window.plausible.q = window.plausible.q || []).push(arguments) }</script>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="wrap">
+    <a href="index.html" class="brand"><img src="/static/brand/pact-logo.svg?v=2" alt="Pact" width="34" height="34"> Pact</a>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="templates.html">Templates</a>
+      <div class="nav-dropdown">
+        <button class="nav-dropdown-toggle" type="button">More <span class="nav-dropdown-caret">&#9662;</span></button>
+        <div class="nav-dropdown-menu">
+          <a href="forms.html">Forms</a>
+          <a href="packets.html">Packets</a>
+          <a href="quotes.html">Quotes</a>
+          <a href="intake-forms.html">Intake Forms</a>
+          <a href="document-requests.html">Requests</a>
+          <a href="calendar.html">Calendar</a>
+          <a href="contractor-payments.html">Payment Tracker</a>
+          <a href="wishlist.html">Suggestions</a>
+          <a href="features.html">Security &amp; AI</a>
+        </div>
+      </div>
+      <a href="pricing.html">Pricing</a>
+      <a href="about.html">About</a>
+      <a href="help.html" class="active">Help</a>
+      <a href="contact.html">Contact</a>
+    </div>
+    <div class="nav-actions">
+      <div data-auth="out" style="display:flex;gap:12px;">
+        <a href="login.html" class="btn btn-ghost-dark btn-sm">Log In</a>
+        <a href="signup.html" class="btn btn-gold btn-sm">Create Profile</a>
+      </div>
+      <div data-auth="in" style="display:none;align-items:center;gap:12px;">
+        <span class="tier-pill" data-user-tier>Starter</span>
+        <a href="dashboard.html" class="avatar" data-user-avatar>P</a>
+      </div>
+    </div>
+    <button class="nav-toggle" aria-label="Menu">&#9776;</button>
+  </div>
+</nav>
+
+<header class="hero" style="padding:90px 0 40px;">
+  <div class="wrap">
+    <div class="eyebrow">Help Center</div>
+    <h1 style="max-width:640px;">Answers to common questions</h1>
+    <p style="max-width:560px;">Can't find what you need? <a href="contact.html" style="color:var(--gold-bright);">Contact support</a> directly.</p>
+    <div class="field" style="max-width:480px;margin-top:20px;">
+      <input id="helpSearch" type="search" placeholder="Search help articles..." aria-label="Search help articles">
+    </div>
+  </div>
+</header>
+
+<div class="wrap" style="padding:0 20px;">
+  <div id="helpDraftBanner" class="alert alert-gold show" style="max-width:700px;">
+    <strong>Draft content.</strong> This Help Center is a first pass — short answers awaiting review before they're final. Something inaccurate or missing? <a href="contact.html" style="color:var(--gold-bright);text-decoration:underline;">Let us know</a>.
+  </div>
+</div>
+
+<section class="section" style="padding-top:10px;">
+  <div class="wrap">
+    <div id="helpNoResults" style="display:none;text-align:center;color:var(--silver);padding:40px 0;">No help articles match that search.</div>
+    <div id="helpSections"></div>
+  </div>
+</section>
+
+<footer class="footer"></footer>
+
+<script src="js/mobile-menu.js"></script>
+<script src="js/app.js"></script>
+<script src="js/footer.js"></script>
+<script src="js/error-toast.js"></script>
+<script>
+  let HELP_DATA = null;
+
+  function escapeHtmlHelp(s) {
+    return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  function renderSections(query) {
+    const q = (query || "").trim().toLowerCase();
+    const container = document.getElementById("helpSections");
+    const noResults = document.getElementById("helpNoResults");
+    container.innerHTML = "";
+    let totalMatches = 0;
+
+    HELP_DATA.sections.forEach((section) => {
+      const matches = !q
+        ? section.questions
+        : section.questions.filter((item) =>
+            [item.q, item.a, item.keywords || ""].some((s) => s.toLowerCase().includes(q))
+          );
+      if (matches.length === 0) return;
+      totalMatches += matches.length;
+
+      const sectionEl = document.createElement("div");
+      sectionEl.style.marginBottom = "36px";
+      sectionEl.innerHTML = `
+        <h2 id="${section.id}" style="font-size:1.3rem;margin-bottom:14px;">${escapeHtmlHelp(section.title)}</h2>
+        ${matches
+          .map(
+            (item) => `
+          <details class="card" style="margin-bottom:10px;">
+            <summary style="cursor:pointer;font-weight:600;">${escapeHtmlHelp(item.q)}</summary>
+            <p style="margin:10px 0 0;color:var(--silver-soft);">${escapeHtmlHelp(item.a)}</p>
+          </details>`
+          )
+          .join("")}
+      `;
+      container.appendChild(sectionEl);
+    });
+
+    noResults.style.display = totalMatches === 0 ? "" : "none";
+  }
+
+  (async () => {
+    HELP_DATA = await fetch("data/help.json").then((r) => r.json());
+    renderSections("");
+
+    const searchInput = document.getElementById("helpSearch");
+    searchInput.addEventListener("input", () => renderSections(searchInput.value));
+
+    // Deep-link support: #security-privacy etc. opens that section's
+    // details so a shared link lands somewhere useful, not just scrolled
+    // to a closed accordion.
+    const hash = window.location.hash.replace("#", "");
+    if (hash) {
+      const target = document.getElementById(hash);
+      if (target) {
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+  })();
+</script>
+</body>
+</html>

@@ -24,6 +24,8 @@
 <link rel="icon" href="/static/brand/favicon-32.png?v=2" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/static/brand/apple-touch-icon.png?v=2">
 <link rel="stylesheet" href="css/style.css?v=5">
+<script defer data-domain="pactappstore.com" src="https://plausible.io/js/script.js"></script>
+<script>window.plausible = window.plausible || function() { (window.plausible.q = window.plausible.q || []).push(arguments) }</script>
 </head>
 <body>
 
@@ -176,6 +178,7 @@
 
   document.getElementById("signupForm").addEventListener("submit", async (e) => {
     e.preventDefault();
+    window.plausible("Signup Started", { props: { accountType } });
     const email = document.getElementById("email").value.trim();
     const password = document.getElementById("password").value;
     const alertBox = document.getElementById("formAlert");
@@ -204,6 +207,7 @@
       // and unlocking gated templates needs a paid tier, chosen separately
       // and later from Settings or Pricing.
       await PactAPI.signup(payload);
+      window.plausible("Signup Completed", { props: { accountType } });
     } catch (err) {
       alertBox.textContent = err.message;
       alertBox.classList.add("show");

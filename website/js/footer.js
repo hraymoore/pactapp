@@ -37,6 +37,7 @@ function footerHtml() {
         <div>
           <h4>Company</h4>
           <a href="about.html">About</a>
+          <a href="help.html">Help Center</a>
           <a href="contact.html">Contact</a>
           <a href="signup.html">Create a Profile</a>
           <a href="login.html">Log In</a>

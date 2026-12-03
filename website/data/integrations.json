@@ -1,0 +1,17 @@
+[
+  { "id": "stripe", "name": "Stripe", "category": "Payments", "description": "Billing, subscriptions, and payouts.", "icon": "💳", "status": "connected", "connectHref": "dashboard.html#settings/settings-billing" },
+  { "id": "zapier", "name": "Zapier", "category": "Automation", "description": "Connect Pact to thousands of other apps with no code.", "icon": "⚡", "status": "coming_soon" },
+  { "id": "make", "name": "Make", "category": "Automation", "description": "Build visual automations that react to contract events.", "icon": "🔧", "status": "coming_soon" },
+  { "id": "google-drive", "name": "Google Drive", "category": "Storage", "description": "Sync signed contracts and templates to a Drive folder.", "icon": "📁", "status": "coming_soon" },
+  { "id": "onedrive", "name": "OneDrive", "category": "Storage", "description": "Sync signed contracts and templates to a OneDrive folder.", "icon": "📁", "status": "coming_soon" },
+  { "id": "dropbox", "name": "Dropbox", "category": "Storage", "description": "Sync signed contracts and templates to a Dropbox folder.", "icon": "📁", "status": "coming_soon" },
+  { "id": "slack", "name": "Slack", "category": "Messaging", "description": "Get notified in a channel when a contract is sent or signed.", "icon": "💬", "status": "coming_soon" },
+  { "id": "teams", "name": "Microsoft Teams", "category": "Messaging", "description": "Get notified in a channel when a contract is sent or signed.", "icon": "💬", "status": "coming_soon" },
+  { "id": "quickbooks", "name": "QuickBooks", "category": "Accounting", "description": "Sync signed contract totals to your books.", "icon": "📊", "status": "coming_soon" },
+  { "id": "xero", "name": "Xero", "category": "Accounting", "description": "Sync signed contract totals to your books.", "icon": "📊", "status": "coming_soon" },
+  { "id": "hubspot", "name": "HubSpot", "category": "CRM", "description": "Attach contracts to deals and contacts automatically.", "icon": "🧷", "status": "coming_soon" },
+  { "id": "salesforce", "name": "Salesforce", "category": "CRM", "description": "Attach contracts to deals and contacts automatically.", "icon": "🧷", "status": "coming_soon" },
+  { "id": "google-calendar", "name": "Google Calendar", "category": "Calendar", "description": "Add renewal and expiration dates to a shared calendar.", "icon": "🗓️", "status": "coming_soon" },
+  { "id": "outlook-calendar", "name": "Outlook Calendar", "category": "Calendar", "description": "Add renewal and expiration dates to a shared calendar.", "icon": "🗓️", "status": "coming_soon" },
+  { "id": "sso-scim", "name": "SSO / SCIM", "category": "Identity", "description": "Single sign-on and automated user provisioning for your org.", "icon": "🔑", "status": "coming_soon" }
+]

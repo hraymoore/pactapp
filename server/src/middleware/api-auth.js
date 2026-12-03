@@ -11,6 +11,7 @@ const db = require("../db");
 const { findActiveApiKeyByRaw, touchApiKey, hasScope, ipAllowed } = require("../services/api-keys");
 const { verifyOAuthAccessToken } = require("../auth-utils");
 const { apiError } = require("../services/api-errors");
+const { recordApiUsage } = require("../services/api-usage");
 
 function requestId(req, res, next) {
   req.requestId = crypto.randomUUID();
@@ -84,12 +85,15 @@ function requireApiKey(requiredScope) {
         return apiError(req, res, 401, "invalid_api_key", "This app's access has been revoked.");
       }
       if (!orgIsEnterprise(payload.organizationId)) {
+        recordApiUsage(payload.organizationId, "live", true);
         return apiError(req, res, 401, "org_not_enterprise", "This organization is no longer on the Enterprise tier.");
       }
       const scopes = Array.isArray(payload.scopes) ? payload.scopes : [];
       if (requiredScope && !scopes.includes(requiredScope)) {
+        recordApiUsage(payload.organizationId, "live", true);
         return apiError(req, res, 403, "missing_scope", `This OAuth token does not have the '${requiredScope}' scope.`);
       }
+      recordApiUsage(payload.organizationId, "live", false);
       req.apiAuth = {
         credentialKey: `oauth:${app.id}`,
         organizationId: payload.organizationId,
@@ -116,15 +120,19 @@ function requireApiKey(requiredScope) {
       // same effect) — the key stops working immediately, same as
       // every other Enterprise feature checks live, not at issuance.
       // Not counted as a guessing attempt: it's a real, known key.
+      recordApiUsage(key.organization_id, key.environment, true);
       return apiError(req, res, 401, "org_not_enterprise", "This organization is no longer on the Enterprise tier.");
     }
     if (!ipAllowed(key, req.ip)) {
+      recordApiUsage(key.organization_id, key.environment, true);
       return apiError(req, res, 401, "ip_not_allowed", "This API key's IP allowlist does not include the requesting address.");
     }
     if (requiredScope && !hasScope(key, requiredScope)) {
+      recordApiUsage(key.organization_id, key.environment, true);
       return apiError(req, res, 403, "missing_scope", `This API key does not have the '${requiredScope}' scope.`);
     }
     touchApiKey(key.id, req.ip);
+    recordApiUsage(key.organization_id, key.environment, false);
     req.apiAuth = {
       credentialKey: `apikey:${key.id}`,
       keyId: key.id,

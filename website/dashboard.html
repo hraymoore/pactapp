@@ -367,8 +367,22 @@
             </div>
 
             <h4 id="devUsage" style="font-size:0.9rem;margin:24px 0 10px;padding-top:16px;border-top:1px solid var(--border-dark);">Usage</h4>
-            <p style="font-size:0.8rem;color:var(--silver);margin:0 0 10px;">A quick snapshot of what's active. A full usage/anomaly dashboard is coming in a later update.</p>
+            <p style="font-size:0.8rem;color:var(--silver);margin:0 0 10px;">A snapshot of what's active, plus daily API request volume for the last 14 days. A day with heavy, mostly-failing traffic emails the org's Owner/Admins automatically.</p>
             <div id="bizUsageSummary" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;"></div>
+            <div id="bizUsageChart" style="display:flex;align-items:flex-end;gap:4px;height:80px;margin-top:16px;"></div>
+            <p id="bizUsageChartEmpty" style="display:none;font-size:0.8rem;color:var(--silver);margin-top:10px;">No API requests recorded in the last 14 days.</p>
+
+            <h4 style="font-size:0.9rem;margin:20px 0 10px;padding-top:16px;border-top:1px solid var(--border-dark);">Audit Log <span style="font-size:0.75rem;color:var(--silver);font-weight:400;">(Owner/Admin only)</span></h4>
+            <p id="bizAuditLogNoAccess" style="display:none;font-size:0.85rem;color:var(--silver);">Only the Owner or an Admin can view the audit log.</p>
+            <div id="bizAuditLogContent" style="display:none;">
+              <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+                <button class="btn btn-ghost-dark btn-sm" id="bizAuditVerifyBtn">Verify integrity</button>
+                <button class="btn btn-ghost-dark btn-sm" id="bizAuditExportCsvBtn">Export CSV</button>
+                <button class="btn btn-ghost-dark btn-sm" id="bizAuditExportJsonBtn">Export JSON</button>
+              </div>
+              <p id="bizAuditVerifyResult" style="font-size:0.82rem;margin:0 0 10px;"></p>
+              <div id="bizAuditLogList" style="max-height:280px;overflow-y:auto;"></div>
+            </div>
           </div>
         </div>
 
@@ -3144,6 +3158,68 @@
         <div style="font-size:1.4rem;font-weight:700;">${t.value}</div>
         <div style="font-size:0.75rem;color:var(--silver);">${t.label}</div>
       </div>`).join("");
+
+    const { daily } = await apiJson(`/api/organizations/${CURRENT_ORG.id}/usage`);
+    const chart = document.getElementById("bizUsageChart");
+    const emptyNote = document.getElementById("bizUsageChartEmpty");
+    if (!daily.length) {
+      chart.innerHTML = "";
+      emptyNote.style.display = "";
+    } else {
+      emptyNote.style.display = "none";
+      const maxRequests = Math.max(...daily.map(d => d.requests), 1);
+      chart.innerHTML = daily.map(d => {
+        const heightPct = Math.max(4, Math.round((d.requests / maxRequests) * 100));
+        const hasErrors = d.errors > 0;
+        return `<div title="${d.date}: ${d.requests} request(s), ${d.errors} error(s)" style="flex:1;min-width:6px;height:${heightPct}%;border-radius:3px 3px 0 0;background:${hasErrors ? "var(--ruby)" : "var(--gold-bright)"};"></div>`;
+      }).join("");
+    }
+  }
+
+  async function setupAuditLog() {
+    const noAccess = document.getElementById("bizAuditLogNoAccess");
+    const content = document.getElementById("bizAuditLogContent");
+    const canView = CURRENT_ORG.myRole === "owner" || CURRENT_ORG.myRole === "admin";
+    if (!canView) {
+      noAccess.style.display = "";
+      content.style.display = "none";
+      return;
+    }
+    noAccess.style.display = "none";
+    content.style.display = "";
+    await renderBizAuditLog();
+
+    document.getElementById("bizAuditVerifyBtn").addEventListener("click", async () => {
+      const result = document.getElementById("bizAuditVerifyResult");
+      try {
+        const data = await apiJson(`/api/organizations/${CURRENT_ORG.id}/audit-log/verify`);
+        result.style.color = data.intact ? "var(--emerald-bright)" : "var(--ruby-bright)";
+        result.textContent = data.intact
+          ? `Integrity check passed — ${data.checked} entr${data.checked === 1 ? "y" : "ies"} verified, no gaps or alterations detected.`
+          : `Integrity check FAILED at entry #${data.brokenAtId} — the log may have been altered.`;
+      } catch (err) {
+        result.style.color = "var(--ruby-bright)";
+        result.textContent = err.message;
+      }
+    });
+    document.getElementById("bizAuditExportCsvBtn").addEventListener("click", () => {
+      window.open(`/api/organizations/${CURRENT_ORG.id}/audit-log/export?format=csv`, "_blank");
+    });
+    document.getElementById("bizAuditExportJsonBtn").addEventListener("click", () => {
+      window.open(`/api/organizations/${CURRENT_ORG.id}/audit-log/export?format=json`, "_blank");
+    });
+  }
+
+  async function renderBizAuditLog() {
+    const { entries } = await apiJson(`/api/organizations/${CURRENT_ORG.id}/audit-log`);
+    const wrap = document.getElementById("bizAuditLogList");
+    wrap.innerHTML = entries.length ? "" : '<p style="font-size:0.85rem;color:var(--silver);">No audit log entries yet.</p>';
+    entries.forEach(e => {
+      const row = document.createElement("div");
+      row.style.cssText = "padding:6px 0;font-size:0.82rem;border-bottom:1px solid var(--border-dark);";
+      row.innerHTML = `<span style="color:var(--silver);">${new Date(e.created_at.replace(" ", "T") + "Z").toLocaleString()}</span> — <strong>${escapeHtmlBiz(e.action)}</strong>${e.detail ? ` — ${escapeHtmlBiz(e.detail)}` : ""}`;
+      wrap.appendChild(row);
+    });
   }
 
   const DEV_TOOLS_SCOPES = ["contracts:read", "contracts:write", "contracts:send", "templates:read", "templates:write", "forms:read", "members:read"];
@@ -3197,6 +3273,7 @@
     await renderBizOAuthApps();
     await renderBizWebhooks();
     await renderBizUsage();
+    await setupAuditLog();
 
     // This card's content was hidden (display:none) until just now, so
     // a deep link like #business/devWebhooks that arrived before this

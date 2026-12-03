@@ -142,7 +142,7 @@
       <p><code class="inline">request_id</code> also comes back as the <code class="inline">X-Request-Id</code> response header on every call — include it if you ever need support's help debugging a specific request.</p>
 
       <h2 id="rate-limits">Rate limits</h2>
-      <p>600 requests/minute per credential on reads, 60/minute on writes (create/update/send). Every response carries <code class="inline">X-RateLimit-Limit</code>, <code class="inline">X-RateLimit-Remaining</code>, and (once limited) <code class="inline">Retry-After</code>. Repeated failed authentication from one IP address (an invalid or missing key, not a valid key that's merely out of scope) is throttled separately at 10/minute and triggers a short lockout.</p>
+      <p>600 requests/minute per credential on reads, 60/minute on writes (create/update/send). Every response carries <code class="inline">X-RateLimit-Limit</code>, <code class="inline">X-RateLimit-Remaining</code>, and (once limited) <code class="inline">Retry-After</code>. Repeated failed authentication from one IP address (an invalid or missing key, not a valid key that's merely out of scope) is throttled separately at 10/minute and triggers a short lockout. Request volume and error rate per day are visible on the Usage page in Settings &amp; Account &rsaquo; Developers &amp; Integrations. For the platform's own availability, see <a href="status.html">Status</a>.</p>
 
       <h2 id="webhooks">Webhooks</h2>
       <p>Register an endpoint from Developers &amp; Integrations &rsaquo; Webhooks. Each delivery is a signed HTTPS POST:</p>

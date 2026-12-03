@@ -10,6 +10,7 @@ const db = require("../db");
 const { mailerConfigured, sendMail } = require("./mailer");
 const { revokeAllForUser } = require("./sessions");
 const { ENTERPRISE_ROLES, LEGACY_ROLES, roleHasPermission } = require("./role-permissions");
+const { computeAuditRowHash } = require("./audit-hash");
 
 const INVITE_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 const MAX_INVITES_PER_DAY = 50;
@@ -55,17 +56,49 @@ function randomToken() {
   return crypto.randomBytes(32).toString("base64url");
 }
 
+// Tamper-evident per the brief: each row's hash covers its own content
+// plus the previous row's hash (services/audit-hash.js), so altering
+// or deleting any entry breaks every hash that follows it. See
+// verifyOrgAuditLog below for the self-check this enables.
 function logOrgAudit({ organizationId, actorUserId, actorLabel, action, detail, ip, userAgent }) {
+  const last = db.prepare(`SELECT row_hash FROM org_audit_log WHERE organization_id = ? ORDER BY id DESC LIMIT 1`).get(organizationId);
+  const prevHash = last ? last.row_hash : null;
+  const rowHash = computeAuditRowHash(prevHash, organizationId, actorUserId, actorLabel, action, detail);
   db.prepare(
-    `INSERT INTO org_audit_log (organization_id, actor_user_id, actor_label, action, detail, ip_hint, user_agent)
-     VALUES (?, ?, ?, ?, ?, ?, ?)`
-  ).run(organizationId, actorUserId || null, actorLabel || null, action, detail || null, ip || null, userAgent || null);
+    `INSERT INTO org_audit_log (organization_id, actor_user_id, actor_label, action, detail, ip_hint, user_agent, prev_hash, row_hash)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+  ).run(organizationId, actorUserId || null, actorLabel || null, action, detail || null, ip || null, userAgent || null, prevHash, rowHash);
 }
 
 function listOrgAuditLog(organizationId, limit = 100) {
   return db
     .prepare(`SELECT * FROM org_audit_log WHERE organization_id = ? ORDER BY created_at DESC, id DESC LIMIT ?`)
     .all(organizationId, limit);
+}
+
+// Walks the WHOLE chain in id order and recomputes every hash,
+// reporting the first row (if any) where it doesn't match — that row
+// or an earlier one was altered, or a row between it and its
+// predecessor was deleted. Doesn't require every row to trace back to
+// a single "beginning of time" root: the brief's own 1-year retention
+// means older rows get purged (scripts/send-audit-log-purge.js), so a
+// row whose prev_hash is NULL simply starts a new, equally valid
+// verification run from there — exactly what the oldest SURVIVING row
+// after a purge looks like.
+function verifyOrgAuditLog(organizationId) {
+  const rows = db.prepare(`SELECT * FROM org_audit_log WHERE organization_id = ? ORDER BY id ASC`).all(organizationId);
+  let expectedPrev = null;
+  for (const row of rows) {
+    if (row.prev_hash !== expectedPrev) {
+      return { intact: false, brokenAtId: row.id, checked: rows.length };
+    }
+    const recomputed = computeAuditRowHash(row.prev_hash, row.organization_id, row.actor_user_id, row.actor_label, row.action, row.detail);
+    if (recomputed !== row.row_hash) {
+      return { intact: false, brokenAtId: row.id, checked: rows.length };
+    }
+    expectedPrev = row.row_hash;
+  }
+  return { intact: true, checked: rows.length };
 }
 
 // --- Roles --------------------------------------------------------------
@@ -498,5 +531,6 @@ module.exports = {
   finalizeDueOwnershipTransfers,
   listOrgAuditLog,
   logOrgAudit,
+  verifyOrgAuditLog,
   MAX_INVITES_PER_DAY,
 };

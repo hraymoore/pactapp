@@ -22,7 +22,9 @@
     "ownership-transfers": "node scripts/ping-ownership-transfers.js",
     "ownership-transfers-local": "node scripts/send-ownership-transfers.js",
     "webhook-deliveries": "node scripts/ping-webhook-deliveries.js",
-    "webhook-deliveries-local": "node scripts/send-webhook-deliveries.js"
+    "webhook-deliveries-local": "node scripts/send-webhook-deliveries.js",
+    "audit-log-purge": "node scripts/ping-audit-log-purge.js",
+    "audit-log-purge-local": "node scripts/send-audit-log-purge.js"
   },
   "engines": {
     "node": ">=22.5.0"

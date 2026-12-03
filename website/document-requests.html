@@ -152,6 +152,7 @@
 
 <script src="js/mobile-menu.js"></script>
 <script src="js/app.js"></script>
+<script src="js/error-toast.js"></script>
 <script src="js/footer.js"></script>
 <script>
   let CURRENT_USER = null;
@@ -295,7 +296,7 @@
       const btn = document.querySelector(`[data-reveal="${fieldKey}"]`);
       if (btn) btn.remove();
     } catch (err) {
-      alert(err.message);
+      PactToast.show(err.message);
     }
   }
 
@@ -305,7 +306,7 @@
       await apiJson(`/api/document-requests/${requestId}/revoke`, { method: "POST" });
       await renderRequestDetail(requestId);
     } catch (err) {
-      alert(err.message);
+      PactToast.show(err.message);
     }
   }
 

@@ -73,8 +73,11 @@ async function checkForm(form) {
   return result;
 }
 
-async function main() {
-  const forms = JSON.parse(fs.readFileSync(FORMS_PATH, "utf8"));
+// Only entries with a real, loadable URL get checked -- Pact's own
+// templates (agency: "Pact", action: "template") have no external page to
+// verify and were never meant to carry a lastVerified date at all.
+async function run() {
+  const forms = JSON.parse(fs.readFileSync(FORMS_PATH, "utf8")).filter((f) => f.action !== "template");
   const results = [];
 
   for (const form of forms) {
@@ -104,9 +107,38 @@ async function main() {
     failed.forEach((r) => console.log(`  - ${r.id}: ${r.officialUrl} — ${r.error || r.httpStatus}`));
     process.exitCode = 1;
   }
+
+  // A report file on Render's web dyno isn't somewhere Ray would ever
+  // see it (and server/data-static/ isn't on the persistent disk mount —
+  // see forms-registry.js), so the only part of "list them for me" that
+  // actually reaches a human on a schedule is this email, reusing the
+  // same mailer.js path as every other "something needs your attention"
+  // notification in this app (webhook auto-disable, usage anomaly alerts).
+  if (failed.length > 0) {
+    const { mailerConfigured, sendMail } = require("../server/src/services/mailer");
+    const to = process.env.FORMS_CHECK_ALERT_EMAIL;
+    if (to && mailerConfigured()) {
+      const lines = failed.map((r) => `- ${r.name} (${r.id}): ${r.officialUrl} — ${r.error || `HTTP ${r.httpStatus}`}`);
+      sendMail({
+        to,
+        subject: `Pact: ${failed.length} government form link(s) need a look`,
+        text:
+          `The weekly forms-link check found ${failed.length} of ${results.length} officialUrl(s) that didn't load:\n\n` +
+          lines.join("\n") +
+          `\n\nThese stay undated (no "Verified" line shown) until someone checks the form and the description still matches, ` +
+          `then updates lastVerified in server/data-static/forms.json.`,
+      });
+    }
+  }
+
+  return { totalForms: results.length, failedCount: failed.length, failed: failed.map((r) => ({ id: r.id, url: r.officialUrl, error: r.error || r.httpStatus })) };
 }
 
-main().catch((err) => {
-  console.error("check-forms.js crashed:", err);
-  process.exitCode = 1;
-});
+module.exports = { run };
+
+if (require.main === module) {
+  run().catch((err) => {
+    console.error("check-forms.js crashed:", err);
+    process.exitCode = 1;
+  });
+}

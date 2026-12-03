@@ -24,7 +24,9 @@
     "webhook-deliveries": "node scripts/ping-webhook-deliveries.js",
     "webhook-deliveries-local": "node scripts/send-webhook-deliveries.js",
     "audit-log-purge": "node scripts/ping-audit-log-purge.js",
-    "audit-log-purge-local": "node scripts/send-audit-log-purge.js"
+    "audit-log-purge-local": "node scripts/send-audit-log-purge.js",
+    "check-forms": "node scripts/ping-check-forms.js",
+    "check-forms-local": "node ../scripts/check-forms.js"
   },
   "engines": {
     "node": ">=22.5.0"

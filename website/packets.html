@@ -118,6 +118,7 @@
 
 <script src="js/mobile-menu.js"></script>
 <script src="js/app.js"></script>
+<script src="js/error-toast.js"></script>
 <script src="js/footer.js"></script>
 <script>
   let CURRENT_USER = null;
@@ -270,7 +271,7 @@
           });
           await renderPacketDetail(packetId);
         } catch (err) {
-          alert(err.message);
+          PactToast.show(err.message);
         }
       });
     });
@@ -302,7 +303,7 @@
       });
       window.location.href = `dashboard.html?contract=${contract.id}`;
     } catch (err) {
-      alert(err.message);
+      PactToast.show(err.message);
     }
   }
 

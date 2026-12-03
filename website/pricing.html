@@ -258,6 +258,7 @@
 
 <script src="js/mobile-menu.js"></script>
 <script src="js/app.js"></script>
+<script src="js/error-toast.js"></script>
 <script src="js/footer.js"></script>
 <script>
   (async () => {
@@ -279,7 +280,7 @@
             window.location.href = "dashboard.html";
           }
         } catch (err) {
-          alert(err.message);
+          PactToast.show(err.message);
           link.textContent = original;
         }
       });
@@ -299,7 +300,7 @@
             window.location.href = "dashboard.html";
           }
         } catch (err) {
-          alert(err.message);
+          PactToast.show(err.message);
           link.textContent = original;
         }
       });

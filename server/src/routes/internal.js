@@ -71,4 +71,14 @@ router.post("/run-audit-log-purge", requireInternalSecret, (req, res) => {
   res.json({ ok: true, ...run() });
 });
 
+// check-forms.js lives at the repo root (not server/scripts/ like every
+// other job here) since the brief names it to be run directly as
+// `node scripts/check-forms.js` from the repo root, independent of the
+// server. Each check is a real network call to an external agency site,
+// so this is async like the webhook/billing jobs above.
+router.post("/run-check-forms", requireInternalSecret, async (req, res) => {
+  const { run } = require("../../../scripts/check-forms");
+  res.json({ ok: true, ...(await run()) });
+});
+
 module.exports = router;

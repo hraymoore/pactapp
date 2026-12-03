@@ -146,6 +146,7 @@
 
 <script src="js/mobile-menu.js"></script>
 <script src="js/app.js"></script>
+<script src="js/error-toast.js"></script>
 <script src="js/footer.js"></script>
 <script>
   const TIER_LABEL = { free: "Free", starter: "Starter", everyday: "Everyday", pro: "Professional", business: "Enterprise" };
@@ -200,7 +201,7 @@
       if (err.status === 403 && err.payload && err.payload.requiredTier) {
         alert(`${err.message}\n\nUpgrade on the Pricing page, or buy just this one template below.`);
       } else {
-        alert(err.message);
+        PactToast.show(err.message);
       }
     }
   }
@@ -232,7 +233,7 @@
         window.location.href = `dashboard.html?contract=${data.purchase.contract_id}`;
       }
     } catch (err) {
-      alert(err.message);
+      PactToast.show(err.message);
       btn.disabled = false;
       btn.textContent = original;
     }
@@ -400,7 +401,7 @@
           await apiJson(`/api/wishlist/${btn.dataset.vote}/vote`, { method: "POST", body: JSON.stringify({}) });
           await renderMostRequested(user);
         } catch (err) {
-          alert(err.message);
+          PactToast.show(err.message);
         }
       });
     });

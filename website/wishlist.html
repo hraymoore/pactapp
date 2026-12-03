@@ -130,6 +130,7 @@
 
 <script src="js/mobile-menu.js"></script>
 <script src="js/app.js"></script>
+<script src="js/error-toast.js"></script>
 <script src="js/footer.js"></script>
 <script>
   let CURRENT_USER = null;
@@ -177,7 +178,7 @@
       await apiJson(`/api/wishlist/${id}/vote`, { method: "POST", body: JSON.stringify({}) });
       await render();
     } catch (err) {
-      alert(err.message);
+      PactToast.show(err.message);
     }
   }
 

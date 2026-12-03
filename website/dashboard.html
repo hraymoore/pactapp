@@ -1005,6 +1005,7 @@
 <script src="https://js.stripe.com/v3/"></script>
 <script src="js/mobile-menu.js"></script>
 <script src="js/app.js"></script>
+<script src="js/error-toast.js"></script>
 <script>
   const TIER_ORDER = ["free", "starter", "everyday", "pro", "business"];
   const TIER_LABEL = { free: "Free", starter: "Starter", everyday: "Everyday", pro: "Professional", business: "Enterprise" };
@@ -1444,7 +1445,7 @@
       const { contract } = await apiJson(`/api/contracts/${editingId}`);
       await renderApprovalPanel(contract);
     } catch (err) {
-      alert(err.message);
+      PactToast.show(err.message);
     }
   }
 
@@ -1455,7 +1456,7 @@
       const { contract } = await apiJson(`/api/contracts/${editingId}`);
       await renderApprovalPanel(contract);
     } catch (err) {
-      alert(err.message);
+      PactToast.show(err.message);
     }
   }
 
@@ -1794,7 +1795,7 @@
       STRIPE_ELEMENTS.create("payment").mount("#paymentElementContainer");
       payNowModal.classList.add("show");
     } catch (err) {
-      alert(err.message);
+      PactToast.show(err.message);
     }
   });
   document.getElementById("closePayNowModal").addEventListener("click", () => payNowModal.classList.remove("show"));
@@ -1846,7 +1847,7 @@
           const { url } = await apiJson("/api/payments/connect/onboarding-link", { method: "POST", body: JSON.stringify({}) });
           window.location.href = url;
         } catch (err) {
-          alert(err.message);
+          PactToast.show(err.message);
           setupBtn.disabled = false;
         }
       });
@@ -1922,7 +1923,7 @@
           await renderAttachments();
           btn.textContent = "Attached ✓";
         } catch (err) {
-          alert(err.message);
+          PactToast.show(err.message);
           btn.disabled = false;
         }
       });
@@ -1962,7 +1963,7 @@
       await renderContracts();
       await renderAudit();
     } catch (err) {
-      alert(err.message);
+      PactToast.show(err.message);
     }
   });
 
@@ -1995,7 +1996,7 @@
         : `<p style="margin-bottom:10px;">${data.emailNote}</p><div class="field"><label>Share this signing link</label><input readonly value="${data.signUrl}" onclick="this.select()"></div>`;
       await renderContracts();
     } catch (err) {
-      alert(err.message);
+      PactToast.show(err.message);
     }
   });
 
@@ -2027,7 +2028,7 @@
       await renderContracts();
       await renderAudit();
     } catch (err) {
-      alert(err.message);
+      PactToast.show(err.message);
     }
   });
 
@@ -2358,7 +2359,7 @@
             window.location.reload();
           }
         } catch (err) {
-          alert(err.message);
+          PactToast.show(err.message);
         }
       });
       wrap.appendChild(btn);
@@ -2393,7 +2394,7 @@
             window.location.reload();
           }
         } catch (err) {
-          alert(err.message);
+          PactToast.show(err.message);
           btn.disabled = false;
         }
       });
@@ -2414,7 +2415,7 @@
           const { url } = await apiJson("/api/billing/portal", { method: "POST", body: JSON.stringify({}) });
           window.location.href = url;
         } catch (err) {
-          alert(err.message);
+          PactToast.show(err.message);
           btn.disabled = false;
         }
       });
@@ -2450,7 +2451,7 @@
           const data = await apiJson("/api/identity/start", { method: "POST", body: JSON.stringify({}) });
           window.location.href = data.url;
         } catch (err) {
-          alert(err.message);
+          PactToast.show(err.message);
         }
       });
     } catch (err) {
@@ -2651,7 +2652,7 @@
         const result = await withStepUp(() => apiJson("/api/auth/sessions/revoke-all", { method: "POST" }));
         if (result) window.location.href = "login.html";
       } catch (err) {
-        alert(err.message);
+        PactToast.show(err.message);
       }
     });
 
@@ -2706,7 +2707,7 @@
             const result = await withStepUp(() => apiJson(`/api/auth/oauth/identities/${provider}`, { method: "DELETE" }));
             if (result) await renderConnections();
           } catch (err) {
-            alert(err.message);
+            PactToast.show(err.message);
           }
         } else {
           const ok = await ensureStepUp();
@@ -2734,7 +2735,7 @@
           const result = await withStepUp(() => apiJson(`/api/auth/sessions/${btn.dataset.revokeSession}`, { method: "DELETE" }));
           if (result) await renderDevices();
         } catch (err) {
-          alert(err.message);
+          PactToast.show(err.message);
         }
       });
     });
@@ -2929,7 +2930,7 @@
           }));
           await renderBizMembers();
         } catch (err) {
-          alert(err.message);
+          PactToast.show(err.message);
           await renderBizMembers();
         }
       });
@@ -2941,7 +2942,7 @@
           await apiJson(`/api/organizations/${CURRENT_ORG.id}/members/${btn.dataset.suspendMember}/suspend`, { method: "POST" });
           await renderBizMembers();
         } catch (err) {
-          alert(err.message);
+          PactToast.show(err.message);
         }
       });
     });
@@ -2951,7 +2952,7 @@
           await apiJson(`/api/organizations/${CURRENT_ORG.id}/members/${btn.dataset.reactivateMember}/reactivate`, { method: "POST" });
           await renderBizMembers();
         } catch (err) {
-          alert(err.message);
+          PactToast.show(err.message);
         }
       });
     });
@@ -2973,7 +2974,7 @@
           await renderBizMembers();
           if (enterprise) await renderBizTransferSection();
         } catch (err) {
-          alert(err.message);
+          PactToast.show(err.message);
         }
       });
     });
@@ -3022,7 +3023,7 @@
       try {
         await apiJson(`/api/organizations/${CURRENT_ORG.id}`, { method: "PUT", body: JSON.stringify({ requireMfaForAll: mfaAllCheckbox.checked }) });
       } catch (err) {
-        alert(err.message);
+        PactToast.show(err.message);
         mfaAllCheckbox.checked = !mfaAllCheckbox.checked;
       }
     };
@@ -3071,7 +3072,7 @@
           await apiJson(`/api/organizations/${CURRENT_ORG.id}/invitations/${btn.dataset.revokeInvite}`, { method: "DELETE" });
           await renderBizPendingInvites();
         } catch (err) {
-          alert(err.message);
+          PactToast.show(err.message);
         }
       });
     });
@@ -3094,7 +3095,7 @@
           await apiJson(`/api/organizations/${CURRENT_ORG.id}/transfer-ownership/${pendingTransfer.id}/cancel`, { method: "POST" });
           await renderBizTransferSection();
         } catch (err) {
-          alert(err.message);
+          PactToast.show(err.message);
         }
       });
       return;
@@ -3116,7 +3117,7 @@
         }));
         await renderBizTransferSection();
       } catch (err) {
-        alert(err.message);
+        PactToast.show(err.message);
       }
     };
   }
@@ -3389,7 +3390,7 @@
           document.getElementById("bizApiKeyCreated").style.display = "";
           await renderBizApiKeys();
         } catch (err) {
-          alert(err.message);
+          PactToast.show(err.message);
         }
       });
     });
@@ -3400,7 +3401,7 @@
           await apiJson(`/api/organizations/${CURRENT_ORG.id}/api-keys/${btn.dataset.revokeKey}`, { method: "DELETE" });
           await renderBizApiKeys();
         } catch (err) {
-          alert(err.message);
+          PactToast.show(err.message);
         }
       });
     });
@@ -3430,7 +3431,7 @@
           document.getElementById("bizOAuthAppCreated").style.display = "";
           await renderBizOAuthApps();
         } catch (err) {
-          alert(err.message);
+          PactToast.show(err.message);
         }
       });
     });
@@ -3441,7 +3442,7 @@
           await apiJson(`/api/organizations/${CURRENT_ORG.id}/oauth-apps/${btn.dataset.revokeApp}`, { method: "DELETE" });
           await renderBizOAuthApps();
         } catch (err) {
-          alert(err.message);
+          PactToast.show(err.message);
         }
       });
     });
@@ -3471,7 +3472,7 @@
           await apiJson(`/api/organizations/${CURRENT_ORG.id}/webhook-endpoints/${btn.dataset.webhookTest}/send-test`, { method: "POST" });
           alert("Test event sent.");
         } catch (err) {
-          alert(err.message);
+          PactToast.show(err.message);
         }
       });
     });
@@ -3483,7 +3484,7 @@
           document.getElementById("bizWebhookSecretRaw").textContent = result.signingSecret;
           document.getElementById("bizWebhookCreated").style.display = "";
         } catch (err) {
-          alert(err.message);
+          PactToast.show(err.message);
         }
       });
     });
@@ -3494,7 +3495,7 @@
           await apiJson(`/api/organizations/${CURRENT_ORG.id}/webhook-endpoints/${btn.dataset.webhookToggle}/${action}`, { method: "POST" });
           await renderBizWebhooks();
         } catch (err) {
-          alert(err.message);
+          PactToast.show(err.message);
         }
       });
     });
@@ -3505,7 +3506,7 @@
           await apiJson(`/api/organizations/${CURRENT_ORG.id}/webhook-endpoints/${btn.dataset.webhookRemove}`, { method: "DELETE" });
           await renderBizWebhooks();
         } catch (err) {
-          alert(err.message);
+          PactToast.show(err.message);
         }
       });
     });
@@ -3762,7 +3763,7 @@
         a.remove();
         URL.revokeObjectURL(url);
       } catch (err) {
-        alert(err.message);
+        PactToast.show(err.message);
       } finally {
         btn.disabled = false;
         btn.textContent = "Download My Data";
@@ -4079,7 +4080,7 @@
           }
         }, 1000);
       } catch (err) {
-        alert(err.message);
+        PactToast.show(err.message);
       }
     });
 
@@ -4133,7 +4134,7 @@
         await renderArchiveUsage();
         await renderArchiveList();
       } catch (err) {
-        alert(err.message);
+        PactToast.show(err.message);
       }
     });
 

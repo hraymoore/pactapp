@@ -630,3 +630,19 @@ body.mm-scroll-lock { overflow: hidden; }
 @media (min-width: 881px) {
   .mm-overlay { display: none; }
 }
+
+/* ---------- Friendly error toast (replaces raw alert() popups) ---------- */
+#pactToastRoot { position: fixed; bottom: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; max-width: min(380px, calc(100vw - 40px)); }
+.pact-toast {
+  background: rgba(156,31,59,0.95); border: 1px solid var(--ruby); color: #fff;
+  padding: 12px 14px; border-radius: var(--radius-s); font-size: 0.85rem;
+  display: flex; align-items: flex-start; gap: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+  animation: pact-toast-in 0.2s ease-out;
+}
+.pact-toast-msg { flex: 1; }
+.pact-toast-close { background: none; border: none; color: #fff; opacity: 0.8; font-size: 1.1rem; line-height: 1; cursor: pointer; padding: 0; }
+.pact-toast-close:hover { opacity: 1; }
+@keyframes pact-toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 480px) {
+  #pactToastRoot { left: 20px; right: 20px; max-width: none; }
+}

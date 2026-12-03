@@ -159,6 +159,7 @@
 
 <script src="js/mobile-menu.js"></script>
 <script src="js/app.js"></script>
+<script src="js/error-toast.js"></script>
 <script src="js/footer.js"></script>
 <script>
   let CURRENT_USER = null;
@@ -418,7 +419,7 @@
       await apiJson(`/api/intake-forms/${formId}/links/${linkId}/revoke`, { method: "POST" });
       await renderFormDetail(formId);
     } catch (err) {
-      alert(err.message);
+      PactToast.show(err.message);
     }
   }
 
@@ -428,7 +429,7 @@
       await apiJson(`/api/intake-forms/${formId}`, { method: "DELETE" });
       window.location.href = "intake-forms.html";
     } catch (err) {
-      alert(err.message);
+      PactToast.show(err.message);
     }
   }
 
@@ -440,7 +441,7 @@
       const btn = document.querySelector(`[data-reveal-answer="${fieldKey}"]`);
       if (btn) btn.remove();
     } catch (err) {
-      alert(err.message);
+      PactToast.show(err.message);
     }
   }
 

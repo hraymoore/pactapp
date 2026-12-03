@@ -65,7 +65,7 @@ app.use("/api/status", require("./routes/status"));
 app.use(express.static(WEBSITE_DIR, { dotfiles: "allow" }));
 
 app.use("/api", (req, res) => res.status(404).json({ error: "Not found." }));
-app.use((req, res) => res.status(404).sendFile(path.join(WEBSITE_DIR, "index.html")));
+app.use((req, res) => res.status(404).sendFile(path.join(WEBSITE_DIR, "404.html")));
 
 const PORT = process.env.PORT || 4000;
 app.listen(PORT, () => {

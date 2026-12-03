@@ -254,6 +254,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   wireReveal();
   wirePasswordToggles();
   if (window.PactMobileMenu) await window.PactMobileMenu.init(user);
+  if (window.PactFooter) window.PactFooter.render();
 
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("/sw.js").catch((err) => console.warn("[pact] service worker failed:", err));

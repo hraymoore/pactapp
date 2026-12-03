@@ -45,8 +45,21 @@ function isPrivateOrReservedIpv6(ip) {
   if (lower === "::1") return true; // loopback
   if (lower.startsWith("fe80:") || lower.startsWith("fe8") || lower.startsWith("fe9") || lower.startsWith("fea") || lower.startsWith("feb")) return true; // link-local fe80::/10
   if (lower.startsWith("fc") || lower.startsWith("fd")) return true; // unique local fc00::/7
-  const mapped = lower.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/);
-  if (mapped) return isPrivateOrReservedIpv4(mapped[1]);
+  const mappedDotted = lower.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/);
+  if (mappedDotted) return isPrivateOrReservedIpv4(mappedDotted[1]);
+  // The same IPv4-mapped range can also appear as two hex groups
+  // (::ffff:7f00:1 for 127.0.0.1) rather than the dotted form above --
+  // not currently reachable through our own URL-parsing path (a literal
+  // IPv6 host comes through bracketed and dns.lookup rejects it outright
+  // rather than normalizing it this way), but cheap to close in case
+  // resolver behavior ever differs.
+  const mappedHex = lower.match(/^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/);
+  if (mappedHex) {
+    const hi = parseInt(mappedHex[1], 16);
+    const lo = parseInt(mappedHex[2], 16);
+    const dotted = [hi >> 8, hi & 0xff, lo >> 8, lo & 0xff].join(".");
+    return isPrivateOrReservedIpv4(dotted);
+  }
   return false;
 }
 
@@ -58,19 +71,30 @@ function isPrivateOrReservedIp(ip) {
 // the whole URL if ANY of them is private/reserved — an attacker who
 // controls DNS for their own domain can otherwise round-robin between
 // a public IP (passes a naive check) and a private one.
+// `blocked: true` on a rejection means we positively confirmed the
+// target is private/reserved -- a hard stop. Without it (DNS lookup
+// failure, no records), we simply don't know yet, which callers that
+// only care about blocking KNOWN-bad destinations (see createWebhookEndpoint
+// below) should let through rather than hard-reject -- a transient
+// resolver hiccup or a not-yet-provisioned domain isn't evidence of
+// anything, and delivery-time re-resolution is still the backstop either way.
+function blockedError(message) {
+  return Object.assign(new Error(message), { blocked: true });
+}
+
 function resolveSafeAddress(hostname) {
   return new Promise((resolve, reject) => {
     if (hostname === "localhost") return resolve({ address: "127.0.0.1", family: 4 });
     const literal = ipv4Parts(hostname) ? hostname : null;
     if (literal) {
-      if (isPrivateOrReservedIp(literal)) return reject(new Error("This address is not allowed (private/reserved IP range)."));
+      if (isPrivateOrReservedIp(literal)) return reject(blockedError("This address is not allowed (private/reserved IP range)."));
       return resolve({ address: literal, family: 4 });
     }
     dns.lookup(hostname, { all: true, verbatim: true }, (err, addresses) => {
       if (err) return reject(new Error("Could not resolve this hostname."));
       if (addresses.length === 0) return reject(new Error("This hostname has no DNS records."));
       if (addresses.some((a) => isPrivateOrReservedIp(a.address))) {
-        return reject(new Error("This hostname resolves to a private/reserved address and can't be used for a webhook."));
+        return reject(blockedError("This hostname resolves to a private/reserved address and can't be used for a webhook."));
       }
       resolve(addresses[0]);
     });

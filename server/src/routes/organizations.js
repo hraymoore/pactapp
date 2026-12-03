@@ -665,12 +665,20 @@ router.get("/:id/audit-log/verify", (req, res) => {
   }
 });
 
+// audit:export is Owner-only in the role matrix (role-permissions.js) --
+// Admin has audit:view but not audit:export, unlike the two routes above
+// which both require only audit:view. Checked with hasPermission rather
+// than a hardcoded requireMembership role list so this route can't drift
+// from the matrix the way it once did (Admin could export before this).
 router.get("/:id/audit-log/export", (req, res) => {
   const org = db.prepare("SELECT * FROM organizations WHERE id = ?").get(req.params.id);
   if (!org) return res.status(404).json({ error: "Organization not found." });
   try {
-    requireMembership(org.id, req.user.id, ["owner", "admin"]);
+    const membership = requireMembership(org.id, req.user.id);
     if (!isEnterpriseOrg(org.id)) return res.status(403).json({ error: "This feature requires the Enterprise tier.", upgradeRequired: true });
+    if (!hasPermission(org.id, membership, "audit:export")) {
+      return res.status(403).json({ error: "Exporting the audit log requires the Owner role." });
+    }
   } catch (err) {
     return res.status(err.status || 500).json({ error: err.message });
   }
@@ -934,7 +942,7 @@ router.get("/:id/webhook-endpoints", (req, res) => {
   }
 });
 
-router.post("/:id/webhook-endpoints", (req, res) => {
+router.post("/:id/webhook-endpoints", async (req, res) => {
   const org = db.prepare("SELECT * FROM organizations WHERE id = ?").get(req.params.id);
   if (!org) return res.status(404).json({ error: "Organization not found." });
   try {
@@ -951,7 +959,7 @@ router.post("/:id/webhook-endpoints", (req, res) => {
   if (!url) return res.status(400).json({ error: "A URL is required." });
   if (environment !== "live" && environment !== "test") return res.status(400).json({ error: "environment must be 'live' or 'test'." });
   try {
-    const created = createWebhookEndpoint({ organizationId: org.id, createdByUserId: req.user.id, url: String(url).trim(), description, environment, eventTypes });
+    const created = await createWebhookEndpoint({ organizationId: org.id, createdByUserId: req.user.id, url: String(url).trim(), description, environment, eventTypes });
     logOrgAudit({ organizationId: org.id, actorUserId: req.user.id, action: "webhook_endpoint.created", detail: `url=${url}`, ip: req.ip, userAgent: req.get("user-agent") });
     res.status(201).json({ ok: true, signingSecret: created.rawSecret, webhookEndpoint: publicWebhookEndpoint(findEndpointById(org.id, created.id)) });
   } catch (err) {

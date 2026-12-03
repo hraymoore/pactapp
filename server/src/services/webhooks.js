@@ -59,11 +59,29 @@ function publicEndpoint(row) {
   };
 }
 
-function createWebhookEndpoint({ organizationId, createdByUserId, url, description, environment, eventTypes }) {
+async function createWebhookEndpoint({ organizationId, createdByUserId, url, description, environment, eventTypes }) {
   const shape = isValidWebhookUrlShape(url);
   if (!shape.ok) throw Object.assign(new Error(shape.reason), { status: 400 });
   const unknown = (eventTypes || []).filter((e) => !EVENT_TYPES.includes(e));
   if (unknown.length) throw Object.assign(new Error(`Unknown event type(s): ${unknown.join(", ")}`), { status: 400 });
+
+  // Phase 7 finding: this header comment (and the one on resolveSafeAddress
+  // itself) already claimed the SSRF check ran "at save time AND at
+  // delivery time" -- it didn't; only delivery time actually called
+  // resolveSafeAddress. Not an exploitable SSRF on its own (the delivery-
+  // time IP-pinned check below still blocks the real network request
+  // every time), but a member could save a private/metadata URL with no
+  // error and only find out when deliveries start silently failing. This
+  // makes the save path match what was already documented and tested for.
+  // Only a CONFIRMED private/reserved resolution is rejected here -- an
+  // unresolvable hostname is let through (delivery time will fail/retry/
+  // exhaust it normally), since a lookup failure here just means "we
+  // don't know yet," not "this is a known-bad destination."
+  try {
+    await resolveSafeAddress(shape.url.hostname);
+  } catch (err) {
+    if (err.blocked) throw Object.assign(new Error(err.message), { status: 400 });
+  }
 
   const rawSecret = randomSecret();
   const info = db

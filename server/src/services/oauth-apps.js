@@ -80,7 +80,12 @@ function findActiveAppByClientId(clientId) {
 }
 
 function verifyClientSecret(app, rawSecret) {
-  return app.client_secret_hash === hashSecret(rawSecret);
+  const expected = Buffer.from(app.client_secret_hash, "hex");
+  const actual = Buffer.from(hashSecret(rawSecret), "hex");
+  // Both sides are always a fixed-length sha256 hex digest, so this never
+  // hits timingSafeEqual's length-mismatch throw -- but guard anyway,
+  // since a malformed stored hash should fail closed, not crash the request.
+  return expected.length === actual.length && crypto.timingSafeEqual(expected, actual);
 }
 
 function listOAuthAppsForOrg(organizationId, createdByUserId) {

@@ -162,9 +162,20 @@ const [, t, , v1] = signatureHeader.match(/t=(\d+),v1=([0-9a-f]+)/);
 const expected = crypto.createHmac("sha256", signingSecret)
   .update(`${t}.${rawRequestBody}`)
   .digest("hex");
-if (expected !== v1) throw new Error("invalid signature");
+const expectedBuf = Buffer.from(expected, "hex");
+const givenBuf = Buffer.from(v1, "hex");
+if (expectedBuf.length !== givenBuf.length || !crypto.timingSafeEqual(expectedBuf, givenBuf)) {
+  throw new Error("invalid signature");
+}
 // Also reject if Math.abs(Date.now()/1000 - Number(t)) > 300 (5 minutes)
-// to guard against a replayed request.</pre>
+// to guard against a stale request.
+//
+// A valid signature within that 5-minute window can still be a genuine
+// retry of an event you already processed (we recompute the signature
+// fresh on every delivery attempt, including retries hours later, so
+// retries always pass this same check) -- or a replay of a captured
+// request. Either way, track processed Pact-Event-Id values and treat a
+// repeat as already handled rather than acting on it twice.</pre>
       <p>Event types today: <code class="inline">contract.created</code>, <code class="inline">contract.updated</code>, <code class="inline">contract.sent</code>, <code class="inline">contract.signed</code>, <code class="inline">template.created</code>, <code class="inline">template.updated</code>. A failed delivery retries with backoff (5m, 30m, 2h, 6h, 12h, 24h, 48h, 72h) for up to roughly 3 days before it's marked exhausted; an endpoint auto-disables after 5 consecutive exhausted deliveries and emails your organization's Owner/Admins. The delivery log (with resend and send-test) is on the same Webhooks page.</p>
 
       <h2 id="changelog">Changelog</h2>

@@ -45,6 +45,38 @@ const sensitiveAuthLimiter = rateLimit({
   legacyHeaders: false,
 });
 
+// Phase 7 security review finding: /login had no per-IP throttle at
+// all -- only the per-ACCOUNT lockout below (MAX_LOGIN_ATTEMPTS), which
+// does nothing to stop credential stuffing/password spraying across many
+// different accounts from one IP, and doubles as a free way to lock out
+// any known email (7 wrong guesses, no IP limit discouraging it). Also
+// applied to /reactivate, which had no throttling of any kind -- not
+// even an account lockout -- despite being the same password-verification
+// oracle shape as /login.
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+// Phase 7 finding: /forgot-password had no rate limit either. Unlike the
+// login-lockout concern above, the exploit here isn't "reset my guess
+// budget for free" -- every call overwrites password_hash with a brand
+// new, high-entropy (~69-bit) temp password the attacker never sees, so
+// it doesn't hand back the ability to brute-force the real password.
+// The real exploit is simpler: anyone can email-bomb a victim's inbox
+// with temp-password mail at will, and each call also immediately
+// invalidates whatever password the real owner currently knows -- an
+// attacker who keeps calling this faster than the owner can read their
+// inbox can lock the real owner out of their own account indefinitely.
+const forgotPasswordLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
 const MAX_LOGIN_ATTEMPTS = 7;
 const TEMP_PASSWORD_TTL_MS = 30 * 60 * 1000; // 30 minutes
 const MIN_SIGNUP_AGE_YEARS = 18;
@@ -161,7 +193,7 @@ router.post("/signup", (req, res) => {
   res.status(201).json({ user: publicUser(user) });
 });
 
-router.post("/login", (req, res) => {
+router.post("/login", loginLimiter, (req, res) => {
   const { email, password, rememberMe } = req.body || {};
   if (!email || !password) {
     return res.status(400).json({ error: "Email and password are required." });
@@ -261,7 +293,7 @@ router.post("/mfa/verify-login", sensitiveAuthLimiter, (req, res) => {
 // else for "prove you're really the account holder" (see /close, /change-
 // password). Only reverses closure — never touches any other data, since
 // nothing was ever deleted or anonymized in the first place.
-router.post("/reactivate", (req, res) => {
+router.post("/reactivate", loginLimiter, (req, res) => {
   const { email, password } = req.body || {};
   if (!email || !password) {
     return res.status(400).json({ error: "Email and password are required." });
@@ -279,7 +311,7 @@ router.post("/reactivate", (req, res) => {
   res.json({ user: publicUser(refreshed) });
 });
 
-router.post("/forgot-password", (req, res) => {
+router.post("/forgot-password", forgotPasswordLimiter, (req, res) => {
   const { email } = req.body || {};
   if (!email || !email.trim()) {
     return res.status(400).json({ error: "Email is required." });

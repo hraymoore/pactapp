@@ -109,20 +109,11 @@
   </div>
 </section>
 
-<footer class="footer">
-  <div class="wrap">
-    <div class="footer-grid">
-      <div><div class="brand" style="margin-bottom:14px;"><img src="/static/brand/pact-logo.svg?v=2" alt="Pact" width="34" height="34"> Pact</div><p style="max-width:280px;">The contract platform built for how modern business actually gets agreed to.</p></div>
-      <div><h4>Product</h4><a href="templates.html">Templates</a><a href="forms.html">Tax &amp; Government Forms</a><a href="packets.html">Packets</a><a href="quotes.html">Quotes</a><a href="intake-forms.html">Intake Forms</a><a href="document-requests.html">Requests</a><a href="calendar.html">Calendar</a><a href="contractor-payments.html">Payment Tracker</a><a href="wishlist.html">Suggestions</a><a href="pricing.html">Pricing</a><a href="features.html">Security &amp; AI</a></div>
-      <div><h4>Company</h4><a href="about.html">About</a><a href="contact.html">Contact</a><a href="signup.html">Create a Profile</a><a href="login.html">Log In</a></div>
-      <div><h4>Legal</h4><a href="terms.html">Terms of Service</a><a href="privacy.html">Privacy Policy</a><a href="security.html">Security</a><a href="esignature-disclosure.html">e-Signature Disclosure</a></div>
-    </div>
-    <div class="footer-bottom"><span>&copy; 2026 Pact. All rights reserved.</span><span>Free &middot; Starter &middot; Everyday &middot; Professional &middot; Enterprise</span></div>
-  </div>
-</footer>
+<footer class="footer"></footer>
 
 <script src="js/mobile-menu.js"></script>
 <script src="js/app.js"></script>
+<script src="js/footer.js"></script>
 <script>
   let CURRENT_AGENCY = "All";
   let CURRENT_CATEGORY = "All";
@@ -185,18 +176,24 @@
       return;
     }
 
-    grid.innerHTML = forms.map(f => `
+    grid.innerHTML = forms.map(f => {
+      const isPactTemplate = f.action === "template";
+      const cta = isPactTemplate
+        ? `<a href="${f.officialUrl}" class="btn btn-ghost-dark btn-sm">Use this Pact template &rarr;</a>`
+        : `<a href="${f.officialUrl}" target="_blank" rel="noopener" class="btn btn-ghost-dark btn-sm">View on ${f.agency === "IRS" ? "IRS.gov" : f.agency === "USCIS" ? "USCIS.gov" : "official site"} &rarr;</a>`;
+      return `
       <div class="card tpl-card reveal in">
         <div class="tpl-top">
           <span class="tpl-genre">${f.category}</span>
-          <span class="mini-tag">${f.agency}</span>
+          <span class="mini-tag">${isPactTemplate ? "Pact template" : f.agency}</span>
         </div>
         <div class="icon icon-gold">&#128196;</div>
         <h3 style="font-size:1.05rem;">${f.name}</h3>
         <p style="font-size:0.88rem;">${f.shortDescription}</p>
         <p style="font-size:0.76rem;color:var(--silver);margin:-4px 0 10px;">${formatVerified(f.lastVerified)}</p>
-        <a href="${f.officialUrl}" target="_blank" rel="noopener" class="btn btn-ghost-dark btn-sm">View on ${f.agency === "IRS" ? "IRS.gov" : f.agency === "USCIS" ? "USCIS.gov" : "official site"} &rarr;</a>
-      </div>`).join("");
+        ${cta}
+      </div>`;
+    }).join("");
   }
 
   function formatVerified(isoDate) {

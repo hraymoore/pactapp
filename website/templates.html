@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Templates — Pact</title>
-<meta name="description" content="72 contract templates across 20 business genres — freelance, real estate, HR, technology, construction, healthcare, enterprise and more.">
+<meta name="description" content="158 contract templates across 23 business genres — freelance, real estate, HR, technology, construction, healthcare, enterprise and more.">
 <link rel="canonical" href="https://www.pactappstore.com/templates.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Pact">
 <meta property="og:title" content="Templates — Pact">
-<meta property="og:description" content="72 contract templates across 20 business genres — freelance, real estate, HR, technology, construction, healthcare, enterprise and more.">
+<meta property="og:description" content="158 contract templates across 23 business genres — freelance, real estate, HR, technology, construction, healthcare, enterprise and more.">
 <meta property="og:url" content="https://www.pactappstore.com/templates.html">
 <meta property="og:image" content="https://www.pactappstore.com/static/brand/pact-og-card.png?v=2">
 <meta property="og:image:width" content="1200">
@@ -68,7 +68,7 @@
   <div class="wrap">
     <div class="eyebrow">Template library</div>
     <h1 style="max-width:700px;">Contract templates for every genre of business</h1>
-    <p style="max-width:600px;">Freelance, real estate, HR, legal, automotive, music, healthcare, technology, education and more — 20 genres in all. Anything that doesn't fit a specific category lives under Other. Browsing is open to everyone — opening, editing or sending a template requires a Pact profile.</p>
+    <p style="max-width:600px;">Freelance, real estate, HR, legal, automotive, music, healthcare, technology, education and more — <strong id="templatesCountStat">—</strong> templates across <strong id="templatesGenreCountStat">—</strong> genres in all. Anything that doesn't fit a specific category lives under Other. Browsing is open to everyone — opening, editing or sending a template requires a Pact profile.</p>
     <div id="auth-note" class="alert alert-emerald" style="max-width:600px;"></div>
   </div>
 </header>
@@ -142,20 +142,11 @@
   </div>
 </section>
 
-<footer class="footer">
-  <div class="wrap">
-    <div class="footer-grid">
-      <div><div class="brand" style="margin-bottom:14px;"><img src="/static/brand/pact-logo.svg?v=2" alt="Pact" width="34" height="34"> Pact</div><p style="max-width:280px;">The contract platform built for how modern business actually gets agreed to.</p></div>
-      <div><h4>Product</h4><a href="templates.html">Templates</a><a href="forms.html">Tax &amp; Government Forms</a><a href="packets.html">Packets</a><a href="quotes.html">Quotes</a><a href="intake-forms.html">Intake Forms</a><a href="document-requests.html">Requests</a><a href="calendar.html">Calendar</a><a href="contractor-payments.html">Payment Tracker</a><a href="wishlist.html">Suggestions</a><a href="pricing.html">Pricing</a><a href="features.html">Security &amp; AI</a><a href="dashboard.html">Dashboard</a></div>
-      <div><h4>Company</h4><a href="about.html">About</a><a href="contact.html">Contact</a><a href="signup.html">Create a Profile</a><a href="login.html">Log In</a></div>
-      <div><h4>Legal</h4><a href="terms.html">Terms of Service</a><a href="privacy.html">Privacy Policy</a><a href="security.html">Security</a><a href="esignature-disclosure.html">e-Signature Disclosure</a></div>
-    </div>
-    <div class="footer-bottom"><span>&copy; 2026 Pact. All rights reserved.</span><span>Free &middot; Starter &middot; Everyday &middot; Professional &middot; Enterprise</span></div>
-  </div>
-</footer>
+<footer class="footer"></footer>
 
 <script src="js/mobile-menu.js"></script>
 <script src="js/app.js"></script>
+<script src="js/footer.js"></script>
 <script>
   const TIER_LABEL = { free: "Free", starter: "Starter", everyday: "Everyday", pro: "Professional", business: "Enterprise" };
   const TIER_ICON = { free: "icon-silver", starter: "icon-silver", everyday: "icon-emerald", pro: "icon-ruby", business: "icon-gold" };
@@ -309,6 +300,13 @@
     const { genres } = await apiJson("/api/templates/genres");
     renderFilters(genres);
 
+    // Computed live from the same /api/templates/stats endpoint the home
+    // page's hero stat already uses, so this text and that stat can never
+    // drift the way the old hardcoded "72 templates / 20 genres" text did.
+    const { templateCount, genreCount } = await apiJson("/api/templates/stats");
+    document.getElementById("templatesCountStat").textContent = templateCount;
+    document.getElementById("templatesGenreCountStat").textContent = genreCount;
+
     const { states, deepCoverageStates } = await apiJson("/api/templates/states");
     DEEP_COVERAGE_STATES = deepCoverageStates;
     const stateSelect = document.getElementById("stateSelect");
@@ -334,6 +332,15 @@
       CURRENT_QUERY = searchInput.value.trim();
       renderGrid();
     }, 250));
+
+    // Deep-link support: ?q=<name> pre-fills the search box, so a link
+    // from another page (e.g. the Forms page's Pact-template entries) can
+    // land directly on one template instead of just the general library.
+    const deepLinkQuery = new URLSearchParams(window.location.search).get("q");
+    if (deepLinkQuery) {
+      CURRENT_QUERY = deepLinkQuery.trim();
+      searchInput.value = CURRENT_QUERY;
+    }
 
     await renderGrid();
 

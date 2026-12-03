@@ -66,4 +66,9 @@ router.post("/run-webhook-deliveries", requireInternalSecret, async (req, res) =
   res.json({ ok: true, ...(await run()) });
 });
 
+router.post("/run-audit-log-purge", requireInternalSecret, (req, res) => {
+  const { run } = require("../../scripts/send-audit-log-purge");
+  res.json({ ok: true, ...run() });
+});
+
 module.exports = router;

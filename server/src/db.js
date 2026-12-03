@@ -1138,6 +1138,28 @@ CREATE TABLE IF NOT EXISTS webhook_deliveries (
 );
 CREATE INDEX IF NOT EXISTS idx_webhook_deliveries_endpoint ON webhook_deliveries(webhook_endpoint_id);
 CREATE INDEX IF NOT EXISTS idx_webhook_deliveries_due ON webhook_deliveries(status, next_attempt_at);
+
+-- Enterprise API brief, Phase 6. One row per (org, day, environment) —
+-- a request's authentication (middleware/api-auth.js's requireApiKey)
+-- increments request_count unconditionally once a real credential is
+-- identified, and error_count for anything that credential then gets
+-- rejected for (missing scope, org dropped out of Enterprise) — never
+-- for a flat-out missing/invalid credential, which has no reliable
+-- organization to attribute to. This is deliberately a request-volume
+-- proxy at the auth layer, not a full per-route analytics log; good
+-- enough for a usage dashboard and a simple error-rate anomaly check
+-- without a row-per-request table to ever have to prune.
+CREATE TABLE IF NOT EXISTS api_usage_daily (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  organization_id INTEGER NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+  date TEXT NOT NULL,
+  environment TEXT NOT NULL CHECK (environment IN ('live', 'test')),
+  request_count INTEGER NOT NULL DEFAULT 0,
+  error_count INTEGER NOT NULL DEFAULT 0,
+  alert_sent_at TEXT,
+  UNIQUE (organization_id, date, environment)
+);
+CREATE INDEX IF NOT EXISTS idx_api_usage_daily_org ON api_usage_daily(organization_id, date);
 `);
 
 // contract_payment_terms.structure's CHECK constraint can't be widened
@@ -1399,11 +1421,42 @@ for (const stmt of [
   // for the right partition.
   "ALTER TABLE contracts ADD COLUMN is_test INTEGER NOT NULL DEFAULT 0",
   "ALTER TABLE templates ADD COLUMN is_test INTEGER NOT NULL DEFAULT 0",
+  // Enterprise API brief, Phase 6: the hash-chain columns that make
+  // org_audit_log genuinely tamper-evident rather than just "nothing
+  // currently updates or deletes it." See the one-time backfill right
+  // below, which retroactively chains every pre-existing row too.
+  "ALTER TABLE org_audit_log ADD COLUMN prev_hash TEXT",
+  "ALTER TABLE org_audit_log ADD COLUMN row_hash TEXT",
 ]) {
   try {
     db.exec(stmt);
   } catch (err) {
     if (!/duplicate column/i.test(err.message)) throw err;
+  }
+}
+
+// Backfills the hash chain for every org_audit_log row written before
+// this phase (and is a no-op after the first boot that runs it — once
+// every row has a row_hash, the WHERE clause matches nothing). Chains
+// PER organization_id, in id order, exactly how services/enterprise-
+// org.js's logOrgAudit computes the chain going forward, so the
+// backfilled history and all new writes form one continuous,
+// verifiable chain with no special-casing needed at verify time.
+{
+  const needsBackfill = db.prepare(`SELECT 1 FROM org_audit_log WHERE row_hash IS NULL LIMIT 1`).get();
+  if (needsBackfill) {
+    const { computeAuditRowHash } = require("./services/audit-hash");
+    const orgIds = db.prepare(`SELECT DISTINCT organization_id FROM org_audit_log`).all().map((r) => r.organization_id);
+    const updateStmt = db.prepare(`UPDATE org_audit_log SET prev_hash = ?, row_hash = ? WHERE id = ?`);
+    for (const organizationId of orgIds) {
+      const rows = db.prepare(`SELECT * FROM org_audit_log WHERE organization_id = ? ORDER BY id ASC`).all(organizationId);
+      let prevHash = null;
+      for (const row of rows) {
+        const rowHash = computeAuditRowHash(prevHash, row.organization_id, row.actor_user_id, row.actor_label, row.action, row.detail);
+        updateStmt.run(prevHash, rowHash, row.id);
+        prevHash = rowHash;
+      }
+    }
   }
 }
 

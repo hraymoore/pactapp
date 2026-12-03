@@ -93,6 +93,7 @@
         { "id": "terms", "label": "Terms of Service", "href": "terms.html", "icon": "📜", "requiresLogin": false, "children": [] },
         { "id": "privacy", "label": "Privacy Policy", "href": "privacy.html", "icon": "🔒", "requiresLogin": false, "children": [] },
         { "id": "esignature", "label": "e-Signature Disclosure", "href": "esignature-disclosure.html", "icon": "✍️", "requiresLogin": false, "children": [] },
+        { "id": "status", "label": "System Status", "href": "status.html", "icon": "🟢", "requiresLogin": false, "children": [] },
         { "id": "about", "label": "About", "href": "about.html", "icon": "ℹ️", "requiresLogin": false, "children": [] },
         { "id": "contact", "label": "Contact", "href": "contact.html", "icon": "📧", "requiresLogin": false, "children": [] }
       ]

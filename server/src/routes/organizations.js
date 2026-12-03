@@ -25,8 +25,10 @@ const {
   finalizeDueOwnershipTransfers,
   listOrgAuditLog,
   logOrgAudit,
+  verifyOrgAuditLog,
   MAX_INVITES_PER_DAY,
 } = require("../services/enterprise-org");
+const { getUsageSummary } = require("../services/api-usage");
 const { logAudit } = require("../services/signing");
 const {
   DEFAULT_EXPIRY_DAYS,
@@ -646,6 +648,59 @@ router.get("/:id/audit-log", (req, res) => {
     res.json({ entries: listOrgAuditLog(org.id) });
   } catch (err) {
     res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+// Self-check for the hash chain — lets an Owner/Admin confirm the log
+// hasn't been tampered with, rather than just trusting it silently.
+router.get("/:id/audit-log/verify", (req, res) => {
+  const org = db.prepare("SELECT * FROM organizations WHERE id = ?").get(req.params.id);
+  if (!org) return res.status(404).json({ error: "Organization not found." });
+  try {
+    requireMembership(org.id, req.user.id, ["owner", "admin"]);
+    if (!isEnterpriseOrg(org.id)) return res.status(403).json({ error: "This feature requires the Enterprise tier.", upgradeRequired: true });
+    res.json(verifyOrgAuditLog(org.id));
+  } catch (err) {
+    res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+router.get("/:id/audit-log/export", (req, res) => {
+  const org = db.prepare("SELECT * FROM organizations WHERE id = ?").get(req.params.id);
+  if (!org) return res.status(404).json({ error: "Organization not found." });
+  try {
+    requireMembership(org.id, req.user.id, ["owner", "admin"]);
+    if (!isEnterpriseOrg(org.id)) return res.status(403).json({ error: "This feature requires the Enterprise tier.", upgradeRequired: true });
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message });
+  }
+  const format = req.query.format === "json" ? "json" : "csv";
+  const entries = listOrgAuditLog(org.id, 10000);
+  logOrgAudit({ organizationId: org.id, actorUserId: req.user.id, action: "audit_log.exported", detail: `format=${format}, entries=${entries.length}`, ip: req.ip, userAgent: req.get("user-agent") });
+  if (format === "json") {
+    res.setHeader("Content-Disposition", `attachment; filename="audit-log-${org.id}.json"`);
+    return res.json({ entries });
+  }
+  const header = "id,created_at,action,actor_user_id,actor_label,detail,ip_hint,user_agent";
+  const escapeCsv = (v) => `"${String(v == null ? "" : v).replace(/"/g, '""')}"`;
+  const lines = entries.map((e) => [e.id, e.created_at, e.action, e.actor_user_id, e.actor_label, e.detail, e.ip_hint, e.user_agent].map(escapeCsv).join(","));
+  res.setHeader("Content-Type", "text/csv");
+  res.setHeader("Content-Disposition", `attachment; filename="audit-log-${org.id}.csv"`);
+  res.send([header, ...lines].join("\n"));
+});
+
+// --- Usage dashboard (Enterprise only, Phase 6) --------------------------
+
+router.get("/:id/usage", (req, res) => {
+  const org = db.prepare("SELECT * FROM organizations WHERE id = ?").get(req.params.id);
+  if (!org) return res.status(404).json({ error: "Organization not found." });
+  try {
+    const membership = requireMembership(org.id, req.user.id);
+    if (!isEnterpriseOrg(org.id)) return res.status(403).json({ error: "This feature requires the Enterprise tier.", upgradeRequired: true });
+    if (!developerToolsAccess(org, membership).any) return res.status(403).json({ error: "You don't have access to developer tools for this organization." });
+    res.json({ daily: getUsageSummary(org.id, 14) });
+  } catch (err) {
+    res.status(err.status || 500).json({ error: err.message, upgradeRequired: err.upgradeRequired });
   }
 });
 

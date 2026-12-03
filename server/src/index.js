@@ -57,6 +57,7 @@ app.use("/api/mfa", require("./routes/mfa"));
 app.use("/api/internal", require("./routes/internal"));
 app.use("/api/v1", require("./routes/api-v1"));
 app.use("/api/oauth-apps", require("./routes/oauth-apps"));
+app.use("/api/status", require("./routes/status"));
 
 // dotfiles: "allow" — express.static hides dot-directories by default,
 // which would otherwise 404 /.well-known/assetlinks.json (needed to verify

@@ -1,0 +1,137 @@
+{
+  "draft": true,
+  "sections": [
+    {
+      "id": "getting-started",
+      "title": "Getting started",
+      "questions": [
+        {
+          "q": "How do I create a Pact profile?",
+          "a": "Go to Sign Up and choose Personal or Business. A Free profile costs nothing and lets you browse templates and sign anything sent to you — upgrading unlocks the editor, sending contracts for e-signature, and Pact AI.",
+          "keywords": "signup create account free profile"
+        },
+        {
+          "q": "Do I need an account to browse templates and forms?",
+          "a": "No — browsing the Templates library and the Tax & Government Forms directory is open to everyone. You only need a profile to open, edit, or send a template.",
+          "keywords": "browse without account guest"
+        },
+        {
+          "q": "What's the difference between the tiers?",
+          "a": "See the Pricing page for the current tiers and what each one includes — it's the one place that list is kept accurate as plans change.",
+          "keywords": "tiers plans pricing difference"
+        }
+      ]
+    },
+    {
+      "id": "templates-forms",
+      "title": "Templates and forms",
+      "questions": [
+        {
+          "q": "What's the difference between a Template and a Form?",
+          "a": "A Template is a contract Pact drafted for you to fill in and send for signature. A Form (on the Tax & Government Forms page) is a government or tax form — a W-9, I-9, and so on — that's issued and revised by an agency, so Pact links to the agency's own current version instead of hosting a copy. Two exceptions are Pact's own Direct Deposit Authorization and Employee Handbook Acknowledgment, which are real Pact templates even though they're listed alongside the government forms.",
+          "keywords": "template vs form difference w9 i9"
+        },
+        {
+          "q": "I need a template that doesn't exist yet — can I ask for one?",
+          "a": "Yes — use Suggestions (in the footer and the main menu) to request a template or form. Other users can upvote requests, which helps us prioritize what to build next.",
+          "keywords": "request template missing suggestion wishlist"
+        }
+      ]
+    },
+    {
+      "id": "signing-sending",
+      "title": "Signing and sending",
+      "questions": [
+        {
+          "q": "Is a Pact e-signature legally binding?",
+          "a": "Pact's signing flow is built to meet the ESIGN Act and UETA standards in the U.S. (and eIDAS where applicable) — see the Security & AI page for details on how signing and consent work.",
+          "keywords": "legally binding esign uetas valid"
+        },
+        {
+          "q": "Can someone sign a contract without creating a Pact account?",
+          "a": "Yes — a contract sent to someone else can be signed through a one-time signing link sent to their email, without them needing a full profile.",
+          "keywords": "sign without account guest signer link"
+        }
+      ]
+    },
+    {
+      "id": "billing-plans",
+      "title": "Billing and plans",
+      "questions": [
+        {
+          "q": "Can I change tiers later?",
+          "a": "Yes — upgrade or downgrade anytime from your profile settings. Changes apply to your next billing cycle.",
+          "keywords": "change tier upgrade downgrade"
+        },
+        {
+          "q": "What happens to my contracts if I downgrade?",
+          "a": "All existing signed contracts and their time-stamped history remain fully accessible, even on Starter.",
+          "keywords": "downgrade contracts access history"
+        },
+        {
+          "q": "Do you offer annual billing?",
+          "a": "Not as a recurring annual subscription — Professional and Enterprise both offer a one-time Annual Pass instead, which unlocks 12 months of full access with a single payment and no auto-renewal. See the Pricing page for current pricing.",
+          "keywords": "annual pass yearly billing"
+        },
+        {
+          "q": "What's your refund policy?",
+          "a": "Subscriptions are billed in advance and are non-refundable for partial months or years — canceling stops future billing, but you keep full access through the end of the period you already paid for. One-time template purchases are final once the file is delivered.",
+          "keywords": "refund cancel policy"
+        }
+      ]
+    },
+    {
+      "id": "security-privacy",
+      "title": "Security and privacy",
+      "questions": [
+        {
+          "q": "Is my data encrypted?",
+          "a": "Contracts are encrypted in transit, and access to them is scoped strictly to profile owners and the named counterparties on that contract. See the Security page for the full picture of what's protected and how.",
+          "keywords": "encrypted encryption data protection"
+        },
+        {
+          "q": "Who can see my contracts?",
+          "a": "Only you and the other named parties on a given contract — never another user, and never Pact staff browsing for no reason.",
+          "keywords": "who can see privacy access visibility"
+        },
+        {
+          "q": "Where can I read your full policies?",
+          "a": "The Privacy Policy, Security page, and Terms of Service (all linked in the footer) cover this in full, including the specific third-party services Pact relies on.",
+          "keywords": "privacy policy terms security full"
+        }
+      ]
+    },
+    {
+      "id": "delete-account",
+      "title": "Delete my account",
+      "questions": [
+        {
+          "q": "How do I close my account?",
+          "a": "Go to Settings & Account in your profile menu and choose Close Account. You'll confirm with your password, and any active subscription is canceled immediately.",
+          "keywords": "close delete account cancel"
+        },
+        {
+          "q": "Does closing my account delete my data?",
+          "a": "Closing your account deactivates it — it signs you out everywhere and cancels billing, but your data isn't erased. If you change your mind, you can reactivate with the same email and password from the login page. If you want a copy of your own data (your profile and the contracts you're a party to) before or instead of closing, use the data export option in Settings.",
+          "keywords": "delete data erase permanent reactivate export"
+        }
+      ]
+    },
+    {
+      "id": "contact-support",
+      "title": "Contact support",
+      "questions": [
+        {
+          "q": "How do I reach support?",
+          "a": "Use the Contact page for general questions (support@pactappstore.com), enterprise sales (enterprise@pactappstore.com), or security disclosures (security@pactappstore.com).",
+          "keywords": "contact support email help"
+        },
+        {
+          "q": "I found a security issue — how do I report it?",
+          "a": "Email security@pactappstore.com, or see /.well-known/security.txt for the current disclosure contact. Responsible disclosure is welcomed.",
+          "keywords": "security vulnerability report disclosure"
+        }
+      ]
+    }
+  ]
+}

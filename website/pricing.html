@@ -23,6 +23,8 @@
 <link rel="icon" href="/static/brand/favicon-32.png?v=2" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/static/brand/apple-touch-icon.png?v=2">
 <link rel="stylesheet" href="css/style.css?v=5">
+<script defer data-domain="pactappstore.com" src="https://plausible.io/js/script.js"></script>
+<script>window.plausible = window.plausible || function() { (window.plausible.q = window.plausible.q || []).push(arguments) }</script>
 </head>
 <body>
 
@@ -261,6 +263,11 @@
 <script src="js/error-toast.js"></script>
 <script src="js/footer.js"></script>
 <script>
+  document.querySelectorAll("[data-choose-tier]").forEach(link => {
+    if (link.dataset.chooseTier === "free") return;
+    link.addEventListener("click", () => window.plausible("Upgrade Clicked", { props: { tier: link.dataset.chooseTier } }));
+  });
+
   (async () => {
     const user = await PactAPI.me();
     if (!user) return;

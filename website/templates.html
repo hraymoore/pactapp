@@ -23,6 +23,8 @@
 <link rel="icon" href="/static/brand/favicon-32.png?v=2" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/static/brand/apple-touch-icon.png?v=2">
 <link rel="stylesheet" href="css/style.css?v=5">
+<script defer data-domain="pactappstore.com" src="https://plausible.io/js/script.js"></script>
+<script>window.plausible = window.plausible || function() { (window.plausible.q = window.plausible.q || []).push(arguments) }</script>
 </head>
 <body>
 
@@ -186,6 +188,7 @@
   }
 
   async function useTemplate(templateId, user) {
+    window.plausible("Template Opened");
     if (!user) { window.location.href = "signup.html"; return; }
     if (CURRENT_STATE === "All") {
       alert("Pick a governing state from the dropdown above first — every contract needs one so Pact can insert the correct governing-law clause.");
@@ -196,6 +199,7 @@
         method: "POST",
         body: JSON.stringify({ name: "Untitled Contract", templateId, state: CURRENT_STATE, organizationId: currentOrgId() }),
       });
+      window.plausible("Contract Created");
       window.location.href = `dashboard.html?contract=${contract.id}`;
     } catch (err) {
       if (err.status === 403 && err.payload && err.payload.requiredTier) {

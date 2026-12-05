@@ -30,6 +30,33 @@ function teamMemberLimit(tier) {
   return TEAM_MEMBER_LIMITS[tier] ?? TEAM_MEMBER_LIMITS.free;
 }
 
+const TIER_ORDER = ["free", "starter", "everyday", "pro", "business"];
+
+// A team member's day-to-day paid features (creating/sending a contract,
+// quote, or intake form; using a tier-gated template) are supposed to
+// come from the ORGANIZATION's plan once they've joined one -- that's
+// the entire point of "Up to 3/10/Unlimited team members" on the
+// pricing page. Every requirePaidTier-style gate in this app used to
+// check only the acting user's OWN personal users.tier, which defaults
+// to 'free' for anyone who signed up on their own and was then invited
+// into someone else's paid org -- so a legitimate Enterprise team
+// member hit the same "upgrade to create a contract" wall a brand-new
+// Free profile would. This returns the HIGHER of the user's own tier
+// and (when they're an active member of the given org) that org
+// owner's tier, so a paid org's plan actually covers its members, while
+// a member who separately pays for their own higher personal tier
+// keeps it for work outside that org.
+function effectiveTierFor(userId, userTier, organizationId) {
+  if (!organizationId) return userTier;
+  const membership = getMembership(organizationId, userId);
+  if (!membership || membership.status !== "active") return userTier;
+  const org = db.prepare("SELECT owner_user_id FROM organizations WHERE id = ?").get(organizationId);
+  if (!org) return userTier;
+  const owner = db.prepare("SELECT tier FROM users WHERE id = ?").get(org.owner_user_id);
+  if (!owner) return userTier;
+  return TIER_ORDER.indexOf(owner.tier) > TIER_ORDER.indexOf(userTier) ? owner.tier : userTier;
+}
+
 function getMembership(organizationId, userId) {
   return db
     .prepare("SELECT * FROM organization_members WHERE organization_id = ? AND user_id = ?")
@@ -101,4 +128,5 @@ module.exports = {
   businessPartyLabel,
   teamMemberLimit,
   TEAM_MEMBER_LIMITS,
+  effectiveTierFor,
 };

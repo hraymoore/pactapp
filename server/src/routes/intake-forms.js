@@ -2,7 +2,7 @@ const express = require("express");
 const router = express.Router();
 const db = require("../db");
 const { requireAuth } = require("../middleware/auth");
-const { getMembership } = require("../services/organizations");
+const { getMembership, effectiveTierFor } = require("../services/organizations");
 const intakeForms = require("../services/intake-forms");
 
 router.use(express.json());
@@ -12,8 +12,11 @@ const TIER_ORDER = ["free", "starter", "everyday", "pro", "business"];
 // Building and sending an intake form is the same "reach outside Pact"
 // action contract/quote creation is tier-gated on — a Free profile can
 // still open and fill out a form sent to it, just not build or send one.
-function requirePaidTier(req, res) {
-  if (TIER_ORDER.indexOf(req.user.tier) < TIER_ORDER.indexOf("starter")) {
+// organizationId lets a member of a paid org's plan build one without
+// their own separate personal subscription — see effectiveTierFor.
+function requirePaidTier(req, res, organizationId) {
+  const tier = effectiveTierFor(req.user.id, req.user.tier, organizationId);
+  if (TIER_ORDER.indexOf(tier) < TIER_ORDER.indexOf("starter")) {
     res.status(403).json({
       error: "You need an active paid plan to build and send an intake form. Free profiles can still fill out a form sent to them — see Pricing.",
     });
@@ -94,11 +97,11 @@ router.get("/:id", (req, res) => {
 });
 
 router.post("/", (req, res) => {
-  if (!requirePaidTier(req, res)) return;
   const { organizationId } = req.body || {};
   if (organizationId && !getMembership(organizationId, req.user.id)) {
     return res.status(403).json({ error: "You are not a member of that organization." });
   }
+  if (!requirePaidTier(req, res, organizationId)) return;
   try {
     const form = intakeForms.createForm(req.user.id, organizationId || null, req.body || {});
     res.status(201).json({ form });

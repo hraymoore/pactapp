@@ -2318,8 +2318,22 @@
   }
 
   async function setupAI() {
-    const aiTierOk = ["pro", "business"].includes(CURRENT_USER.tier);
-    if (!aiTierOk) {
+    // A team member's own personal tier can be Free even when they
+    // belong to a Pro/Enterprise org -- the server now honors the org's
+    // plan for AI on that org's own contracts (routes/ai.js), so this
+    // panel shouldn't hide itself just because CURRENT_USER.tier alone
+    // falls short. Checking "any org at all" rather than a specific one
+    // is deliberately a little generous here (actual enforcement is the
+    // server's, per-contract, not this panel's) -- see requireAiTier.
+    const personalTierOk = ["pro", "business"].includes(CURRENT_USER.tier);
+    let orgTierOk = false;
+    if (!personalTierOk) {
+      try {
+        const { organizations } = await apiJson("/api/organizations");
+        orgTierOk = organizations.some(o => ["pro", "business"].includes(o.ownerTier));
+      } catch {}
+    }
+    if (!personalTierOk && !orgTierOk) {
       document.getElementById("aiLocked").style.display = "";
       return;
     }

@@ -6,7 +6,7 @@ const { getFormById } = require("../forms-registry");
 const { requireAuth } = require("../middleware/auth");
 const { renderContractPdf } = require("../services/pdf");
 const { sendMail } = require("../services/mailer");
-const { applySignature, logAudit, logView } = require("../services/signing");
+const { applySignature, declineParty, voidContract, logAudit, logView } = require("../services/signing");
 const { contentHash, createContractFromTemplate } = require("../services/contract-factory");
 const { upload, UPLOAD_DIR } = require("../services/uploads");
 const { isValidStateCode } = require("../us-states");
@@ -17,6 +17,8 @@ const { hasConsented: hasEsignConsent } = require("../services/esign-consent");
 const payments = require("../services/payments");
 const approvals = require("../services/approvals");
 const { clearRemindersForSubject } = require("../services/renewals");
+const { DEFAULT_REMINDER_DAYS } = require("../services/signing-reminders");
+const { CERT_DIR: COMPLETION_CERT_DIR } = require("../services/completion-certificates");
 const { billingConfigured, createPaymentRequestIntent, getStripe } = require("../services/billing-provider");
 const fs = require("fs");
 const path = require("path");
@@ -121,7 +123,7 @@ router.get("/", (req, res) => {
   const withParties = rows.map((c) => ({
     ...c,
     parties: db
-      .prepare("SELECT id, name, email, role, signed_at FROM contract_parties WHERE contract_id = ?")
+      .prepare("SELECT id, name, email, role, signed_at, declined_at FROM contract_parties WHERE contract_id = ?")
       .all(c.id),
     myPermission: resolveAccess(c, req.user),
   }));
@@ -356,7 +358,7 @@ router.post("/:id/send", (req, res) => {
     return res.status(403).json({ error: sendCheck.reason, needsApproval: true });
   }
 
-  const { counterpartyName, counterpartyEmail } = req.body || {};
+  const { counterpartyName, counterpartyEmail, signingDueAt, reminderDays, signingOrder } = req.body || {};
   let counterparty = db
     .prepare("SELECT * FROM contract_parties WHERE contract_id = ? AND role = 'counterparty'")
     .get(contract.id);
@@ -374,23 +376,149 @@ router.post("/:id/send", (req, res) => {
       .get(contract.id);
   }
 
-  db.prepare("UPDATE contracts SET status = 'pending', updated_at = datetime('now') WHERE id = ?").run(contract.id);
-  logAudit(contract.id, req.user, "sent", `Sent to ${counterparty.name} <${counterparty.email}> for signature.`);
+  // Level 4.2. Both optional and sender-configurable at send time.
+  // signingDueAt stored in the same space-separated, no-"Z" UTC format
+  // datetime('now') already writes, since every existing comparison
+  // against this column (routes/sign.js, routes/contracts.js's own
+  // /:id/sign) appends "Z" itself before parsing.
+  let signingDueAtValue = null;
+  if (signingDueAt) {
+    const parsed = new Date(signingDueAt);
+    if (Number.isNaN(parsed.getTime())) {
+      return res.status(400).json({ error: "That signing deadline isn't a valid date." });
+    }
+    if (parsed.getTime() <= Date.now()) {
+      return res.status(400).json({ error: "The signing deadline must be in the future." });
+    }
+    signingDueAtValue = parsed.toISOString().slice(0, 19).replace("T", " ");
+  }
+
+  let reminderDaysValue = JSON.stringify(DEFAULT_REMINDER_DAYS);
+  if (reminderDays !== undefined) {
+    if (
+      !Array.isArray(reminderDays) ||
+      reminderDays.length === 0 ||
+      reminderDays.length > 5 ||
+      !reminderDays.every((d) => Number.isInteger(d) && d > 0 && d <= 180)
+    ) {
+      return res.status(400).json({ error: "Reminder days must be 1-5 whole numbers between 1 and 180." });
+    }
+    reminderDaysValue = JSON.stringify([...new Set(reminderDays)].sort((a, b) => a - b));
+  }
+
+  // Level 4.4. Optional, sender-configurable at send time, same as the
+  // two settings above. Falls back to whatever's already stored (so a
+  // resend doesn't silently reset a contract someone deliberately set to
+  // sequential back to the 'parallel' DB default) rather than to a fixed
+  // default of its own.
+  let signingOrderValue = contract.signing_order || "parallel";
+  if (signingOrder !== undefined) {
+    if (!["parallel", "sequential"].includes(signingOrder)) {
+      return res.status(400).json({ error: "Signing order must be 'parallel' or 'sequential'." });
+    }
+    signingOrderValue = signingOrder;
+  }
+
+  db.prepare(
+    "UPDATE contracts SET status = 'pending', updated_at = datetime('now'), signing_due_at = ?, reminder_days = ?, signing_order = ? WHERE id = ?"
+  ).run(signingDueAtValue, reminderDaysValue, signingOrderValue, contract.id);
+
+  const signUrl = `${req.protocol}://${req.get("host")}/sign.html?token=${counterparty.sign_token}`;
+  let mailResult = { sent: false, note: "Sequential signing order -- the counterparty is notified once the sender signs, not now." };
+
+  if (signingOrderValue === "sequential") {
+    // The counterparty isn't told anything yet -- no email, and no
+    // reminder countdown started -- until the sender actually signs
+    // first. See services/signing.js's applySignature, which does both
+    // the moment that happens.
+    db.prepare(
+      "UPDATE contract_parties SET sign_requested_at = NULL, last_reminder_sent_at = NULL, reminder_thresholds_sent = '[]' WHERE id = ?"
+    ).run(counterparty.id);
+  } else {
+    // Starts (or restarts, on a resend) the reminder countdown fresh —
+    // any thresholds already consumed against a previous send no longer
+    // apply.
+    db.prepare(
+      "UPDATE contract_parties SET sign_requested_at = datetime('now'), last_reminder_sent_at = NULL, reminder_thresholds_sent = '[]' WHERE id = ?"
+    ).run(counterparty.id);
+    mailResult = sendMail({
+      to: counterparty.email,
+      subject: `You've been sent a contract to sign: ${contract.name}`,
+      text:
+        `${req.user.name} sent you "${contract.name}" on Pact to review and sign.\n\nOpen it here: ${signUrl}` +
+        (signingDueAtValue ? `\n\nPlease sign by ${signingDueAtValue} UTC -- this link stops working after that.` : ""),
+    });
+  }
+  logAudit(
+    contract.id,
+    req.user,
+    "sent",
+    signingOrderValue === "sequential"
+      ? `Sent to ${counterparty.name} <${counterparty.email}> for signature, sequential order -- they'll be notified once the sender signs.`
+      : `Sent to ${counterparty.name} <${counterparty.email}> for signature.`
+  );
+
+  res.json({
+    ok: true,
+    signUrl,
+    emailSent: mailResult.sent,
+    emailNote: mailResult.note,
+    deferred: signingOrderValue === "sequential",
+  });
+});
+
+// Level 4.2. Owner-only manual nudge, on top of the scheduled sweep
+// (services/signing-reminders.js) -- rate-limited to once per 24h per
+// party so a sender can't spam the counterparty's inbox by mashing the
+// button, using the same last_reminder_sent_at column the scheduled job
+// itself writes.
+router.post("/:id/remind", (req, res) => {
+  const contract = loadAuthorizedContract(req, res);
+  if (!contract) return;
+  if (contract.owner_id !== req.user.id) {
+    return res.status(403).json({ error: "Only the contract owner can send a reminder." });
+  }
+  if (contract.status !== "pending") {
+    return res.status(409).json({ error: "This contract isn't out for signature right now." });
+  }
+  const counterparty = db
+    .prepare("SELECT * FROM contract_parties WHERE contract_id = ? AND role = 'counterparty'")
+    .get(contract.id);
+  if (!counterparty) return res.status(404).json({ error: "No counterparty to remind yet -- send the contract first." });
+  if (counterparty.signed_at) return res.status(409).json({ error: "They've already signed." });
+  if (counterparty.declined_at) return res.status(409).json({ error: "They declined -- a reminder won't help. Void or re-send instead." });
+  if (contract.signing_order === "sequential" && !counterparty.sign_requested_at) {
+    return res.status(409).json({ error: "Sequential signing order -- sign it yourself first. The counterparty hasn't been notified yet." });
+  }
+  if (counterparty.reminders_stopped_at) {
+    return res.status(409).json({ error: "This recipient opted out of reminders for this contract." });
+  }
+  if (counterparty.last_reminder_sent_at) {
+    const sinceLast = Date.now() - new Date(counterparty.last_reminder_sent_at.replace(" ", "T") + "Z").getTime();
+    if (sinceLast < 24 * 60 * 60 * 1000) {
+      return res.status(429).json({ error: "A reminder was already sent to this recipient in the last 24 hours." });
+    }
+  }
 
   const signUrl = `${req.protocol}://${req.get("host")}/sign.html?token=${counterparty.sign_token}`;
   const mailResult = sendMail({
     to: counterparty.email,
-    subject: `You've been sent a contract to sign: ${contract.name}`,
-    text: `${req.user.name} sent you "${contract.name}" on Pact to review and sign.\n\nOpen it here: ${signUrl}`,
+    subject: `Reminder: "${contract.name}" is waiting for your signature`,
+    text:
+      `${req.user.name} sent you a reminder -- "${contract.name}" is still waiting on your signature.\n\n` +
+      `Review and sign: ${signUrl}` +
+      (contract.signing_due_at ? `\n\nPlease sign by ${contract.signing_due_at} UTC -- this link stops working after that.` : ""),
   });
+  db.prepare("UPDATE contract_parties SET last_reminder_sent_at = datetime('now') WHERE id = ?").run(counterparty.id);
+  logAudit(contract.id, req.user, "reminder_sent", `Manual reminder sent to ${counterparty.email}.`);
 
-  res.json({ ok: true, signUrl, emailSent: mailResult.sent, emailNote: mailResult.note });
+  res.json({ ok: true, emailSent: mailResult.sent, emailNote: mailResult.note });
 });
 
 // Authenticated in-app signing — for the contract owner, or a counterparty
 // who also happens to be a logged-in Pact user. Outside counterparties
 // without an account use the public token link instead (see routes/sign.js).
-router.post("/:id/sign", (req, res) => {
+router.post("/:id/sign", async (req, res) => {
   const contract = loadAuthorizedContract(req, res);
   if (!contract) return;
   if (!hasEsignConsent(req.user.id)) {
@@ -399,7 +527,7 @@ router.post("/:id/sign", (req, res) => {
       needsEsignConsent: true,
     });
   }
-  const { typedSignature, consent } = req.body || {};
+  const { typedSignature, consent, timezone } = req.body || {};
   if (!consent) return res.status(400).json({ error: "You must consent to signing electronically." });
   if (!typedSignature || !typedSignature.trim()) {
     return res.status(400).json({ error: "Type your full legal name to sign." });
@@ -409,17 +537,87 @@ router.post("/:id/sign", (req, res) => {
     .prepare("SELECT * FROM contract_parties WHERE contract_id = ? AND email = ?")
     .get(contract.id, req.user.email);
   if (!party) return res.status(403).json({ error: "You are not a party to this contract." });
+  if (party.declined_at) return res.status(409).json({ error: "You've already declined to sign this." });
+  if (contract.status === "voided") return res.status(409).json({ error: "This contract was voided and can no longer be signed." });
+  if (contract.signing_due_at && new Date(contract.signing_due_at + "Z").getTime() < Date.now()) {
+    return res.status(410).json({ error: "The deadline to sign this contract has passed." });
+  }
 
   const forwardedFor = req.headers["x-forwarded-for"];
   const ip = (forwardedFor ? forwardedFor.split(",")[0].trim() : null) || req.socket.remoteAddress || "unknown";
 
   try {
-    const { allSigned } = applySignature({ partyId: party.id, typedSignature, ip });
+    const { allSigned } = await applySignature({
+      partyId: party.id,
+      typedSignature,
+      ip,
+      timezone,
+      userAgent: req.headers["user-agent"],
+      verificationMethod: "Signed while logged into a Pact account (session-authenticated)",
+    });
     if (!allSigned) {
       db.prepare("UPDATE contracts SET status = 'pending', updated_at = datetime('now') WHERE id = ?").run(contract.id);
     }
     const updated = db.prepare("SELECT * FROM contracts WHERE id = ?").get(contract.id);
     res.json({ contract: updated, allSigned });
+  } catch (err) {
+    res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+// Level 4.1 — for a counterparty who happens to be a logged-in Pact user
+// (an outside counterparty without an account uses the public token route
+// in routes/sign.js's POST /:token/decline instead, which shares this same
+// declineParty() service function).
+router.post("/:id/decline", (req, res) => {
+  const contract = loadAuthorizedContract(req, res);
+  if (!contract) return;
+  const { reason } = req.body || {};
+
+  const party = db
+    .prepare("SELECT * FROM contract_parties WHERE contract_id = ? AND email = ?")
+    .get(contract.id, req.user.email);
+  if (!party) return res.status(403).json({ error: "You are not a party to this contract." });
+
+  try {
+    const { contract: updated, owner } = declineParty({ partyId: party.id, reason });
+    sendMail({
+      to: owner.email,
+      subject: `Declined: ${updated.name}`,
+      text:
+        `${party.name} <${party.email}> declined to sign "${updated.name}".` +
+        (reason ? `\n\nReason given: ${reason.trim()}` : "") +
+        `\n\nThe contract has been marked declined. It stays in your records -- nothing was deleted.`,
+    });
+    res.json({ contract: updated });
+  } catch (err) {
+    res.status(err.status || 500).json({ error: err.message });
+  }
+});
+
+// Level 4.1 — owner-only, and only while status is 'pending' (sent but
+// not fully signed) -- voidContract() itself enforces this and explicitly
+// rejects an already-signed contract.
+router.post("/:id/void", (req, res) => {
+  const contract = loadAuthorizedContract(req, res);
+  if (!contract) return;
+  if (contract.owner_id !== req.user.id) {
+    return res.status(403).json({ error: "Only the contract owner can void it." });
+  }
+  const { reason } = req.body || {};
+
+  try {
+    const { contract: updated, counterparty } = voidContract({ contractId: contract.id, actor: req.user, reason });
+    if (counterparty) {
+      sendMail({
+        to: counterparty.email,
+        subject: `Withdrawn: ${updated.name}`,
+        text:
+          `${req.user.name} withdrew "${updated.name}" -- it's been voided and no longer needs your signature.` +
+          (reason ? `\n\nReason given: ${reason.trim()}` : ""),
+      });
+    }
+    res.json({ contract: updated });
   } catch (err) {
     res.status(err.status || 500).json({ error: err.message });
   }
@@ -827,6 +1025,20 @@ router.get("/:id/payment-certificates/:certId/download", (req, res) => {
   if (!cert) return res.status(404).json({ error: "Certificate not found." });
   const filePath = path.join(payments.CERT_DIR, cert.pdf_file_ref);
   res.download(filePath, `payment-certificate-${contract.id}-${cert.id}.pdf`, (err) => {
+    if (err && !res.headersSent) res.status(404).json({ error: "Certificate file no longer available." });
+  });
+});
+
+// Level 4.3. Issued automatically the moment a contract becomes fully
+// signed (services/signing.js) -- this just serves whatever was already
+// generated then, same shape as the payment certificate route above.
+router.get("/:id/completion-certificate/download", (req, res) => {
+  const contract = loadAuthorizedContract(req, res);
+  if (!contract) return;
+  const cert = db.prepare("SELECT * FROM completion_certificates WHERE contract_id = ?").get(contract.id);
+  if (!cert) return res.status(404).json({ error: "No completion certificate for this contract yet -- it's issued once every party has signed." });
+  const filePath = path.join(COMPLETION_CERT_DIR, cert.pdf_file_ref);
+  res.download(filePath, `completion-certificate-${contract.id}.pdf`, (err) => {
     if (err && !res.headersSent) res.status(404).json({ error: "Certificate file no longer available." });
   });
 });

@@ -809,6 +809,15 @@
     <div id="sendFields">
       <div class="field"><label>Counterparty name</label><input id="sendName" type="text" placeholder="Sam Rivera"></div>
       <div class="field"><label>Counterparty email</label><input id="sendEmail" type="email" placeholder="sam@example.com"></div>
+      <div class="field"><label>Signing deadline (optional)</label><input id="sendDueDate" type="date"></div>
+      <div class="field"><label>Reminder days (optional, comma-separated)</label><input id="sendReminderDays" type="text" placeholder="3, 7, 14"></div>
+      <div class="field">
+        <label>Signing order</label>
+        <select id="sendSigningOrder">
+          <option value="parallel">Either party can sign first</option>
+          <option value="sequential">You sign first, then the counterparty</option>
+        </select>
+      </div>
     </div>
     <button class="btn btn-gold btn-block" id="confirmSendBtn">Send</button>
     <div id="sendResult" style="margin-top:16px;display:none;"></div>
@@ -1016,6 +1025,8 @@
   function statusPill(status) {
     if (status === "signed") return '<span class="status-pill status-signed">Signed</span>';
     if (status === "pending") return '<span class="status-pill status-pending">Awaiting Signature</span>';
+    if (status === "declined") return '<span class="status-pill status-declined">Declined</span>';
+    if (status === "voided") return '<span class="status-pill status-voided">Voided</span>';
     return '<span class="status-pill status-draft">Draft</span>';
   }
 
@@ -1108,6 +1119,10 @@
       const mySelf = c.parties.find(p => p.email === CURRENT_USER.email);
       const iCanSign = mySelf && !mySelf.signed_at && c.parties.length > 1;
       const isOwner = c.owner_id === CURRENT_USER.id;
+      const iCanDecline = mySelf && mySelf.role === "counterparty" && !mySelf.signed_at && !mySelf.declined_at && c.status === "pending";
+      const iCanVoid = isOwner && c.status === "pending";
+      const counterpartyParty = c.parties.find(p => p.role === "counterparty");
+      const iCanRemind = isOwner && c.status === "pending" && counterpartyParty && !counterpartyParty.signed_at && !counterpartyParty.declined_at;
       const badge = isOwner ? "" : `<span class="mini-tag" style="margin-left:8px;">${c.myPermission === "edit" ? "Shared — edit" : "Shared — view"}</span>`;
       const row = document.createElement("div");
       row.className = "contract-row";
@@ -1120,8 +1135,12 @@
           ${iCanSign ? `<button class="icon-btn" title="Sign" data-sign="${c.id}" data-name="${c.name}">✔</button>` : ""}
           <button class="icon-btn" title="${(isOwner || c.myPermission === "edit") ? "Edit" : "View"}" data-edit="${c.id}">${(isOwner || c.myPermission === "edit") ? "✎" : "👁"}</button>
           <button class="icon-btn" title="Download" data-download="${c.id}">⬇</button>
+          ${c.status === "signed" ? `<button class="icon-btn" title="Download Certificate of Completion" data-cert="${c.id}">🏅</button>` : ""}
           ${isOwner ? `<button class="icon-btn" title="Send" data-send="${c.id}" data-name="${c.name}">➤</button>` : ""}
+          ${iCanRemind ? `<button class="icon-btn" title="Send reminder" data-remind="${c.id}" data-name="${c.name}">🔔</button>` : ""}
           ${isOwner ? `<button class="icon-btn" title="Share" data-share="${c.id}" data-name="${c.name}">👤</button>` : ""}
+          ${iCanDecline ? `<button class="icon-btn" title="Decline to sign" data-decline="${c.id}" data-name="${c.name}">✕</button>` : ""}
+          ${iCanVoid ? `<button class="icon-btn" title="Void (withdraw)" data-void="${c.id}" data-name="${c.name}">🗑</button>` : ""}
         </div>`;
       wrap.appendChild(row);
     });
@@ -1130,6 +1149,9 @@
     wrap.querySelectorAll("[data-download]").forEach(btn => btn.addEventListener("click", () => {
       window.location.href = `/api/contracts/${btn.dataset.download}/download`;
     }));
+    wrap.querySelectorAll("[data-cert]").forEach(btn => btn.addEventListener("click", () => {
+      window.location.href = `/api/contracts/${btn.dataset.cert}/completion-certificate/download`;
+    }));
     wrap.querySelectorAll("[data-send]").forEach(btn => btn.addEventListener("click", async () => {
       if (await ensureEsignConsent()) openSendModal(Number(btn.dataset.send), btn.dataset.name);
     }));
@@ -1137,6 +1159,34 @@
       if (await ensureEsignConsent()) openSignModal(Number(btn.dataset.sign), btn.dataset.name);
     }));
     wrap.querySelectorAll("[data-share]").forEach(btn => btn.addEventListener("click", () => openShareModal(Number(btn.dataset.share), btn.dataset.name)));
+    wrap.querySelectorAll("[data-decline]").forEach(btn => btn.addEventListener("click", async () => {
+      if (!confirm(`Decline to sign "${btn.dataset.name}"? The sender will be notified.`)) return;
+      const reason = prompt("Reason (optional):") || undefined;
+      try {
+        await apiJson(`/api/contracts/${btn.dataset.decline}/decline`, { method: "POST", body: JSON.stringify({ reason }) });
+        await renderContracts();
+      } catch (err) {
+        PactToast.show(err.message);
+      }
+    }));
+    wrap.querySelectorAll("[data-void]").forEach(btn => btn.addEventListener("click", async () => {
+      if (!confirm(`Void "${btn.dataset.name}"? This withdraws it -- the counterparty will be notified and it can no longer be signed.`)) return;
+      const reason = prompt("Reason (optional):") || undefined;
+      try {
+        await apiJson(`/api/contracts/${btn.dataset.void}/void`, { method: "POST", body: JSON.stringify({ reason }) });
+        await renderContracts();
+      } catch (err) {
+        PactToast.show(err.message);
+      }
+    }));
+    wrap.querySelectorAll("[data-remind]").forEach(btn => btn.addEventListener("click", async () => {
+      try {
+        const data = await apiJson(`/api/contracts/${btn.dataset.remind}/remind`, { method: "POST", body: JSON.stringify({}) });
+        PactToast.show(data.emailSent ? `Reminder sent for "${btn.dataset.name}".` : data.emailNote || "Reminder recorded.");
+      } catch (err) {
+        PactToast.show(err.message);
+      }
+    }));
   }
 
   let CONTRACT_EXPIRING_ONLY = false;
@@ -1978,25 +2028,41 @@
     document.getElementById("sendResult").style.display = "none";
     document.getElementById("sendFields").style.display = "";
     document.getElementById("confirmSendBtn").style.display = "";
+    document.getElementById("sendDueDate").value = "";
+    document.getElementById("sendReminderDays").value = "";
+    document.getElementById("sendSigningOrder").value = "parallel";
     sendModal.classList.add("show");
   }
   document.getElementById("closeSend").addEventListener("click", () => sendModal.classList.remove("show"));
   document.getElementById("confirmSendBtn").addEventListener("click", async () => {
     const counterpartyName = document.getElementById("sendName").value.trim();
     const counterpartyEmail = document.getElementById("sendEmail").value.trim();
+    const sendDueDate = document.getElementById("sendDueDate").value;
+    const reminderDaysRaw = document.getElementById("sendReminderDays").value.trim();
+    const signingOrder = document.getElementById("sendSigningOrder").value;
+    const body = { counterpartyName, counterpartyEmail, signingOrder };
+    if (sendDueDate) body.signingDueAt = sendDueDate;
+    if (reminderDaysRaw) {
+      const parsed = reminderDaysRaw.split(",").map((s) => parseInt(s.trim(), 10)).filter((n) => Number.isInteger(n));
+      if (parsed.length) body.reminderDays = parsed;
+    }
     try {
       const data = await apiJson(`/api/contracts/${sendingId}/send`, {
         method: "POST",
-        body: JSON.stringify({ counterpartyName, counterpartyEmail }),
+        body: JSON.stringify(body),
       });
       window.plausible("Contract Sent");
       document.getElementById("sendFields").style.display = "none";
       document.getElementById("confirmSendBtn").style.display = "none";
       const result = document.getElementById("sendResult");
       result.style.display = "";
-      result.innerHTML = data.emailSent
-        ? `<p style="margin:0;">Sent — an email invitation went to the counterparty.</p>`
-        : `<p style="margin-bottom:10px;">${data.emailNote}</p><div class="field"><label>Share this signing link</label><input readonly value="${data.signUrl}" onclick="this.select()"></div>`;
+      if (data.deferred) {
+        result.innerHTML = `<p style="margin:0;">Sequential signing order -- sign it yourself first. The counterparty will be emailed automatically once you do.</p>`;
+      } else {
+        result.innerHTML = data.emailSent
+          ? `<p style="margin:0;">Sent — an email invitation went to the counterparty.</p>`
+          : `<p style="margin-bottom:10px;">${data.emailNote}</p><div class="field"><label>Share this signing link</label><input readonly value="${data.signUrl}" onclick="this.select()"></div>`;
+      }
       await renderContracts();
     } catch (err) {
       PactToast.show(err.message);
@@ -2020,10 +2086,12 @@
   document.getElementById("confirmSignBtn").addEventListener("click", async () => {
     const typedSignature = document.getElementById("ownerTypedSignature").value.trim();
     const consent = document.getElementById("ownerConsent").checked;
+    let timezone;
+    try { timezone = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch {}
     try {
       const data = await apiJson(`/api/contracts/${signingId}/sign`, {
         method: "POST",
-        body: JSON.stringify({ typedSignature, consent }),
+        body: JSON.stringify({ typedSignature, consent, timezone }),
       });
       const result = document.getElementById("signResult");
       result.style.display = "";

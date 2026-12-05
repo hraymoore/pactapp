@@ -338,6 +338,18 @@ CREATE TABLE IF NOT EXISTS payment_certificates (
   issued_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
+-- Level 4.3: Certificate of Completion, one per contract, issued the
+-- moment every party has signed. Mirrors payment_certificates' exact
+-- shape (random-filename PDF on the persistent disk + a SHA-256 of the
+-- fields printed on it, computed by the caller before rendering).
+CREATE TABLE IF NOT EXISTS completion_certificates (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  contract_id INTEGER NOT NULL UNIQUE REFERENCES contracts(id) ON DELETE CASCADE,
+  pdf_file_ref TEXT NOT NULL,
+  data_hash TEXT NOT NULL,
+  issued_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
 -- "Paid outside Pact" (cash/check/other) — a proposal only takes effect
 -- once the OTHER party confirms, so one party alone can never mark a
 -- contract paid. One open proposal per contract at a time; confirming it
@@ -1427,6 +1439,35 @@ for (const stmt of [
   // below, which retroactively chains every pre-existing row too.
   "ALTER TABLE org_audit_log ADD COLUMN prev_hash TEXT",
   "ALTER TABLE org_audit_log ADD COLUMN row_hash TEXT",
+
+  // Level 4 brief: signing lifecycle (decline/void, reminders/expiry,
+  // certificate, signing order, phone signing).
+  //
+  // signing_due_at is deliberately a NEW, separate column from the
+  // existing contracts.expires_at/auto_renews -- those are about a
+  // signed contract's own renewal/expiration date (services/renewals.js,
+  // the daily "pact-expiration-reminders" cron), a completely different
+  // concept from "sign this by <date> or the request itself expires,"
+  // which is what this brief item means. Reusing the old column would
+  // have silently merged two unrelated deadlines.
+  "ALTER TABLE contracts ADD COLUMN signing_due_at TEXT",
+  "ALTER TABLE contracts ADD COLUMN reminder_days TEXT NOT NULL DEFAULT '[3,7,14]'",
+  "ALTER TABLE contracts ADD COLUMN signing_order TEXT NOT NULL DEFAULT 'parallel' CHECK (signing_order IN ('parallel','sequential'))",
+  "ALTER TABLE contracts ADD COLUMN voided_at TEXT",
+  "ALTER TABLE contracts ADD COLUMN voided_reason TEXT",
+  "ALTER TABLE contracts ADD COLUMN voided_by INTEGER REFERENCES users(id)",
+  "ALTER TABLE contract_parties ADD COLUMN declined_at TEXT",
+  "ALTER TABLE contract_parties ADD COLUMN declined_reason TEXT",
+  "ALTER TABLE contract_parties ADD COLUMN sign_requested_at TEXT",
+  "ALTER TABLE contract_parties ADD COLUMN last_reminder_sent_at TEXT",
+  "ALTER TABLE contract_parties ADD COLUMN reminder_thresholds_sent TEXT NOT NULL DEFAULT '[]'",
+  "ALTER TABLE contract_parties ADD COLUMN reminders_stopped_at TEXT",
+  // Captured at the moment of signing, for the Certificate of Completion
+  // (4.3) -- "device/browser" and "how they were verified." signature_ip
+  // already existed; these three are new.
+  "ALTER TABLE contract_parties ADD COLUMN signature_timezone TEXT",
+  "ALTER TABLE contract_parties ADD COLUMN signature_user_agent TEXT",
+  "ALTER TABLE contract_parties ADD COLUMN signature_verification_method TEXT",
 ]) {
   try {
     db.exec(stmt);

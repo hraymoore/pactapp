@@ -4,5 +4,6 @@ data/*.sqlite
 data/*.sqlite-*
 data/uploads/
 data/payment-certificates/
+data/completion-certificates/
 data/archive/
 data/archive-tmp/

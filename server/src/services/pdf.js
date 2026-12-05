@@ -194,4 +194,73 @@ async function renderPaymentCertificatePdf(certData) {
   return doc.save();
 }
 
-module.exports = { renderContractPdf, renderBlankTemplatePdf, renderPaymentCertificatePdf };
+// A plain local-time label alongside the UTC timestamp every signature is
+// actually stored in -- tz is a signer-reported (never server-verified)
+// browser timezone, so this degrades to just the UTC line rather than
+// throwing if it's missing or isn't a real IANA zone.
+function localTimeLabel(utcStr, tz) {
+  if (!utcStr || !tz) return "";
+  try {
+    const local = new Date(utcStr.replace(" ", "T") + "Z").toLocaleString("en-US", { timeZone: tz, timeZoneName: "short" });
+    return ` (${local} local, as reported by the signer's browser)`;
+  } catch {
+    return "";
+  }
+}
+
+// Level 4.3. One per contract, issued the moment the last required party
+// signs (services/signing.js's applySignature). certData.dataHash is a
+// SHA-256 of the same fields rendered below (computed by the caller --
+// services/completion-certificates.js -- and printed here, same
+// tamper-evidence pattern as the Payment Certificate above).
+// certData.contentHash is the contract body's own existing content_hash
+// column, reused rather than re-derived.
+async function renderCompletionCertificatePdf(certData) {
+  const { doc, bold, writeLine, writeBrandHeader, spacer } = await createPdfWriter();
+
+  writeBrandHeader();
+  writeLine("Certificate of Completion", { size: 16, f: bold, gap: 22 });
+  writeLine(`Contract: ${certData.contractName}  (Pact ID #${certData.contractId})`, { size: 10.5, gap: 16 });
+  writeLine(`Document hash (SHA-256): ${certData.contentHash || "N/A"}`, { size: 8.5, color: MUTED, gap: 18 });
+
+  spacer();
+  writeLine("SIGNERS", { size: 13, f: bold, color: GOLD, gap: 20 });
+  certData.signers.forEach((s) => {
+    writeLine(`${s.name} <${s.email}>  —  ${s.role}`, { size: 10, f: bold, gap: 14 });
+    if (s.signedAtUtc) {
+      writeLine(`Signed ${s.signedAtUtc} UTC${localTimeLabel(s.signedAtUtc, s.timezone)}`, { size: 9.5, color: MUTED, gap: 13 });
+      writeLine(`IP address: ${s.ip || "not recorded"}`, { size: 9, color: MUTED, gap: 13 });
+      writeLine(`Device/browser: ${s.userAgent || "not recorded"}`, { size: 9, color: MUTED, gap: 13 });
+      writeLine(`Verification: ${s.verificationMethod || "not recorded"}`, { size: 9, color: MUTED, gap: 13 });
+      writeLine("Electronic signature consent was affirmatively given (checkbox) at the time of signing.", {
+        size: 9,
+        color: MUTED,
+        gap: 18,
+      });
+    } else {
+      writeLine("Did not sign.", { size: 9.5, color: MUTED, gap: 18 });
+    }
+  });
+
+  spacer();
+  writeLine("EVENT TIMELINE", { size: 13, f: bold, color: GOLD, gap: 20 });
+  if (certData.timeline.length === 0) {
+    writeLine("No events recorded.", { size: 9.5, color: MUTED, gap: 14 });
+  }
+  certData.timeline.forEach((t) => {
+    writeLine(`${t.atUtc} UTC — ${t.label}${t.detail ? ": " + t.detail : ""}`, { size: 9, color: MUTED, gap: 13 });
+  });
+
+  spacer();
+  writeLine(`Certificate data hash (SHA-256): ${certData.dataHash}`, { size: 8.5, color: MUTED, gap: 13 });
+
+  spacer(16);
+  writeLine(
+    "This certificate records the signing history of a contract executed through Pact. It is not legal advice.",
+    { size: 9, f: bold, color: MUTED, gap: 13 }
+  );
+
+  return doc.save();
+}
+
+module.exports = { renderContractPdf, renderBlankTemplatePdf, renderPaymentCertificatePdf, renderCompletionCertificatePdf };

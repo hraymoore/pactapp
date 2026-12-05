@@ -56,7 +56,9 @@
 
       <p style="font-size:0.78rem;text-align:center;color:var(--silver);margin:14px 0;">This is not legal advice. Review with a licensed attorney before signing.</p>
 
-      <div id="alreadySigned" class="alert alert-emerald" style="display:none;"></div>
+      <div id="alreadySigned" class="alert alert-emerald"></div>
+      <div id="declinedNotice" class="alert alert-ruby"></div>
+      <div id="voidedNotice" class="alert alert-ruby"></div>
 
       <form id="signForm">
         <div class="field">
@@ -70,6 +72,17 @@
         <button type="submit" class="btn btn-gold btn-block">Sign This Contract</button>
       </form>
       <p style="font-size:0.78rem;text-align:center;margin-top:16px;">Your name, IP address and the exact time of signing are recorded as part of Pact's audit trail.</p>
+
+      <div style="text-align:center;margin-top:10px;" id="declineToggleWrap">
+        <button type="button" id="declineToggle" style="background:none;border:none;color:var(--silver-soft);text-decoration:underline;cursor:pointer;font-size:0.82rem;font-family:var(--font-body);">Decline to sign instead</button>
+      </div>
+      <div id="declineBox" style="display:none;margin-top:16px;">
+        <div class="field">
+          <label for="declineReason">Reason (optional)</label>
+          <textarea id="declineReason" rows="2" placeholder="Let the sender know why, if you'd like."></textarea>
+        </div>
+        <button type="button" id="declineSubmit" class="btn btn-ghost-dark btn-block">Confirm Decline</button>
+      </div>
     </div>
   </div>
 </div>
@@ -89,7 +102,16 @@
       try {
         const r = await fetch(`/api/sign/${token}`);
         const data = await r.json();
-        if (!r.ok) throw new Error(data.error || "Unable to load this contract.");
+        if (!r.ok) {
+          if (r.status === 410 || data.expired) {
+            document.getElementById("contractTitle").textContent = "This link has expired";
+          } else {
+            document.getElementById("contractTitle").textContent = "Can't load this contract";
+          }
+          errorBox.textContent = data.error || "Unable to load this contract.";
+          errorBox.classList.add("show");
+          return;
+        }
 
         document.getElementById("contractTitle").textContent = data.contract.name;
         document.getElementById("fromLine").textContent = `Sent by ${data.owner.name} <${data.owner.email}> to ${data.party.name}`;
@@ -100,9 +122,22 @@
 
         if (data.party.signed_at) {
           document.getElementById("signForm").style.display = "none";
+          document.getElementById("declineToggleWrap").style.display = "none";
           const done = document.getElementById("alreadySigned");
           done.textContent = `You already signed this contract on ${new Date(data.party.signed_at).toLocaleString()}.`;
           done.classList.add("show");
+        } else if (data.party.declined_at) {
+          document.getElementById("signForm").style.display = "none";
+          document.getElementById("declineToggleWrap").style.display = "none";
+          const declined = document.getElementById("declinedNotice");
+          declined.textContent = `You declined to sign this contract on ${new Date(data.party.declined_at).toLocaleString()}.`;
+          declined.classList.add("show");
+        } else if (data.contract.status === "voided") {
+          document.getElementById("signForm").style.display = "none";
+          document.getElementById("declineToggleWrap").style.display = "none";
+          const voided = document.getElementById("voidedNotice");
+          voided.textContent = "This contract was voided by the sender and can no longer be signed.";
+          voided.classList.add("show");
         }
       } catch (err) {
         document.getElementById("contractTitle").textContent = "Can't load this contract";
@@ -111,10 +146,47 @@
       }
     })();
 
+    document.getElementById("declineToggle").addEventListener("click", () => {
+      const box = document.getElementById("declineBox");
+      box.style.display = box.style.display === "none" ? "" : "none";
+    });
+
+    document.getElementById("declineSubmit").addEventListener("click", async (e) => {
+      if (!confirm("Decline to sign this contract? The sender will be notified. This can't be undone.")) return;
+      const reason = document.getElementById("declineReason").value.trim() || undefined;
+      const btn = e.target;
+      btn.disabled = true;
+      btn.textContent = "Declining…";
+      try {
+        const r = await fetch(`/api/sign/${token}/decline`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ reason }),
+        });
+        const data = await r.json();
+        if (!r.ok) throw new Error(data.error || "Unable to decline.");
+
+        window.plausible("Contract Declined");
+        document.getElementById("signForm").style.display = "none";
+        document.getElementById("declineToggleWrap").style.display = "none";
+        document.getElementById("declineBox").style.display = "none";
+        const declined = document.getElementById("declinedNotice");
+        declined.textContent = "You declined to sign this contract. The sender has been notified.";
+        declined.classList.add("show");
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = "Confirm Decline";
+        errorBox.textContent = err.message;
+        errorBox.classList.add("show");
+      }
+    });
+
     document.getElementById("signForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const typedSignature = document.getElementById("typedSignature").value.trim();
       const consent = document.getElementById("consent").checked;
+      let timezone;
+      try { timezone = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch {}
       const submitBtn = e.target.querySelector("button[type=submit]");
       submitBtn.disabled = true;
       submitBtn.textContent = "Signing…";
@@ -122,16 +194,18 @@
         const r = await fetch(`/api/sign/${token}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ typedSignature, consent }),
+          body: JSON.stringify({ typedSignature, consent, timezone }),
         });
         const data = await r.json();
         if (!r.ok) throw new Error(data.error || "Signing failed.");
 
         window.plausible("Contract Signed");
         document.getElementById("signForm").style.display = "none";
+        document.getElementById("declineToggleWrap").style.display = "none";
+        document.getElementById("declineBox").style.display = "none";
         const done = document.getElementById("alreadySigned");
-        done.textContent = data.allSigned
-          ? "Signed. Both parties have now executed this contract — it's locked, and any future edits will be time-stamped."
+        done.innerHTML = data.allSigned
+          ? `Signed. Both parties have now executed this contract — it's locked, and any future edits will be time-stamped.<br><a href="/api/sign/${token}/completion-certificate" style="color:inherit;text-decoration:underline;">Download the Certificate of Completion</a>`
           : "Signed. Waiting on the other party to countersign.";
         done.classList.add("show");
       } catch (err) {

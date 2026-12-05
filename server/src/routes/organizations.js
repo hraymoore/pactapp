@@ -82,6 +82,14 @@ function orgWithRole(org, userId) {
     memberCount,
     memberLimit: Number.isFinite(limit) ? limit : null, // null = unlimited; Infinity doesn't survive JSON
     isEnterprise: owner ? owner.tier === "business" : false,
+    // The org's plan tier (via its owner) — same thing effectiveTierFor
+    // (services/organizations.js) uses server-side so a team member's
+    // paid-feature gates inherit the org's plan instead of needing their
+    // own separate personal subscription. Exposed here so client-side
+    // UI (e.g. dashboard.html's Pact AI panel) can show the same thing
+    // the server will actually allow, rather than hiding a feature a
+    // team member genuinely has access to.
+    ownerTier: owner ? owner.tier : null,
   };
 }
 

@@ -3,7 +3,7 @@ const router = express.Router();
 const db = require("../db");
 const { requireAuth } = require("../middleware/auth");
 const { isValidStateCode } = require("../us-states");
-const { getMembership } = require("../services/organizations");
+const { getMembership, effectiveTierFor } = require("../services/organizations");
 const quotes = require("../services/quotes");
 
 router.use(express.json());
@@ -13,9 +13,12 @@ const TIER_ORDER = ["free", "starter", "everyday", "pro", "business"];
 // Sending a quote to a prospective client is the same "reach outside
 // Pact" action contract creation is tier-gated on (routes/contracts.js'
 // requirePaidTier) — a Free profile can still receive and respond to a
-// quote sent to it, just not send one itself.
-function requirePaidTier(req, res) {
-  if (TIER_ORDER.indexOf(req.user.tier) < TIER_ORDER.indexOf("starter")) {
+// quote sent to it, just not send one itself. organizationId lets a
+// member of a paid org's plan send one without their own separate
+// personal subscription — see effectiveTierFor.
+function requirePaidTier(req, res, organizationId) {
+  const tier = effectiveTierFor(req.user.id, req.user.tier, organizationId);
+  if (TIER_ORDER.indexOf(tier) < TIER_ORDER.indexOf("starter")) {
     res.status(403).json({
       error: "You need an active paid plan to build and send a quote. Free profiles can still receive and respond to a quote sent to them — see Pricing.",
     });
@@ -98,7 +101,6 @@ router.get("/:id", (req, res) => {
 });
 
 router.post("/", (req, res) => {
-  if (!requirePaidTier(req, res)) return;
   const { state, organizationId } = req.body || {};
   if (!isValidStateCode(state)) {
     return res.status(400).json({ error: "Select the state whose laws will govern the resulting contract." });
@@ -106,6 +108,7 @@ router.post("/", (req, res) => {
   if (organizationId && !getMembership(organizationId, req.user.id)) {
     return res.status(403).json({ error: "You are not a member of that organization." });
   }
+  if (!requirePaidTier(req, res, organizationId)) return;
   try {
     const quote = quotes.createQuote(req.user.id, organizationId || null, req.body || {});
     res.status(201).json({ quote });

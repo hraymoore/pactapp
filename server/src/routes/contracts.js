@@ -10,7 +10,7 @@ const { applySignature, declineParty, voidContract, logAudit, logView } = requir
 const { contentHash, createContractFromTemplate } = require("../services/contract-factory");
 const { upload, UPLOAD_DIR } = require("../services/uploads");
 const { isValidStateCode } = require("../us-states");
-const { getMembership, businessPartyLabel } = require("../services/organizations");
+const { getMembership, businessPartyLabel, effectiveTierFor } = require("../services/organizations");
 const { snapshotVersion, listVersions, resolveComparable, diffVersions } = require("../services/versions");
 const { computeHealthScore } = require("../services/contract-health");
 const { hasConsented: hasEsignConsent } = require("../services/esign-consent");
@@ -137,8 +137,9 @@ router.get("/", (req, res) => {
 // but a blank or uploaded contract has no template to check against, so it
 // needs its own floor here — otherwise a Free account could route around
 // the paywall entirely by never picking a template.
-function requirePaidTier(req, res) {
-  if (TIER_ORDER.indexOf(req.user.tier) < TIER_ORDER.indexOf("starter")) {
+function requirePaidTier(req, res, organizationId) {
+  const tier = effectiveTierFor(req.user.id, req.user.tier, organizationId);
+  if (TIER_ORDER.indexOf(tier) < TIER_ORDER.indexOf("starter")) {
     res.status(403).json({
       error: "You need an active paid plan to create and send a contract. Free profiles can still receive, view, and sign contracts sent to them — see Pricing.",
     });
@@ -156,13 +157,14 @@ router.post("/", (req, res) => {
   if (organizationId && !getMembership(organizationId, req.user.id)) {
     return res.status(403).json({ error: "You are not a member of that organization." });
   }
-  if (!requirePaidTier(req, res)) return;
+  if (!requirePaidTier(req, res, organizationId)) return;
 
   let template = null;
   if (templateId) {
     template = db.prepare("SELECT * FROM templates WHERE id = ?").get(templateId);
     if (!template) return res.status(404).json({ error: "Template not found." });
-    if (TIER_ORDER.indexOf(req.user.tier) < TIER_ORDER.indexOf(template.min_tier)) {
+    const effectiveTier = effectiveTierFor(req.user.id, req.user.tier, organizationId);
+    if (TIER_ORDER.indexOf(effectiveTier) < TIER_ORDER.indexOf(template.min_tier)) {
       return res.status(403).json({
         error: `This template requires the ${template.min_tier} tier or higher (or a one-time purchase — see Templates).`,
         requiredTier: template.min_tier,
@@ -198,17 +200,17 @@ router.post("/", (req, res) => {
 // parsed into editable text — that's a real project, not a quick add).
 router.post("/upload", handleUpload, (req, res) => {
   if (!req.file) return res.status(400).json({ error: "No file uploaded." });
-  if (!requirePaidTier(req, res)) return;
+  const organizationId = req.body.organizationId || null;
+  if (organizationId && !getMembership(organizationId, req.user.id)) {
+    return res.status(403).json({ error: "You are not a member of that organization." });
+  }
+  if (!requirePaidTier(req, res, organizationId)) return;
   const name = (req.body.name || req.file.originalname).trim() || "Untitled Contract";
   const genre = (req.body.genre || "Other").trim() || "Other";
   // Optional here (unlike template-based creation): an uploaded document
   // may already specify its own governing law, so this only tags the
   // contract for search/filtering rather than rewriting anything in it.
   const state = req.body.state && isValidStateCode(req.body.state) ? req.body.state : null;
-  const organizationId = req.body.organizationId || null;
-  if (organizationId && !getMembership(organizationId, req.user.id)) {
-    return res.status(403).json({ error: "You are not a member of that organization." });
-  }
 
   let body = `[Original file attached: ${req.file.originalname}. Download it from the Attachments panel. This text box is your editable working draft — write or paste the contract terms here.]`;
   if (req.file.mimetype === "text/plain") {
@@ -723,8 +725,9 @@ router.get("/:id/attachments/:attachmentId/download", (req, res) => {
 // ---- Payments ----
 // "Starter and above can request payment" (Free can still pay — it's
 // never gated on the payer's side, only on who can ask to be paid).
-function requirePaidTierForPayee(req, res) {
-  if (TIER_ORDER.indexOf(req.user.tier) < TIER_ORDER.indexOf("starter")) {
+function requirePaidTierForPayee(req, res, organizationId) {
+  const tier = effectiveTierFor(req.user.id, req.user.tier, organizationId);
+  if (TIER_ORDER.indexOf(tier) < TIER_ORDER.indexOf("starter")) {
     res.status(403).json({ error: "You need an active paid plan to request a payment. Upgrade from Free to continue — see Pricing." });
     return false;
   }
@@ -897,7 +900,7 @@ router.post("/:id/payment-request", async (req, res) => {
   if (payeeParty.email !== req.user.email) {
     return res.status(403).json({ error: "Only this contract's payee can request payment." });
   }
-  if (!requirePaidTierForPayee(req, res)) return;
+  if (!requirePaidTierForPayee(req, res, contract.organization_id)) return;
 
   const payeeUser = db.prepare("SELECT * FROM users WHERE id = ?").get(req.user.id);
   if (!payeeUser.stripe_connected_account_id || !payeeUser.stripe_charges_enabled) {

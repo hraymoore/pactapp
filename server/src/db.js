@@ -1172,6 +1172,52 @@ CREATE TABLE IF NOT EXISTS api_usage_daily (
   UNIQUE (organization_id, date, environment)
 );
 CREATE INDEX IF NOT EXISTS idx_api_usage_daily_org ON api_usage_daily(organization_id, date);
+
+-- A contractor's W-9, collected before their first payment. Deliberately
+-- its own table and its own storage directory (see
+-- services/tax-document-uploads.js), never contract_attachments/the
+-- shared uploads dir -- a W-9 carries an SSN or EIN and has no business
+-- sitting in the general contract archive next to ordinary attachments
+-- that any contract-level viewer/editor can see. routes/tax-documents.js
+-- restricts every read to the org's Owner or Billing role only.
+CREATE TABLE IF NOT EXISTS tax_documents (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  organization_id INTEGER NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+  contract_id INTEGER REFERENCES contracts(id),
+  contractor_name TEXT NOT NULL,
+  contractor_email TEXT NOT NULL,
+  original_filename TEXT NOT NULL,
+  mime_type TEXT NOT NULL,
+  size_bytes INTEGER NOT NULL,
+  storage_path TEXT NOT NULL,
+  uploaded_by_user_id INTEGER NOT NULL REFERENCES users(id),
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_tax_documents_org ON tax_documents(organization_id);
+
+-- Careers-page applications/interest submissions (B5). Resumes are
+-- stored on disk in their own directory (services/careers-uploads.js),
+-- never the customer contract-attachments dir or data/uploads -- an
+-- applicant's resume isn't a Pact customer's contract data and must never
+-- appear anywhere in that archive. status/deletion_requested_at support
+-- B5's "delete unselected applicants after 12 months, honor deletion
+-- requests" retention rule (see scripts/send-careers-application-purge.js).
+CREATE TABLE IF NOT EXISTS careers_applications (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  role_slug TEXT NOT NULL,
+  name TEXT NOT NULL,
+  email TEXT NOT NULL,
+  portfolio_url TEXT,
+  note TEXT,
+  resume_original_filename TEXT,
+  resume_mime_type TEXT,
+  resume_size_bytes INTEGER,
+  resume_storage_path TEXT,
+  status TEXT NOT NULL DEFAULT 'new' CHECK (status IN ('new', 'reviewed', 'selected', 'closed')),
+  deletion_requested_at TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_careers_applications_created ON careers_applications(created_at);
 `);
 
 // contract_payment_terms.structure's CHECK constraint can't be widened
@@ -1468,6 +1514,12 @@ for (const stmt of [
   "ALTER TABLE contract_parties ADD COLUMN signature_timezone TEXT",
   "ALTER TABLE contract_parties ADD COLUMN signature_user_agent TEXT",
   "ALTER TABLE contract_parties ADD COLUMN signature_verification_method TEXT",
+  // Lets a team seat (typically a contractor's) carry a planned end date,
+  // so access doesn't just linger after an engagement ends. A reminder
+  // fires 7 days before access_end_date (see send-seat-expiry-reminder.js);
+  // last_access_end_reminder_sent_at prevents re-sending it every boot.
+  "ALTER TABLE organization_members ADD COLUMN access_end_date TEXT",
+  "ALTER TABLE organization_members ADD COLUMN last_access_end_reminder_sent_at TEXT",
 ]) {
   try {
     db.exec(stmt);

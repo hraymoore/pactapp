@@ -28,7 +28,11 @@
     "audit-log-purge": "node scripts/ping-audit-log-purge.js",
     "audit-log-purge-local": "node scripts/send-audit-log-purge.js",
     "check-forms": "node scripts/ping-check-forms.js",
-    "check-forms-local": "node ../scripts/check-forms.js"
+    "check-forms-local": "node ../scripts/check-forms.js",
+    "seat-expiry-reminders": "node scripts/ping-seat-expiry-reminders.js",
+    "seat-expiry-reminders-local": "node scripts/send-seat-expiry-reminders.js",
+    "careers-application-purge": "node scripts/ping-careers-application-purge.js",
+    "careers-application-purge-local": "node scripts/send-careers-application-purge.js"
   },
   "engines": {
     "node": ">=22.5.0"

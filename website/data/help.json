@@ -130,6 +130,11 @@
           "q": "I found a security issue — how do I report it?",
           "a": "Email security@pactappstore.com, or see /.well-known/security.txt for the current disclosure contact. Responsible disclosure is welcomed.",
           "keywords": "security vulnerability report disclosure"
+        },
+        {
+          "q": "Is Pact down right now?",
+          "a": "Check status.pactappstore.com for current status, uptime history and incident updates — it's hosted independently of Pact so it stays reachable even if Pact itself is having trouble.",
+          "keywords": "status down outage uptime incident"
         }
       ]
     }

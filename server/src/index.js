@@ -58,6 +58,21 @@ app.use("/api/internal", require("./routes/internal"));
 app.use("/api/v1", require("./routes/api-v1"));
 app.use("/api/oauth-apps", require("./routes/oauth-apps"));
 app.use("/api/status", require("./routes/status"));
+app.use("/api/careers", require("./routes/careers-api"));
+// Also at the conventional bare path, for an external uptime monitor
+// (Better Stack/Instatus/Statuspage) to point at — same DB-connectivity
+// check status.html's own poller already uses via /api/status.
+app.use("/healthz", require("./routes/status"));
+
+// /careers and /careers/<role-slug> are clean paths (no .html, no query
+// string) so each role has its own real, shareable, sitemap-able URL —
+// the first non-API routes in this app that aren't just a static file.
+// Both serve the same careers.html; its own JS reads the slug (if any)
+// from location.pathname and renders the landing list or that one
+// role's detail view.
+app.get(["/careers", "/careers/:slug"], (req, res) => {
+  res.sendFile(path.join(WEBSITE_DIR, "careers.html"));
+});
 
 // dotfiles: "allow" — express.static hides dot-directories by default,
 // which would otherwise 404 /.well-known/assetlinks.json (needed to verify

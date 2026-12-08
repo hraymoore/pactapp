@@ -94,8 +94,12 @@ function renderItem(item, user, depth) {
   }
 
   const href = gated ? "pricing.html" : item.href;
+  // An externally-hosted page (the status page, deliberately off Pact's
+  // own infrastructure so it stays up when Pact is down) opens in a new
+  // tab rather than navigating the menu away from the app.
+  const externalAttrs = item.external ? ' target="_blank" rel="noopener"' : "";
   return `
-    <a href="${href}" class="${rowClasses.join(" ")}" data-mm-depth="${depth}" data-mm-navlink="${item.href}">
+    <a href="${href}" class="${rowClasses.join(" ")}" data-mm-depth="${depth}" data-mm-navlink="${item.href}"${externalAttrs}>
       ${buildIconSpan(item.icon)}<span class="mm-label">${item.label}</span>
       ${gated ? buildUpgradeBadge(item.minTier) : buildBadgeCount(item)}
     </a>`;

@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title id="careersTitle">Careers at Pact — The App of Contracts</title>
+<meta id="careersDesc" name="description" content="Open roles and contractor engagements at Pact — a small, remote-first team building the app of contracts.">
+<link id="careersCanonical" rel="canonical" href="https://www.pactappstore.com/careers">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Pact">
+<meta id="careersOgTitle" property="og:title" content="Careers at Pact — The App of Contracts">
+<meta id="careersOgDesc" property="og:description" content="Open roles and contractor engagements at Pact — a small, remote-first team building the app of contracts.">
+<meta property="og:image" content="https://www.pactappstore.com/static/brand/pact-og-card.png?v=2">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://www.pactappstore.com/static/brand/pact-og-card.png?v=2">
+<meta name="theme-color" content="#0b0c0f">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="/static/brand/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="/static/brand/favicon.ico?v=2" sizes="any">
+<link rel="icon" href="/static/brand/favicon-32.png?v=2" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/static/brand/apple-touch-icon.png?v=2">
+<link rel="stylesheet" href="css/style.css?v=5">
+<script defer data-domain="pactappstore.com" src="https://plausible.io/js/script.js"></script>
+<script>window.plausible = window.plausible || function() { (window.plausible.q = window.plausible.q || []).push(arguments) }</script>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="wrap">
+    <a href="index.html" class="brand"><img src="/static/brand/pact-logo.svg?v=2" alt="Pact" width="34" height="34"> Pact</a>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="templates.html">Templates</a>
+      <a href="pricing.html">Pricing</a>
+      <a href="about.html">About</a>
+      <a href="careers" class="active">Careers</a>
+      <a href="help.html">Help</a>
+      <a href="contact.html">Contact</a>
+    </div>
+    <div class="nav-actions">
+      <div data-auth="out" style="display:flex;gap:12px;">
+        <a href="login.html" class="btn btn-ghost-dark btn-sm">Log In</a>
+        <a href="signup.html" class="btn btn-gold btn-sm">Create Profile</a>
+      </div>
+      <div data-auth="in" style="display:none;align-items:center;gap:12px;">
+        <span class="tier-pill" data-user-tier>Starter</span>
+        <a href="dashboard.html" class="avatar" data-user-avatar>P</a>
+      </div>
+    </div>
+    <button class="nav-toggle" aria-label="Menu">&#9776;</button>
+  </div>
+</nav>
+
+<!-- ======================= LANDING VIEW ======================= -->
+<div id="careersLanding">
+  <header class="hero" style="padding:90px 0 50px;">
+    <div class="wrap center">
+      <div class="eyebrow" style="display:flex;justify-content:center;">Careers</div>
+      <h1 style="max-width:680px;margin:0 auto;">Build the place where every contract lives.</h1>
+      <p style="max-width:560px;margin:16px auto 0;">Pact is a small, remote-first team. Most of our work is done by specialists on contract.</p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="center" style="margin-bottom:28px;">How we work</h2>
+      <div class="grid grid-3">
+        <div class="card">
+          <h3 style="font-size:1rem;">Remote-first</h3>
+          <p style="margin:0;">Based in Little Rock, AR.</p>
+        </div>
+        <div class="card">
+          <h3 style="font-size:1rem;">Lean by design</h3>
+          <p style="margin:0;">We hire the smallest number of people needed and use contract specialists for project and expert work.</p>
+        </div>
+        <div class="card">
+          <h3 style="font-size:1rem;">We run on Pact</h3>
+          <p style="margin:0;">Every contractor signs their agreement, sends invoices and gets paid through Pact. We use our own product.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-paper">
+    <div class="wrap">
+      <h2 style="margin-bottom:10px;">Open roles</h2>
+      <p style="max-width:620px;margin-bottom:24px;">Every role below shows its real status — we never advertise a role we're not actually hiring for.</p>
+      <div class="tag-row" id="careersFilterRow" style="margin-bottom:24px;">
+        <button class="chip active" data-filter="all">All</button>
+        <button class="chip" data-filter="employee">Employee</button>
+        <button class="chip" data-filter="contractor">Contractor</button>
+      </div>
+      <div id="careersRolesList"></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="center" style="margin-bottom:28px;">How hiring works</h2>
+      <div class="grid grid-5" style="text-align:center;">
+        <div class="card"><div class="icon icon-gold" style="margin:0 auto 10px;">1</div><p style="margin:0;font-size:0.88rem;">Express interest</p></div>
+        <div class="card"><div class="icon icon-gold" style="margin:0 auto 10px;">2</div><p style="margin:0;font-size:0.88rem;">Intro call</p></div>
+        <div class="card"><div class="icon icon-gold" style="margin:0 auto 10px;">3</div><p style="margin:0;font-size:0.88rem;">Paid skills exercise, where fair</p></div>
+        <div class="card"><div class="icon icon-gold" style="margin:0 auto 10px;">4</div><p style="margin:0;font-size:0.88rem;">Reference check</p></div>
+        <div class="card"><div class="icon icon-gold" style="margin:0 auto 10px;">5</div><p style="margin:0;font-size:0.88rem;">Offer</p></div>
+      </div>
+      <p class="center" style="max-width:620px;margin:20px auto 0;font-size:0.9rem;color:var(--silver);">For contractors: agreement signed in Pact, then onboarding.</p>
+    </div>
+  </section>
+
+  <section class="section section-paper" id="how-contractors-work">
+    <div class="wrap">
+      <h2 style="margin-bottom:16px;">How contractors work with Pact</h2>
+      <div class="card" style="max-width:720px;">
+        <p style="margin:0;line-height:1.8;">Every Pact contractor engages through Pact. Your agreement, statement of work, invoices and payments all happen in Pact. You'll get a free contractor workspace. You are an independent business: you choose how and when you work, you use your own equipment, and you're free to work for others.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="card" style="max-width:720px;margin:0 auto;">
+        <p style="margin:0;font-size:0.88rem;line-height:1.7;">Pact is an equal opportunity employer. We make hiring and contracting decisions without regard to race, color, religion, sex, sexual orientation, gender identity, national origin, age, disability, veteran status or any other protected characteristic.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ======================= ROLE DETAIL VIEW ======================= -->
+<div id="careersRoleDetail" style="display:none;">
+  <header class="hero" style="padding:90px 0 40px;">
+    <div class="wrap">
+      <p style="margin-bottom:10px;"><a href="careers" style="color:var(--gold-bright);">&larr; All roles</a></p>
+      <div class="eyebrow" id="roleEyebrowBadges" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;"></div>
+      <h1 id="roleTitle" style="max-width:680px;margin:12px 0 6px;">Loading…</h1>
+      <p id="roleMeta" style="color:var(--silver);"></p>
+    </div>
+  </header>
+  <section class="section">
+    <div class="wrap">
+      <div id="roleNotFound" class="alert alert-ruby" style="max-width:620px;">That role doesn't exist, or the link is out of date. <a href="careers" style="color:inherit;text-decoration:underline;">See all open roles</a>.</div>
+      <div id="roleBody" style="max-width:720px;"></div>
+    </div>
+  </section>
+  <section class="section section-paper">
+    <div class="wrap">
+      <div class="card" style="max-width:720px;margin:0 auto;">
+        <p style="margin:0;font-size:0.88rem;line-height:1.7;">Pact is an equal opportunity employer. We make hiring and contracting decisions without regard to race, color, religion, sex, sexual orientation, gender identity, national origin, age, disability, veteran status or any other protected characteristic.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ======================= APPLY / INTEREST FORM (shared) ======================= -->
+<section class="section section-paper">
+  <div class="wrap">
+    <div class="auth-card" style="max-width:560px;margin:0 auto;">
+      <div class="eyebrow" style="justify-content:center;display:flex;">Interested?</div>
+      <h2 class="center" id="applyFormTitle" style="font-size:1.3rem;">Tell us about yourself</h2>
+      <p class="center" id="applyFormSubtitle" style="font-size:0.88rem;color:var(--silver);">We review every submission and reach out when a role opens or a project fits.</p>
+
+      <div id="applyResult" class="alert alert-emerald"></div>
+      <div id="applyError" class="alert alert-ruby"></div>
+
+      <form id="applyForm">
+        <!-- Honeypot: left blank by a human, filled in by most bots. Never shown, never tab-focusable. -->
+        <div style="position:absolute;left:-9999px;" aria-hidden="true">
+          <label for="applyWebsite">Leave this field blank</label>
+          <input id="applyWebsite" name="website" type="text" tabindex="-1" autocomplete="off">
+        </div>
+
+        <div class="field"><label for="applyName">Full name</label><input id="applyName" type="text" required></div>
+        <div class="field"><label for="applyEmail">Email</label><input id="applyEmail" type="email" required></div>
+        <div class="field">
+          <label for="applyRole">Role</label>
+          <select id="applyRole" required></select>
+        </div>
+        <div class="field"><label for="applyPortfolio">Portfolio or LinkedIn link (optional)</label><input id="applyPortfolio" type="url" placeholder="https://"></div>
+        <div class="field"><label for="applyNote">Short note (optional)</label><textarea id="applyNote" rows="3"></textarea></div>
+        <div class="field">
+          <label for="applyResume">Resume (optional, PDF, 5 MB max)</label>
+          <input id="applyResume" type="file" accept="application/pdf">
+        </div>
+        <div class="field" style="display:flex;align-items:flex-start;gap:10px;">
+          <input id="applyConsent" type="checkbox" required style="width:auto;margin-top:4px;">
+          <label for="applyConsent" style="margin:0;font-family:var(--font-body);letter-spacing:0;text-transform:none;">I agree Pact may store my application information as described in the <a href="privacy.html" style="color:var(--gold-bright);">Privacy Policy</a>.</label>
+        </div>
+        <button type="submit" class="btn btn-gold btn-block" id="applySubmitBtn">Submit</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap center">
+    <p style="font-size:0.8rem;color:var(--silver);">Employee roles are W-2. Contractor roles are independent engagements with no employee benefits.</p>
+  </div>
+</section>
+
+<footer class="footer"></footer>
+
+<script src="js/mobile-menu.js"></script>
+<script src="js/app.js"></script>
+<script src="js/footer.js"></script>
+<script src="js/error-toast.js"></script>
+<script>
+  let CAREERS_DATA = null;
+  const CURRENT_SLUG = (() => {
+    const m = window.location.pathname.match(/^\/careers\/([^/]+)\/?$/);
+    return m ? decodeURIComponent(m[1]) : null;
+  })();
+
+  function statusChipHtml(role) {
+    return `<span class="role-status-chip">${role.statusLabel}</span>`;
+  }
+  function badgeHtml(role) {
+    const cls = role.category === "employee" ? "employee" : "contractor";
+    return `<span class="role-badge ${cls}">${role.badgeLabel}</span>`;
+  }
+  function ctaLabelFor(role) {
+    if (role.statusKey === "open_now") return "Apply now";
+    if (role.statusKey === "contractor_on_demand") return "Join the contractor roster";
+    return "Join the interest list";
+  }
+
+  function renderRolesList(filter) {
+    const wrap = document.getElementById("careersRolesList");
+    const roles = CAREERS_DATA.roles.filter(r => filter === "all" || r.category === filter);
+    wrap.innerHTML = roles.map(r => `
+      <div class="card" style="margin-bottom:12px;display:flex;flex-wrap:wrap;align-items:center;gap:14px;justify-content:space-between;">
+        <div style="flex:1;min-width:220px;">
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px;">
+            ${badgeHtml(r)}${statusChipHtml(r)}
+          </div>
+          <h3 style="font-size:1rem;margin:0 0 4px;"><a href="careers/${r.slug}" style="color:inherit;">${r.title}</a></h3>
+          <p style="margin:0;font-size:0.82rem;color:var(--silver);">${r.location} &middot; ${r.payRangeShort}</p>
+        </div>
+        <a href="careers/${r.slug}" class="btn btn-ghost-dark btn-sm">View role</a>
+      </div>`).join("") || `<p style="color:var(--silver);">No roles in this category right now.</p>`;
+  }
+
+  function setupFilters() {
+    const row = document.getElementById("careersFilterRow");
+    row.addEventListener("click", (e) => {
+      if (!e.target.classList.contains("chip")) return;
+      row.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+      e.target.classList.add("active");
+      renderRolesList(e.target.dataset.filter);
+    });
+  }
+
+  function escapeHtmlCareers(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  function renderRoleDetail(role) {
+    document.getElementById("careersLanding").style.display = "none";
+    const detail = document.getElementById("careersRoleDetail");
+    detail.style.display = "";
+    if (!role) {
+      document.getElementById("roleNotFound").classList.add("show");
+      document.getElementById("roleTitle").textContent = "Role not found";
+      return;
+    }
+    document.title = `${role.title} — Careers — Pact`;
+    document.getElementById("careersTitle").textContent = document.title;
+    document.getElementById("careersDesc").setAttribute("content", role.purpose || "");
+    document.getElementById("careersOgTitle").setAttribute("content", document.title);
+    document.getElementById("careersOgDesc").setAttribute("content", role.purpose || "");
+    document.getElementById("careersCanonical").setAttribute("href", `https://www.pactappstore.com/careers/${role.slug}`);
+
+    document.getElementById("roleEyebrowBadges").innerHTML = `${badgeHtml(role)}${statusChipHtml(role)}`;
+    document.getElementById("roleTitle").textContent = role.title;
+    document.getElementById("roleMeta").textContent = `${role.location} · ${role.payRangeShort} · Reports to ${role.reportsTo || "—"}`;
+
+    const bringHtml = (role.bringLevels || []).map(b => `<li><strong>${escapeHtmlCareers(b.level)}:</strong> ${escapeHtmlCareers(b.description)}</li>`).join("");
+    const payHtml = (role.payLevels || []).map(p => `<li><strong>${escapeHtmlCareers(p.level)}:</strong> ${escapeHtmlCareers(p.range)}</li>`).join("");
+    const doesHtml = (role.does || []).map(d => `<li>${escapeHtmlCareers(d)}</li>`).join("");
+    const successHtml = (role.successMetrics || []).map(s => `<li>${escapeHtmlCareers(s)}</li>`).join("");
+    const triggerHtml = role.trigger ? `<h2 style="font-size:1.05rem;">When this role opens</h2><p>${escapeHtmlCareers(role.trigger)}</p>` : "";
+    const mustNotHtml = role.mustNot ? `<h2 style="font-size:1.05rem;">What this role must not do</h2><p>${escapeHtmlCareers(role.mustNot)}</p>` : "";
+    const contractorLinkHtml = role.category === "contractor" ? `<p style="font-size:0.88rem;"><a href="careers#how-contractors-work" style="color:var(--gold-bright);">How contractors work with Pact &rarr;</a></p>` : "";
+
+    document.getElementById("roleBody").innerHTML = `
+      ${triggerHtml}
+      <h2 style="font-size:1.05rem;">Purpose</h2>
+      <p>${escapeHtmlCareers(role.purpose)}</p>
+      ${role.owns ? `<h2 style="font-size:1.05rem;">What you own</h2><p>${escapeHtmlCareers(role.owns)}</p>` : ""}
+      <h2 style="font-size:1.05rem;">What you do</h2>
+      <ul>${doesHtml}</ul>
+      ${successHtml ? `<h2 style="font-size:1.05rem;">How we measure success</h2><ul>${successHtml}</ul>` : ""}
+      ${mustNotHtml}
+      <h2 style="font-size:1.05rem;">What you bring</h2>
+      <ul>${bringHtml}</ul>
+      <h2 style="font-size:1.05rem;">Pay</h2>
+      <ul>${payHtml}</ul>
+      <p style="font-size:0.8rem;color:var(--silver);">${escapeHtmlCareers(role.paySourceNote || "")}</p>
+      <h2 style="font-size:1.05rem;">Tools and access</h2>
+      <p>${escapeHtmlCareers(role.access || "")}</p>
+      <h2 style="font-size:1.05rem;">Pact engagement terms</h2>
+      <p>${escapeHtmlCareers(role.pactEngagementTerms || "")}</p>
+      ${contractorLinkHtml}
+    `;
+
+    // Preselect this role in the shared apply form, and set the CTA's
+    // framing to match the role's real status (B3's three honest states).
+    const sel = document.getElementById("applyRole");
+    if (sel) sel.value = role.slug;
+    document.getElementById("applySubmitBtn").textContent = ctaLabelFor(role);
+    document.getElementById("applyFormTitle").textContent = ctaLabelFor(role);
+  }
+
+  function populateRoleDropdown() {
+    const sel = document.getElementById("applyRole");
+    sel.innerHTML = `<option value="">Choose a role…</option>` +
+      CAREERS_DATA.roles.map(r => `<option value="${r.slug}">${escapeHtmlCareers(r.title)}</option>`).join("");
+  }
+
+  (async () => {
+    try {
+      const r = await fetch("data/careers.json");
+      CAREERS_DATA = await r.json();
+    } catch (err) {
+      CAREERS_DATA = { roles: [] };
+    }
+    populateRoleDropdown();
+
+    if (CURRENT_SLUG) {
+      const role = CAREERS_DATA.roles.find(r => r.slug === CURRENT_SLUG);
+      renderRoleDetail(role);
+    } else {
+      setupFilters();
+      renderRolesList("all");
+    }
+  })();
+
+  document.getElementById("applyForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const errBox = document.getElementById("applyError");
+    const resultBox = document.getElementById("applyResult");
+    errBox.classList.remove("show");
+    resultBox.classList.remove("show");
+    const submitBtn = document.getElementById("applySubmitBtn");
+    const originalLabel = submitBtn.textContent;
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Submitting…";
+    try {
+      const resumeInput = document.getElementById("applyResume");
+      const resumeFile = resumeInput.files && resumeInput.files[0];
+      if (resumeFile) {
+        if (resumeFile.type !== "application/pdf") throw new Error("Resume must be a PDF.");
+        if (resumeFile.size > 5 * 1024 * 1024) throw new Error("Resume must be 5 MB or smaller.");
+      }
+      const formData = new FormData();
+      formData.append("name", document.getElementById("applyName").value.trim());
+      formData.append("email", document.getElementById("applyEmail").value.trim());
+      formData.append("role", document.getElementById("applyRole").value);
+      formData.append("portfolioUrl", document.getElementById("applyPortfolio").value.trim());
+      formData.append("note", document.getElementById("applyNote").value.trim());
+      formData.append("consent", document.getElementById("applyConsent").checked ? "true" : "false");
+      formData.append("website", document.getElementById("applyWebsite").value);
+      if (resumeFile) formData.append("resume", resumeFile);
+
+      const resp = await fetch("/api/careers/apply", { method: "POST", body: formData });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.error || "Something went wrong submitting that.");
+
+      window.plausible("Careers Application Submitted");
+      document.getElementById("applyForm").style.display = "none";
+      resultBox.textContent = "Thanks — we review every submission. We'll reach out when a role opens or a project fits.";
+      resultBox.classList.add("show");
+    } catch (err) {
+      errBox.textContent = err.message;
+      errBox.classList.add("show");
+      submitBtn.disabled = false;
+      submitBtn.textContent = originalLabel;
+    }
+  });
+</script>
+</body>
+</html>

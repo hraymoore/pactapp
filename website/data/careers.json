@@ -1,0 +1,474 @@
+{
+  "payFiguresNote": "Pay figures are anchors for a posting, not offers. Annual figures use U.S. Bureau of Labor Statistics (BLS) Occupational Outlook Handbook median wages for 2024. Contractor rates use current freelance and fractional-service market surveys, plus a 1.43x load factor applied to equivalent salaries to cover a contractor's own taxes, insurance and unpaid time. W-2 ranges are national anchors, not Arkansas-adjusted -- Little Rock pay for local roles often runs below national medians, so Ray's CPA or Arkansas-specific BLS data should adjust these before anything is posted.",
+  "roles": [
+    {
+      "slug": "customer-support-specialist",
+      "title": "Customer Support Specialist",
+      "category": "employee",
+      "badgeLabel": "EMPLOYEE (W-2)",
+      "statusKey": "opens_at_milestone",
+      "statusLabel": "Opens at launch milestone",
+      "location": "Remote (Arkansas preferred)",
+      "payRangeShort": "$38,000–$58,000/yr",
+      "reportsTo": "Owner (later, Head of Operations)",
+      "trigger": "More than ~40 support conversations a week for 4 weeks, or founder time on support above 8 hours a week.",
+      "purpose": "Be the human voice when a customer is stuck with a contract, a signature or a payment.",
+      "owns": "The support inbox and chat queue; first-response time; the Help Center's accuracy.",
+      "does": [
+        "Answers tickets, walks customers through templates, signing and billing.",
+        "Escalates bugs with clear reproduction steps.",
+        "Updates Help Center articles weekly.",
+        "Flags patterns to the Owner."
+      ],
+      "successMetrics": [
+        "First response under 4 business hours.",
+        "Customer satisfaction 90%+.",
+        "No ticket older than 3 business days without an update."
+      ],
+      "bringLevels": [
+        { "level": "Level 1 (0–1 yr)", "description": "Clear writing and patience, any support tool." },
+        { "level": "Level 2 (2–4 yrs)", "description": "SaaS support, billing questions, simple SQL or log reading." }
+      ],
+      "payLevels": [
+        { "level": "Level 1", "range": "$38,000–$46,000/yr ($18–$22/hr)" },
+        { "level": "Level 2", "range": "$46,000–$58,000/yr" }
+      ],
+      "paySourceNote": "Anchor: BLS customer service representatives, $20.59/hr (2024). The SaaS support premium above that is an estimate.",
+      "access": "Support tools and customer metadata only. No contract content unless a customer grants it in a support session.",
+      "pactEngagementTerms": "Employee roles are W-2, with the standard access review and offboarding process for any departing team member."
+    },
+    {
+      "slug": "operations-administration-coordinator-manager",
+      "title": "Operations and Administration Coordinator / Manager",
+      "category": "employee",
+      "badgeLabel": "EMPLOYEE (W-2)",
+      "statusKey": "opens_at_milestone",
+      "statusLabel": "Opens at launch milestone",
+      "location": "Remote or Little Rock hybrid",
+      "payRangeShort": "$42,000–$75,000/yr",
+      "reportsTo": "Owner",
+      "trigger": "First W-2 hire, or when Ray spends more than 10 hours a week on admin.",
+      "purpose": "Keep the company running — the person who makes the business \"self-sufficient.\"",
+      "owns": "Vendor accounts and renewals, contractor onboarding and offboarding, access reviews, the business calendar (franchise tax May 1, insurance renewals, 1099s), and billing disputes.",
+      "does": [
+        "Sets up each contractor in Pact (agreement, W-9, seat, end date).",
+        "Tracks invoices and approvals.",
+        "Keeps the SaaS vendor list current.",
+        "Schedules the quarterly access review.",
+        "Coordinates with the CPA and attorney.",
+        "Handles refunds under the Owner's rules."
+      ],
+      "successMetrics": [
+        "Every contractor has a signed Pact agreement before work starts.",
+        "Zero expired-access findings in the quarterly review.",
+        "No missed filing dates."
+      ],
+      "bringLevels": [
+        { "level": "Coordinator (0–2 yrs)", "description": "Organization, spreadsheets, calm with money." },
+        { "level": "Manager (3–6 yrs)", "description": "Vendor management, light bookkeeping, HR basics, compliance calendars." }
+      ],
+      "payLevels": [
+        { "level": "Coordinator", "range": "$42,000–$52,000/yr" },
+        { "level": "Manager", "range": "$55,000–$75,000/yr" }
+      ],
+      "paySourceNote": "Anchor: BLS administrative assistants, $47,460/yr; executive administrative assistants about $73,680/yr (May 2023, BLS).",
+      "access": "Billing and Contracts Manager roles; never Owner.",
+      "pactEngagementTerms": "Employee roles are W-2, with the standard access review and offboarding process for any departing team member."
+    },
+    {
+      "slug": "customer-success-manager",
+      "title": "Customer Success Manager (Enterprise and Teams)",
+      "category": "employee",
+      "badgeLabel": "EMPLOYEE (W-2)",
+      "statusKey": "opens_at_milestone",
+      "statusLabel": "Opens at launch milestone",
+      "location": "Remote",
+      "payRangeShort": "$55,000–$100,000/yr",
+      "reportsTo": "Owner (later, Head of Operations)",
+      "trigger": "10 or more Enterprise accounts, or Enterprise revenue above a threshold Ray sets.",
+      "purpose": "Help Enterprise teams set up roles, API keys and integrations, and renew.",
+      "owns": "Onboarding, adoption, renewals and expansion in Enterprise accounts.",
+      "does": [
+        "Runs kickoff calls.",
+        "Configures team roles with customers.",
+        "Walks developers through the API and webhooks.",
+        "Runs quarterly check-ins.",
+        "Tracks health and churn risks."
+      ],
+      "successMetrics": [
+        "Onboarding complete in 14 days.",
+        "Renewal rate.",
+        "Expansion seats."
+      ],
+      "bringLevels": [
+        { "level": "Mid (2–5 yrs)", "description": "SaaS onboarding, API familiarity." },
+        { "level": "Senior (5+ yrs)", "description": "Enterprise contracts, security questionnaires." }
+      ],
+      "payLevels": [
+        { "level": "Mid", "range": "$55,000–$75,000/yr base" },
+        { "level": "Senior", "range": "$75,000–$100,000/yr base, plus an optional variable component" }
+      ],
+      "paySourceNote": "Estimate — no direct BLS category for this role.",
+      "access": "Customer-granted, audited.",
+      "pactEngagementTerms": "Employee roles are W-2, with the standard access review and offboarding process for any departing team member."
+    },
+    {
+      "slug": "platform-engineer-full-stack",
+      "title": "Platform Engineer (Full-Stack)",
+      "category": "employee",
+      "badgeLabel": "EMPLOYEE (W-2)",
+      "statusKey": "opens_at_milestone",
+      "statusLabel": "Opens at launch milestone",
+      "location": "Remote",
+      "payRangeShort": "$100,000–$165,000/yr",
+      "reportsTo": "Owner (later, Head of Engineering)",
+      "trigger": "Contract engineering spend above about $8,000/month for three straight months. Until then, this work is covered by the Senior Full-Stack / Backend Engineer contractor role.",
+      "purpose": "Own the code once the roadmap outgrows contract help.",
+      "owns": "Web app, API, database migrations, release quality.",
+      "does": [
+        "Ships features from the roadmap.",
+        "Reviews code.",
+        "Maintains tests.",
+        "Handles bug fixes and dependency updates.",
+        "Writes runbooks.",
+        "Participates in on-call."
+      ],
+      "successMetrics": [
+        "Deploys without downtime.",
+        "Defect rate.",
+        "Test coverage on critical paths (billing, signing, auth)."
+      ],
+      "bringLevels": [
+        { "level": "Mid (3–5 yrs)", "description": "Production web apps, SQL, REST APIs, Stripe." },
+        { "level": "Senior (6+ yrs)", "description": "Auth and security design, performance, mentoring." }
+      ],
+      "payLevels": [
+        { "level": "Mid", "range": "$100,000–$130,000/yr" },
+        { "level": "Senior", "range": "$130,000–$165,000/yr" }
+      ],
+      "paySourceNote": "Anchor: BLS software developers, about $131K–$133K/yr median (May 2024). Not Arkansas-adjusted — Little Rock pay runs lower; check Arkansas-specific BLS data before posting.",
+      "access": "Developer role. Production access by request and audit-logged.",
+      "pactEngagementTerms": "Employee roles are W-2, with the standard access review and offboarding process for any departing team member."
+    },
+    {
+      "slug": "security-compliance-engineer",
+      "title": "Security and Compliance Engineer",
+      "category": "employee",
+      "badgeLabel": "EMPLOYEE (W-2)",
+      "statusKey": "opens_at_milestone",
+      "statusLabel": "Opens at launch milestone",
+      "location": "Remote",
+      "payRangeShort": "$105,000–$170,000/yr",
+      "reportsTo": "Owner (later, Head of Engineering)",
+      "trigger": "First SOC 2 request from an Enterprise prospect, or a customer in a regulated industry.",
+      "purpose": "Keep Pact trustworthy and provable.",
+      "owns": "Security controls, vulnerability management, SOC 2 readiness, incident response.",
+      "does": [
+        "Runs dependency and secrets scanning.",
+        "Reviews access.",
+        "Leads security questionnaires.",
+        "Manages the annual penetration test.",
+        "Keeps the incident runbook current.",
+        "Manages evidence collection for audits."
+      ],
+      "successMetrics": [
+        "No critical finding open more than 7 days.",
+        "Audit evidence ready on request.",
+        "Incident drills twice a year."
+      ],
+      "bringLevels": [
+        { "level": "Mid (3–5 yrs)", "description": "Application security, cloud basics." },
+        { "level": "Senior (6+ yrs)", "description": "SOC 2 or ISO 27001 delivery, incident leadership." }
+      ],
+      "payLevels": [
+        { "level": "Mid", "range": "$105,000–$135,000/yr" },
+        { "level": "Senior", "range": "$135,000–$170,000/yr" }
+      ],
+      "paySourceNote": "Anchor: BLS information security analysts, $124,910/yr median.",
+      "access": "Admin on security tooling; read-only on production data.",
+      "pactEngagementTerms": "Employee roles are W-2, with the standard access review and offboarding process for any departing team member."
+    },
+    {
+      "slug": "full-stack-backend-engineer-contractor",
+      "title": "Senior Full-Stack / Backend Engineer",
+      "category": "contractor",
+      "badgeLabel": "CONTRACTOR",
+      "statusKey": "contractor_on_demand",
+      "statusLabel": "Contractor — on demand",
+      "location": "Remote",
+      "payRangeShort": "$85–$171/hr",
+      "reportsTo": "The Owner or the project's designated lead, per the engagement's SOW.",
+      "purpose": "Build features and fix defects on a project or monthly-retainer basis.",
+      "owns": null,
+      "does": [
+        "Delivers scoped work from an SOW.",
+        "Opens pull requests with tests.",
+        "Writes handoff notes.",
+        "Writes security-conscious code.",
+        "Documents what's built."
+      ],
+      "successMetrics": [
+        "Accepted milestones.",
+        "No regressions in billing, signing, auth."
+      ],
+      "bringLevels": [
+        { "level": "5+ years", "description": "Node/Python, SQL, REST and OAuth, Stripe." }
+      ],
+      "payLevels": [
+        { "level": "Mid", "range": "$85–$135/hr" },
+        { "level": "Senior", "range": "$110–$171/hr" },
+        { "level": "Maintenance retainer", "range": "15–30 hours a month" }
+      ],
+      "paySourceNote": "Source: Second Talent freelance developer survey, Sept 2026. Other marketplaces report lower averages.",
+      "access": "Developer seat only; production access is time-boxed and audit-logged.",
+      "pactEngagementTerms": "Engaged through Pact: agreement, SOW, invoicing and payment all happen in Pact. IP assignment, confidentiality, MFA required, no shared credentials."
+    },
+    {
+      "slug": "android-mobile-engineer-contractor",
+      "title": "Android / Mobile Engineer",
+      "category": "contractor",
+      "badgeLabel": "CONTRACTOR",
+      "statusKey": "contractor_on_demand",
+      "statusLabel": "Contractor — on demand",
+      "location": "Remote",
+      "payRangeShort": "$85–$171/hr",
+      "reportsTo": "The Owner or the project's designated lead, per the engagement's SOW.",
+      "purpose": "Android app features, releases, Play Store compliance, and iOS if added.",
+      "owns": null,
+      "does": [
+        "Ships updates through the Play Console release track.",
+        "Handles App Lock, social sign-in and biometric flows.",
+        "Fixes device-specific bugs.",
+        "Maintains the Data safety form with the Owner."
+      ],
+      "successMetrics": [],
+      "bringLevels": [
+        { "level": "5+ years", "description": "Android/Kotlin or cross-platform mobile, release management." }
+      ],
+      "payLevels": [
+        { "level": "Mid", "range": "$85–$135/hr" },
+        { "level": "Senior", "range": "$110–$171/hr" }
+      ],
+      "paySourceNote": "Same band as the Senior Full-Stack / Backend Engineer contractor role. Source: Second Talent, Sept 2026.",
+      "access": "Developer seat. Signing keys stay with the Owner — the engineer never holds the upload key.",
+      "pactEngagementTerms": "Engaged through Pact: agreement, SOW, invoicing and payment all happen in Pact. IP assignment, confidentiality, MFA required, no shared credentials."
+    },
+    {
+      "slug": "devops-reliability-engineer-contractor",
+      "title": "DevOps / Reliability Engineer (on-call retainer)",
+      "category": "contractor",
+      "badgeLabel": "CONTRACTOR",
+      "statusKey": "contractor_on_demand",
+      "statusLabel": "Contractor — on demand",
+      "location": "Remote",
+      "payRangeShort": "$75–$150/hr",
+      "reportsTo": "The Owner or the project's designated lead, per the engagement's SOW.",
+      "purpose": "Keep Render, the database, backups, monitoring and alerting healthy.",
+      "owns": null,
+      "does": [
+        "Runs backup restore tests quarterly.",
+        "Tunes alerts.",
+        "Manages deploy pipelines.",
+        "Responds to incidents under an agreed response time.",
+        "Owns the status page's monitors."
+      ],
+      "successMetrics": [],
+      "bringLevels": [
+        { "level": "Experienced", "description": "Cloud infrastructure, CI/CD, incident response." }
+      ],
+      "payLevels": [
+        { "level": "Hourly", "range": "$75–$150/hr (estimate; some marketplaces report $55–$80/hr at the low end, $133K–$171K/yr senior full-time-equivalent)" },
+        { "level": "Retainer", "range": "A fixed monthly fee for on-call coverage, plus hourly for project work" }
+      ],
+      "paySourceNote": "Estimate; ZipRecruiter contract postings as a cross-check.",
+      "access": "Developer seat, scoped narrowly to infrastructure and monitoring tooling, time-boxed and audited. Never Owner or Admin.",
+      "pactEngagementTerms": "Engaged through Pact: agreement, SOW, invoicing and payment all happen in Pact. Confidentiality, MFA required, no shared credentials."
+    },
+    {
+      "slug": "fractional-security-leader-vciso",
+      "title": "Fractional Security Leader (vCISO) / Security Advisor",
+      "category": "contractor",
+      "badgeLabel": "CONTRACTOR",
+      "statusKey": "contractor_on_demand",
+      "statusLabel": "Contractor — on demand",
+      "location": "Remote",
+      "payRangeShort": "$1,500–$5,000/mo retainer",
+      "reportsTo": "The Owner, per the engagement's SOW.",
+      "purpose": "Part-time security leadership before a full-time hire is needed.",
+      "owns": null,
+      "does": [
+        "Builds the security roadmap.",
+        "Writes the policy set (access, incident response, vendor risk, data retention).",
+        "Answers customer security questionnaires.",
+        "Prepares SOC 2 readiness.",
+        "Oversees penetration tests."
+      ],
+      "successMetrics": [
+        "Policies adopted and followed.",
+        "Questionnaire turnaround under 5 business days.",
+        "Clean annual penetration test."
+      ],
+      "bringLevels": [
+        { "level": "Experienced", "description": "Security leadership, SOC 2 / ISO 27001, vendor risk." }
+      ],
+      "payLevels": [
+        { "level": "Startup-scale retainer", "range": "$1,500–$5,000/mo" },
+        { "level": "Ad hoc advisory", "range": "$200–$400/hr" }
+      ],
+      "paySourceNote": "Source: 2026 vCISO pricing guides.",
+      "access": "Viewer seat, plus read access to security and audit tooling. Never Owner or Admin.",
+      "pactEngagementTerms": "Engaged through Pact: agreement, SOW, invoicing and payment all happen in Pact. Confidentiality required."
+    },
+    {
+      "slug": "qa-tester-test-automation-engineer",
+      "title": "QA Tester / Test Automation Engineer",
+      "category": "contractor",
+      "badgeLabel": "CONTRACTOR",
+      "statusKey": "contractor_on_demand",
+      "statusLabel": "Contractor — on demand",
+      "location": "Remote",
+      "payRangeShort": "$30–$65/hr",
+      "reportsTo": "The Owner or the project's designated lead, per the engagement's SOW.",
+      "purpose": "Test before every release on web and Android.",
+      "owns": null,
+      "does": [
+        "Runs the regression checklist across all tiers (Free through Enterprise), teams, API and billing in Stripe test mode.",
+        "Builds automated tests for critical flows.",
+        "Files clear defect reports."
+      ],
+      "successMetrics": [],
+      "bringLevels": [
+        { "level": "Experienced", "description": "Manual and automated web/mobile QA." }
+      ],
+      "payLevels": [
+        { "level": "Hourly", "range": "$30–$65/hr (estimate)" }
+      ],
+      "paySourceNote": "Estimate; BLS software QA analysts/testers median $102,610/yr is a salary anchor, not a contractor-rate source.",
+      "access": "Developer seat, scoped to staging only — works only with test accounts, never in production customer data.",
+      "pactEngagementTerms": "Engaged through Pact: agreement, SOW, invoicing and payment all happen in Pact. Confidentiality required."
+    },
+    {
+      "slug": "marketing-lead-contractor",
+      "title": "Marketing Lead (Contractor)",
+      "category": "contractor",
+      "badgeLabel": "CONTRACTOR",
+      "statusKey": "contractor_on_demand",
+      "statusLabel": "Contractor — on demand",
+      "location": "Remote",
+      "payRangeShort": "$40–$125/hr",
+      "reportsTo": "The Owner, per the engagement's SOW.",
+      "purpose": "Bring in customers. Marketing stays contracted, as Ray decided.",
+      "owns": null,
+      "does": [
+        "Sets positioning and messaging.",
+        "Builds the launch plan.",
+        "Runs SEO and the content calendar.",
+        "Runs paid and email campaigns.",
+        "Tracks analytics.",
+        "Reports monthly on cost per signup and conversion by tier."
+      ],
+      "successMetrics": [
+        "Signups and paid conversions against targets set in the SOW.",
+        "Every campaign has a tracked goal."
+      ],
+      "bringLevels": [
+        { "level": "Specialist (2–4 yrs)", "description": "Campaigns and analytics." },
+        { "level": "Lead (6+ yrs)", "description": "B2B SaaS go-to-market." }
+      ],
+      "payLevels": [
+        { "level": "Specialist", "range": "$40–$70/hr" },
+        { "level": "Lead", "range": "$75–$125/hr" },
+        { "level": "Monthly retainer", "range": "$2,500–$8,000" }
+      ],
+      "paySourceNote": "Derived by applying a 1.43x contractor load factor to BLS marketing specialists ($76,950/yr ≈ $53/hr) and marketing managers ($161,030/yr ≈ $111/hr).",
+      "access": "Viewer seat (read-only analytics/dashboards). Never Owner or Admin.",
+      "pactEngagementTerms": "Engaged through Pact: agreement, SOW, invoicing and payment all happen in Pact."
+    },
+    {
+      "slug": "content-technical-writer",
+      "title": "Content and Technical Writer",
+      "category": "contractor",
+      "badgeLabel": "CONTRACTOR",
+      "statusKey": "contractor_on_demand",
+      "statusLabel": "Contractor — on demand",
+      "location": "Remote",
+      "payRangeShort": "$35–$75/hr",
+      "reportsTo": "The Owner or the project's designated lead, per the engagement's SOW.",
+      "purpose": "Write and maintain Pact's Help Center articles, API documentation, changelog, and blog.",
+      "owns": null,
+      "does": [
+        "Writes Help Center articles.",
+        "Writes API documentation.",
+        "Writes the changelog.",
+        "Writes blog content."
+      ],
+      "successMetrics": [],
+      "bringLevels": [
+        { "level": "Experienced", "description": "Technical and content writing for a SaaS product." }
+      ],
+      "payLevels": [
+        { "level": "Hourly or per-piece", "range": "$35–$75/hr, or per-piece pricing agreed in the SOW (estimate)" }
+      ],
+      "paySourceNote": "Estimate.",
+      "access": "Viewer seat (read-only access to published content and the Help Center).",
+      "pactEngagementTerms": "Engaged through Pact: agreement, SOW, invoicing and payment all happen in Pact."
+    },
+    {
+      "slug": "contract-template-specialist",
+      "title": "Contract Template Specialist (paralegal-level)",
+      "category": "contractor",
+      "badgeLabel": "CONTRACTOR",
+      "statusKey": "contractor_on_demand",
+      "statusLabel": "Contractor — on demand",
+      "location": "Remote",
+      "payRangeShort": "$35–$60/hr",
+      "reportsTo": "The Owner, working under a licensed attorney's supervision, per the engagement's SOW.",
+      "purpose": "Keep the template library accurate, dated and consistent.",
+      "owns": null,
+      "does": [
+        "Drafts and updates templates under a licensed attorney's supervision.",
+        "Adds \"Last updated\" dates and version numbers.",
+        "Keeps plain-language summaries aligned with the text."
+      ],
+      "successMetrics": [],
+      "mustNot": "Give legal advice or represent templates as attorney-approved unless the attorney of record has approved them.",
+      "bringLevels": [
+        { "level": "Paralegal-level", "description": "Contract drafting experience under attorney supervision." }
+      ],
+      "payLevels": [
+        { "level": "Hourly", "range": "$35–$60/hr" }
+      ],
+      "paySourceNote": "Anchor: BLS paralegals, $29.33/hr median × 1.43 contractor load factor ≈ $42/hr.",
+      "access": "Contracts Manager seat.",
+      "pactEngagementTerms": "Engaged through Pact: agreement, SOW, invoicing and payment all happen in Pact. Confidentiality required."
+    },
+    {
+      "slug": "enterprise-sales-representative",
+      "title": "Enterprise Sales Representative",
+      "category": "contractor",
+      "badgeLabel": "CONTRACTOR",
+      "statusKey": "contractor_on_demand",
+      "statusLabel": "Contractor — on demand",
+      "location": "Remote",
+      "payRangeShort": "Commission only",
+      "reportsTo": "The Owner, per the engagement's agreement.",
+      "purpose": "Bring in Enterprise accounts ($129.99/mo and Annual Pass customers).",
+      "owns": null,
+      "does": [
+        "Runs outbound and inbound demos.",
+        "Writes proposals.",
+        "Hands off closed accounts to the Customer Success Manager."
+      ],
+      "successMetrics": [],
+      "bringLevels": [
+        { "level": "Experienced", "description": "B2B SaaS sales, outbound prospecting." }
+      ],
+      "payLevels": [
+        { "level": "Commission only", "range": "Set in the agreement — no salary figure is published for this independent-contractor, commission-based role." }
+      ],
+      "paySourceNote": "Commission-only roles are among those most often challenged as misclassified employment — this engagement's structure is reviewed by Ray's CPA and attorney before it's offered.",
+      "access": "Contracts Manager seat.",
+      "pactEngagementTerms": "Engaged through Pact: agreement, invoicing and payment all happen in Pact. Note: commission-only arrangements carry real worker-classification risk and this role's terms are set only after CPA and attorney review."
+    }
+  ]
+}

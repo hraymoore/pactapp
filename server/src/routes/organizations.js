@@ -1,6 +1,9 @@
 const express = require("express");
 const router = express.Router();
+const path = require("path");
+const fs = require("fs");
 const db = require("../db");
+const { upload: taxDocumentUpload, TAX_DOCUMENT_UPLOAD_DIR } = require("../services/tax-document-uploads");
 const { requireAuth, hasValidStepUp } = require("../middleware/auth");
 const { isValidEinFormat, normalizeEin, getMembership, requireMembership, teamMemberLimit } = require("../services/organizations");
 const {
@@ -1061,6 +1064,90 @@ router.post("/:id/webhook-endpoints/:endpointId/send-test", (req, res) => {
   if (!ctx) return;
   const id = sendTestEvent(ctx.org.id, ctx.endpoint.id);
   res.status(202).json({ ok: true, deliveryId: id });
+});
+
+// Tax documents (W-9s) -- restricted to Owner and Billing only, per B4:
+// "collect a W-9 before first payment, store in a restricted area visible
+// only to Owner/Billing roles, never in the general contract archive."
+// requireMembership(..., ["owner", "billing"]) covers both org shapes:
+// legacy orgs only ever have the 'owner' role in that list to match (no
+// 'billing' role exists there), Enterprise orgs can also use the real
+// Billing role from the 6-role matrix.
+function loadTaxDocumentAccess(req, res) {
+  const org = db.prepare("SELECT * FROM organizations WHERE id = ?").get(req.params.id);
+  if (!org) {
+    res.status(404).json({ error: "Organization not found." });
+    return null;
+  }
+  try {
+    requireMembership(org.id, req.user.id, ["owner", "billing"]);
+  } catch (err) {
+    res.status(err.status || 500).json({ error: err.message });
+    return null;
+  }
+  return { org };
+}
+
+router.get("/:id/tax-documents", (req, res) => {
+  const ctx = loadTaxDocumentAccess(req, res);
+  if (!ctx) return;
+  const rows = db
+    .prepare(
+      `SELECT id, contract_id, contractor_name, contractor_email, original_filename, mime_type, size_bytes, created_at
+       FROM tax_documents WHERE organization_id = ? ORDER BY created_at DESC`
+    )
+    .all(ctx.org.id);
+  res.json({ taxDocuments: rows });
+});
+
+router.post("/:id/tax-documents", (req, res, next) => {
+  const ctx = loadTaxDocumentAccess(req, res);
+  if (!ctx) return;
+  taxDocumentUpload.single("w9")(req, res, (err) => {
+    if (err) return res.status(400).json({ error: err.message });
+    if (!req.file) return res.status(400).json({ error: "A W-9 file is required." });
+    const { contractorName, contractorEmail, contractId } = req.body || {};
+    if (!contractorName || !contractorEmail) {
+      fs.unlink(req.file.path, () => {});
+      return res.status(400).json({ error: "contractorName and contractorEmail are required." });
+    }
+    const result = db
+      .prepare(
+        `INSERT INTO tax_documents
+           (organization_id, contract_id, contractor_name, contractor_email, original_filename, mime_type, size_bytes, storage_path, uploaded_by_user_id)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      )
+      .run(
+        ctx.org.id,
+        contractId || null,
+        contractorName.trim(),
+        contractorEmail.trim().toLowerCase(),
+        req.file.originalname,
+        req.file.mimetype,
+        req.file.size,
+        req.file.filename,
+        req.user.id
+      );
+    res.status(201).json({ ok: true, id: Number(result.lastInsertRowid) });
+  });
+});
+
+router.get("/:id/tax-documents/:docId/download", (req, res) => {
+  const ctx = loadTaxDocumentAccess(req, res);
+  if (!ctx) return;
+  const doc = db.prepare("SELECT * FROM tax_documents WHERE id = ? AND organization_id = ?").get(req.params.docId, ctx.org.id);
+  if (!doc) return res.status(404).json({ error: "Tax document not found." });
+  res.download(path.join(TAX_DOCUMENT_UPLOAD_DIR, doc.storage_path), doc.original_filename);
+});
+
+router.delete("/:id/tax-documents/:docId", (req, res) => {
+  const ctx = loadTaxDocumentAccess(req, res);
+  if (!ctx) return;
+  const doc = db.prepare("SELECT * FROM tax_documents WHERE id = ? AND organization_id = ?").get(req.params.docId, ctx.org.id);
+  if (!doc) return res.status(404).json({ error: "Tax document not found." });
+  db.prepare("DELETE FROM tax_documents WHERE id = ?").run(doc.id);
+  fs.unlink(path.join(TAX_DOCUMENT_UPLOAD_DIR, doc.storage_path), () => {});
+  res.json({ ok: true });
 });
 
 module.exports = router;

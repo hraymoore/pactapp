@@ -46,6 +46,16 @@ router.post("/run-signing-reminders", requireInternalSecret, (req, res) => {
   res.json({ ok: true, ...run() });
 });
 
+router.post("/run-seat-expiry-reminders", requireInternalSecret, (req, res) => {
+  const { run } = require("../../scripts/send-seat-expiry-reminders");
+  res.json({ ok: true, ...run() });
+});
+
+router.post("/run-careers-application-purge", requireInternalSecret, (req, res) => {
+  const { run } = require("../../scripts/send-careers-application-purge");
+  res.json({ ok: true, ...run() });
+});
+
 // Unlike the other jobs here, this one is async (it calls out to Stripe
 // per due contract), so the route awaits it rather than calling run()
 // synchronously.

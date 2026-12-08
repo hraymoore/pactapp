@@ -504,6 +504,10 @@ p { margin: 0 0 1em; color: var(--silver); }
 .divider-gold { height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); margin: 60px 0; }
 .tag-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
 .mini-tag { font-family: var(--font-mono); font-size: 0.68rem; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border-dark); color: var(--silver); }
+.role-badge { font-family: var(--font-mono); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.04em; padding: 4px 10px; border-radius: 999px; }
+.role-badge.employee { background: rgba(15,107,76,0.16); color: var(--emerald-bright); border: 1px solid var(--emerald); }
+.role-badge.contractor { background: rgba(205,163,73,0.14); color: var(--gold-bright); border: 1px solid var(--gold); }
+.role-status-chip { font-family: var(--font-mono); font-size: 0.68rem; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border-dark); color: var(--silver-soft); white-space: nowrap; }
 .mini-tag.gold { border-color: var(--gold); color: var(--gold-bright); margin-left: 8px; }
 .reveal { opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .6s ease; }
 .reveal.in { opacity: 1; transform: translateY(0); }

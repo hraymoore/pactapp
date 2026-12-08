@@ -271,6 +271,96 @@ const TEMPLATE_SEED = [
     ].join("\n"),
   },
 
+  // These two also happen to be the templates Pact itself uses to engage
+  // its own contractors (see the Careers page) -- public library entries
+  // like everything else here, not hidden from customers, since the
+  // clause set (IP assignment, security obligations, confidentiality) is
+  // generically useful to anyone hiring a contractor, not Pact-specific.
+  // Internal note, never shown on the public site: have an attorney
+  // review both before Pact itself signs the first real one.
+  {
+    name: "Contractor Services Agreement",
+    genre: "HR & Employment",
+    tier: "starter",
+    desc: "A more detailed independent-contractor agreement than the basic version -- adds IP assignment, security obligations and confidentiality for engineering, design and writing work.",
+    keywords: "contractor services agreement freelance ip assignment nda security",
+    body: [
+      "CONTRACTOR SERVICES AGREEMENT",
+      "",
+      "This Contractor Services Agreement (\"Agreement\") is entered into as of [DATE] by and between [CLIENT NAME] " +
+        "(\"Client\") and [CONTRACTOR NAME] (\"Contractor\"), together the \"Parties.\"",
+      "",
+      "1. SCOPE AND DELIVERABLES",
+      "Contractor will perform the services and deliver the work product described in one or more Statements of " +
+        "Work (\"SOW\") signed by both Parties and incorporated into this Agreement by reference. Each SOW " +
+        "describes the specific deliverables, milestones and timeline for that engagement. [DESCRIBE INITIAL " +
+        "SCOPE, IF ANY.]",
+      "",
+      "2. FEE AND PAYMENT SCHEDULE",
+      "Client will pay Contractor the fee set out in the applicable SOW, on the schedule stated there (e.g., " +
+        "hourly, per milestone, or a fixed monthly retainer). Contractor submits invoices for amounts due; " +
+        "Client will pay approved invoices within [PAYMENT TERMS, e.g., 15] days of approval. Late payments may " +
+        "accrue interest as permitted by law.",
+      "",
+      "3. INDEPENDENT CONTRACTOR STATUS",
+      "Contractor is an independent contractor, not an employee, partner or agent of Client. Contractor chooses " +
+        "how and when to perform the work, uses Contractor's own equipment, and is free to perform services for " +
+        "others, subject to Section 4. Nothing in this Agreement creates an employment relationship, and " +
+        "Contractor is solely responsible for Contractor's own taxes, insurance and benefits. Client will issue " +
+        "an IRS Form 1099-NEC where required and will collect a completed Form W-9 from Contractor before the " +
+        "first payment.",
+      "",
+      "4. CONFIDENTIALITY",
+      "Contractor will keep confidential all non-public information disclosed by Client in connection with this " +
+        "Agreement, and will use it only to perform the services. This obligation survives termination of this " +
+        "Agreement. Contractor will not share login credentials, API keys or other access Client grants with " +
+        "anyone else.",
+      "",
+      "5. WORK PRODUCT AND INTELLECTUAL PROPERTY ASSIGNMENT",
+      "All work product Contractor creates under this Agreement or any SOW -- including code, designs, written " +
+        "content and any other deliverable -- is \"work made for hire\" to the extent permitted by law, and to " +
+        "the extent it is not, Contractor assigns to Client all right, title and interest in it, including all " +
+        "intellectual property rights, upon creation or payment in full, whichever is later. Contractor retains " +
+        "no license to use the work product for any other client without Client's written consent. This section " +
+        "does not apply to Contractor's own pre-existing tools, libraries or know-how used to perform the work, " +
+        "which Contractor may continue to use and license to others.",
+      "",
+      "6. SECURITY OBLIGATIONS",
+      "Where Contractor is granted access to Client's systems or accounts, Contractor will: enable multi-factor " +
+        "authentication on every account with access to Client systems; never share login credentials with " +
+        "anyone, including other contractors or Client employees; use Contractor's own equipment, kept " +
+        "reasonably secure and up to date; and report any suspected security incident, unauthorized access, or " +
+        "lost/stolen device to Client within 24 hours of discovery.",
+      "",
+      "7. TERM AND TERMINATION",
+      "This Agreement begins on [START DATE] and continues until terminated by either Party with [NOTICE PERIOD, " +
+        "e.g., 14 days] written notice, or as otherwise stated in a SOW. Client may terminate immediately for " +
+        "Contractor's material breach, including a breach of Section 6. On termination, Contractor will return " +
+        "or destroy Client's confidential information and stop using any access Client granted; Client will pay " +
+        "for all work properly performed and accepted through the termination date.",
+      "",
+      "8. GOVERNING LAW",
+      "This Agreement is governed by the laws of the State of [STATE], without regard to conflict-of-law " +
+        "principles.",
+      "",
+      "9. ENTIRE AGREEMENT",
+      "This Agreement, together with any SOW signed under it, is the entire understanding between the Parties " +
+        "regarding its subject matter and supersedes all prior discussions.",
+      "",
+      "10. SIGNATURES",
+      "By signing below (or electronically consenting), both Parties agree to be bound by the terms of this " +
+        "Agreement.",
+      "",
+      "[This is a starting-point draft, not legal advice. Have counsel review before using it for a real " +
+        "engagement, especially the independent-contractor classification in Section 3 -- misclassification " +
+        "rules vary by state and by role.]",
+    ].join("\n"),
+  },
+  // No separate "Statement of Work" template for contractors -- the existing
+  // generic "Statement of Work" template below (Lifecycle & Amendments) already
+  // covers exactly this (deliverables/timeline/acceptance under a master
+  // agreement) and is what Contractor Services Agreement Section 1 points to.
+
   // ---- Business Formation ----
   { name: "Business Partnership Agreement", genre: "Business Formation", tier: "everyday", desc: "Equity split, roles, profit distribution and exit terms for co-founders.", keywords: "cofounder partner startup" },
   { name: "LLC Operating Agreement", genre: "Business Formation", tier: "everyday", desc: "Governance, member contributions and voting rights for an LLC.", keywords: "llc members startup" },
@@ -4148,6 +4238,7 @@ const TEMPLATE_CONTENT_ADDITIONS = [
   "Letter of Inducement",
   "Direct Deposit Authorization",
   "Employee Handbook Acknowledgment",
+  "Contractor Services Agreement",
   "Amendment to Agreement",
   "Addendum to Agreement",
   "Extension / Renewal Agreement",

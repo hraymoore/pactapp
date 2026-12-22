@@ -27,6 +27,17 @@
     ]
   },
   {
+    "id": "tuition-reimbursement",
+    "name": "Offer Tuition Reimbursement",
+    "description": "Pre-approve a class before an employee enrolls, reimburse it once they're done, and — if you front the money as a forgivable loan rather than a no-strings payment — the loan and wage-assignment paperwork for that. Each template in the library also has a \"(Generic Terms)\" version with the rates and schedules left blank instead of suggested, if you'd rather write your own from scratch.",
+    "items": [
+      { "id": "pre-approval", "type": "template", "ref": "Tuition Reimbursement Pre-Approval Request", "label": "Tuition Reimbursement Pre-Approval Request", "hint": "Only needed if your program requires approval before the employee enrolls.", "required": false },
+      { "id": "reimbursement-request", "type": "template", "ref": "Tuition Reimbursement Request", "label": "Tuition Reimbursement Request", "required": true },
+      { "id": "loan-agreement", "type": "template", "ref": "Educational Loan Agreement and Wage Assignment", "label": "Educational Loan Agreement and Wage Assignment", "hint": "Only needed if you're treating the reimbursement as a forgivable loan (repayable if the employee leaves early) rather than a plain reimbursement.", "required": false },
+      { "id": "irs-127-note", "type": "note", "label": "Confirm your program qualifies under IRS Section 127", "hint": "Up to $5,250 per employee per calendar year can be tax-free to both of you under IRS Section 127 — confirm that figure and the eligibility rules are still current at IRS.gov before relying on it.", "required": false }
+    ]
+  },
+  {
     "id": "rent-a-property",
     "name": "Rent a Property",
     "description": "A lease, the lead-paint disclosure for pre-1978 housing, a move-in checklist, and any addenda you need.",

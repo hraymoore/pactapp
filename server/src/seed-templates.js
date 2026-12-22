@@ -271,6 +271,546 @@ const TEMPLATE_SEED = [
     ].join("\n"),
   },
 
+  // Three templates meant to be used together as one tuition-assistance
+  // packet (see data-static/packets.json's "tuition-reimbursement" def):
+  // pre-approve a class before enrolling, request reimbursement after
+  // it's done, and -- for an employer that fronts the money as a loan
+  // rather than reimbursing after the fact -- the loan/wage-assignment
+  // paperwork for that. Each stands on its own too; nothing requires
+  // using all three.
+  {
+    name: "Tuition Reimbursement Pre-Approval Request",
+    genre: "HR & Employment",
+    tier: "starter",
+    desc: "Employee request to pre-approve a class or program before enrolling, so it's confirmed to qualify for reimbursement before any money is spent.",
+    keywords: "tuition reimbursement pre-approval education assistance course student",
+    body: [
+      "TUITION REIMBURSEMENT PRE-APPROVAL REQUEST",
+      "",
+      "WHEN TO USE THIS: Submit this before enrolling in a class, so Employee knows in advance whether it " +
+        "will qualify for reimbursement under [COMPANY NAME]'s tuition assistance program, rather than finding " +
+        "out after paying. Submit the companion Tuition Reimbursement Request only after the class is complete " +
+        "and only for a course pre-approved here, if your program requires pre-approval at all.",
+      "",
+      "Employee Name: [EMPLOYEE NAME]",
+      "Employee ID / Student ID: [EMPLOYEE ID / STUDENT ID]",
+      "Department: [DEPARTMENT]",
+      "Date of Hire: [DATE OF HIRE]",
+      "",
+      "1. SCHOOL AND PROGRAM",
+      "University or College Attending: [SCHOOL NAME]",
+      "Is this an accredited institution? [YES / NO]",
+      "Desired Degree or Certificate: [DEGREE OR CERTIFICATE]",
+      "Anticipated Completion Date: [DATE]",
+      "",
+      "2. OTHER FINANCIAL ASSISTANCE",
+      "Have you received, or will you receive, any other non-loan form of financial assistance (e.g., " +
+        "scholarship, grant, veterans' education benefits) for the class(es) below? [YES / NO]",
+      "If yes, describe the type and total dollar amount of that assistance: [DESCRIBE TYPE AND AMOUNT]",
+      "",
+      "3. COURSE(S) FOR WHICH PRE-APPROVAL IS REQUESTED",
+      "Course Title: [COURSE TITLE]  |  Credit Hours: [CREDIT HOURS]  |  Dates: [START DATE] to [END DATE]",
+      "How this course relates to Employee's role or a degree/certificate program: [DESCRIPTION]",
+      "(Repeat the three lines above for each additional course being pre-approved.)",
+      "",
+      "4. ESTIMATED COST",
+      "Estimated Tuition: [AMOUNT]",
+      "Estimated Books and Fees: [AMOUNT]",
+      "Estimated Total Cost: [AMOUNT]",
+      "",
+      "5. MINIMUM GRADE REQUIREMENT",
+      "To qualify for reimbursement, Employee must earn a grade of [MINIMUM GRADE, e.g., \"C\" or better, or " +
+        "\"Pass\" for a pass/fail course] in each course listed above, unless [COMPANY NAME] waives this " +
+        "requirement in writing.",
+      "",
+      "6. ACKNOWLEDGMENT",
+      "Employee understands that pre-approval under this Request does not by itself guarantee reimbursement. " +
+        "Reimbursement is paid only after Employee submits a completed Tuition Reimbursement Request with the " +
+        "required documentation, meets the grade requirement above, and otherwise satisfies the terms of " +
+        "[COMPANY NAME]'s tuition assistance program, including any continued-employment requirement in that " +
+        "program.",
+      "",
+      "7. SIGNATURES",
+      "By signing below (or electronically consenting), Employee certifies the information above is accurate, " +
+        "and [COMPANY NAME] confirms this course (or these courses) is pre-approved subject to the terms above.",
+      "",
+      "Employee Signature: _______________________  Date: _______________",
+      "[COMPANY NAME] Representative Signature: _______________________  Date: _______________",
+      "",
+      "[This is a starting-point draft of an internal approval form, not legal advice or tax advice. If your " +
+        "tuition assistance program is meant to qualify for tax-free treatment under IRS Section 127, confirm " +
+        "the current annual cap and eligibility rules at IRS.gov before relying on this form.]",
+    ].join("\n"),
+  },
+  {
+    name: "Tuition Reimbursement Pre-Approval Request (Generic Terms)",
+    genre: "HR & Employment",
+    tier: "starter",
+    desc: "Same pre-approval form as the standard Tuition Reimbursement Pre-Approval Request, but with the grade requirement left as an open blank instead of a suggested example.",
+    keywords: "tuition reimbursement pre-approval education assistance course student custom generic open terms",
+    body: [
+      "TUITION REIMBURSEMENT PRE-APPROVAL REQUEST (GENERIC TERMS)",
+      "",
+      "WHEN TO USE THIS: Use this instead of the standard Tuition Reimbursement Pre-Approval Request when " +
+        "[COMPANY NAME] wants to write its own minimum-grade (or other completion) requirement from scratch, " +
+        "rather than start from a suggested example. Everything else about the two versions is identical.",
+      "",
+      "Employee Name: [EMPLOYEE NAME]",
+      "Employee ID / Student ID: [EMPLOYEE ID / STUDENT ID]",
+      "Department: [DEPARTMENT]",
+      "Date of Hire: [DATE OF HIRE]",
+      "",
+      "1. SCHOOL AND PROGRAM",
+      "University or College Attending: [SCHOOL NAME]",
+      "Is this an accredited institution? [YES / NO]",
+      "Desired Degree or Certificate: [DEGREE OR CERTIFICATE]",
+      "Anticipated Completion Date: [DATE]",
+      "",
+      "2. OTHER FINANCIAL ASSISTANCE",
+      "Have you received, or will you receive, any other non-loan form of financial assistance (e.g., " +
+        "scholarship, grant, veterans' education benefits) for the class(es) below? [YES / NO]",
+      "If yes, describe the type and total dollar amount of that assistance: [DESCRIBE TYPE AND AMOUNT]",
+      "",
+      "3. COURSE(S) FOR WHICH PRE-APPROVAL IS REQUESTED",
+      "Course Title: [COURSE TITLE]  |  Credit Hours: [CREDIT HOURS]  |  Dates: [START DATE] to [END DATE]",
+      "How this course relates to Employee's role or a degree/certificate program: [DESCRIPTION]",
+      "(Repeat the three lines above for each additional course being pre-approved.)",
+      "",
+      "4. ESTIMATED COST",
+      "Estimated Tuition: [AMOUNT]",
+      "Estimated Books and Fees: [AMOUNT]",
+      "Estimated Total Cost: [AMOUNT]",
+      "",
+      "5. COMPLETION REQUIREMENT",
+      "To qualify for reimbursement, Employee must meet the following requirement in each course listed above: " +
+        "[DESCRIBE YOUR MINIMUM GRADE OR OTHER COMPLETION REQUIREMENT, IF ANY], unless [COMPANY NAME] waives " +
+        "this requirement in writing.",
+      "",
+      "6. ACKNOWLEDGMENT",
+      "Employee understands that pre-approval under this Request does not by itself guarantee reimbursement. " +
+        "Reimbursement is paid only after Employee submits a completed Tuition Reimbursement Request with the " +
+        "required documentation, meets the completion requirement above, and otherwise satisfies the terms of " +
+        "[COMPANY NAME]'s tuition assistance program, including any continued-employment requirement in that " +
+        "program.",
+      "",
+      "7. SIGNATURES",
+      "By signing below (or electronically consenting), Employee certifies the information above is accurate, " +
+        "and [COMPANY NAME] confirms this course (or these courses) is pre-approved subject to the terms above.",
+      "",
+      "Employee Signature: _______________________  Date: _______________",
+      "[COMPANY NAME] Representative Signature: _______________________  Date: _______________",
+      "",
+      "[This is a starting-point draft of an internal approval form, not legal advice or tax advice. If your " +
+        "tuition assistance program is meant to qualify for tax-free treatment under IRS Section 127, confirm " +
+        "the current annual cap and eligibility rules at IRS.gov before relying on this form.]",
+    ].join("\n"),
+  },
+  {
+    name: "Tuition Reimbursement Request",
+    genre: "HR & Employment",
+    tier: "starter",
+    desc: "Employee request for reimbursement of tuition, books and fees after completing a class, with required documentation and the reimbursement math spelled out.",
+    keywords: "tuition reimbursement education assistance request receipt bursar transcript",
+    body: [
+      "TUITION REIMBURSEMENT REQUEST",
+      "",
+      "WHEN TO USE THIS: Submit this after completing a class to request reimbursement. If [COMPANY NAME] " +
+        "requires pre-approval before enrolling, submit the companion Tuition Reimbursement Pre-Approval " +
+        "Request first -- this form is for reimbursement after the class is done.",
+      "",
+      "Employee Name: [EMPLOYEE NAME]",
+      "Employee ID / Student ID: [EMPLOYEE ID / STUDENT ID]",
+      "Department: [DEPARTMENT]",
+      "Pre-Approval Request Date, if applicable: [DATE]",
+      "",
+      "1. SCHOOL AND PROGRAM",
+      "University or College Attended: [SCHOOL NAME]",
+      "Desired Degree or Certificate: [DEGREE OR CERTIFICATE]",
+      "Where should the reimbursement be sent? [MAILING ADDRESS, OR \"DIRECT DEPOSIT ACCOUNT ON FILE\"]",
+      "",
+      "2. OTHER FINANCIAL ASSISTANCE",
+      "Have you received any other non-loan form of financial assistance for the class(es) being reimbursed? " +
+        "[YES / NO]",
+      "If yes, describe the type and total dollar amount of that assistance: [DESCRIBE TYPE AND AMOUNT]",
+      "",
+      "3. COURSE(S) COMPLETED",
+      "Course Title: [COURSE TITLE]  |  Grade Earned: [GRADE]  |  Credit Hours: [CREDIT HOURS]",
+      "(Repeat the line above for each additional course being reimbursed.)",
+      "",
+      "4. REQUIRED DOCUMENTATION ATTACHED",
+      "[ ] Copy of grade report or transcript",
+      "[ ] Copy of official bursar account statement or paid tuition invoice",
+      "[ ] Copy of receipt(s) for required textbooks purchased",
+      "[ ] [ADD ANY OTHER DOCUMENTATION YOUR PROGRAM REQUIRES]",
+      "",
+      "5. REIMBURSEMENT CALCULATION",
+      "Cost of Tuition:                                                    + [AMOUNT]",
+      "Cost of Books ([BOOK REIMBURSEMENT PERCENTAGE, e.g., 50]% of):      + [AMOUNT]",
+      "Cost of Fees:                                                       + [AMOUNT]",
+      "Total dollar amount of other financial assistance received:        - [AMOUNT]",
+      "Total amount of requested reimbursement:                           = [AMOUNT]",
+      "",
+      "As of this template's drafting, an employer can pay up to $5,250 per calendar year toward an employee's " +
+        "education tax-free under IRS Section 127 -- confirm that figure is still current at IRS.gov, and " +
+        "confirm [COMPANY NAME]'s own annual cap, which may be lower: (Not to exceed [COMPANY'S ANNUAL CAP, " +
+        "e.g., $5,250] in a calendar year.)",
+      "",
+      "6. GRADE REQUIREMENT AND CONDITIONS",
+      "Employee confirms the grade(s) above meet [COMPANY NAME]'s minimum requirement of [MINIMUM GRADE] and " +
+        "that this reimbursement is subject to [COMPANY NAME]'s tuition assistance policy, including any " +
+        "requirement that Employee remain employed for [RETENTION PERIOD, IF ANY] after reimbursement is paid.",
+      "",
+      "7. SIGNATURE",
+      "My signature validates the accuracy and completeness of the above information. Any errors or omission " +
+        "are cause for disciplinary action and forfeiture of future tuition reimbursement benefits.",
+      "",
+      "Employee Signature: _______________________  Date: _______________",
+      "",
+      "CHECK REQUEST INFORMATION ([COMPANY NAME] HR/Payroll use only -- not part of what Employee signs above)",
+      "Requested by: [NAME]                      Date Requested: [DATE]",
+      "Amount Approved: [AMOUNT]",
+      "Account Number: [ACCOUNT NUMBER]          Department Number: [DEPARTMENT NUMBER]",
+      "Payment method and destination: [CHECK MAILED TO / DIRECT DEPOSIT]",
+      "Date payment issued: [DATE]",
+      "",
+      "[COMPANY NAME] Representative Signature (approval): _______________________  Date: _______________",
+      "",
+      "[This is a starting-point draft, not legal or tax advice. Confirm the current IRS Section 127 cap and " +
+        "your own program's terms with your accountant or counsel before relying on this form.]",
+    ].join("\n"),
+  },
+  {
+    name: "Tuition Reimbursement Request (Generic Terms)",
+    genre: "HR & Employment",
+    tier: "starter",
+    desc: "Same reimbursement form as the standard Tuition Reimbursement Request, but with the books reimbursement rate and annual cap left as open blanks instead of suggested examples.",
+    keywords: "tuition reimbursement education assistance request receipt bursar transcript custom generic open terms",
+    body: [
+      "TUITION REIMBURSEMENT REQUEST (GENERIC TERMS)",
+      "",
+      "WHEN TO USE THIS: Use this instead of the standard Tuition Reimbursement Request when [COMPANY NAME] " +
+        "wants to write its own books-reimbursement rate and annual cap from scratch, rather than start from " +
+        "a suggested example. Everything else about the two versions is identical.",
+      "",
+      "Employee Name: [EMPLOYEE NAME]",
+      "Employee ID / Student ID: [EMPLOYEE ID / STUDENT ID]",
+      "Department: [DEPARTMENT]",
+      "Pre-Approval Request Date, if applicable: [DATE]",
+      "",
+      "1. SCHOOL AND PROGRAM",
+      "University or College Attended: [SCHOOL NAME]",
+      "Desired Degree or Certificate: [DEGREE OR CERTIFICATE]",
+      "Where should the reimbursement be sent? [MAILING ADDRESS, OR \"DIRECT DEPOSIT ACCOUNT ON FILE\"]",
+      "",
+      "2. OTHER FINANCIAL ASSISTANCE",
+      "Have you received any other non-loan form of financial assistance for the class(es) being reimbursed? " +
+        "[YES / NO]",
+      "If yes, describe the type and total dollar amount of that assistance: [DESCRIBE TYPE AND AMOUNT]",
+      "",
+      "3. COURSE(S) COMPLETED",
+      "Course Title: [COURSE TITLE]  |  Grade Earned: [GRADE]  |  Credit Hours: [CREDIT HOURS]",
+      "(Repeat the line above for each additional course being reimbursed.)",
+      "",
+      "4. REQUIRED DOCUMENTATION ATTACHED",
+      "[ ] Copy of grade report or transcript",
+      "[ ] Copy of official bursar account statement or paid tuition invoice",
+      "[ ] Copy of receipt(s) for required textbooks purchased",
+      "[ ] [ADD ANY OTHER DOCUMENTATION YOUR PROGRAM REQUIRES]",
+      "",
+      "5. REIMBURSEMENT CALCULATION",
+      "Cost of Tuition:                                                    + [AMOUNT]",
+      "Cost of Books ([DESCRIBE YOUR BOOKS REIMBURSEMENT RATE, IF ANY] of):+ [AMOUNT]",
+      "Cost of Fees:                                                       + [AMOUNT]",
+      "Total dollar amount of other financial assistance received:        - [AMOUNT]",
+      "Total amount of requested reimbursement:                           = [AMOUNT]",
+      "",
+      "If this program is meant to qualify for tax-free treatment under IRS Section 127, confirm the current " +
+        "annual cap at IRS.gov before setting your own: (Not to exceed [DESCRIBE YOUR COMPANY'S ANNUAL CAP, " +
+        "IF ANY] in a calendar year.)",
+      "",
+      "6. COMPLETION REQUIREMENT AND CONDITIONS",
+      "Employee confirms the result(s) above meet [COMPANY NAME]'s requirement of [DESCRIBE YOUR MINIMUM " +
+        "GRADE OR OTHER COMPLETION REQUIREMENT, IF ANY] and that this reimbursement is subject to [COMPANY " +
+        "NAME]'s tuition assistance policy, including any requirement that Employee remain employed for " +
+        "[DESCRIBE YOUR RETENTION PERIOD, IF ANY] after reimbursement is paid.",
+      "",
+      "7. SIGNATURE",
+      "My signature validates the accuracy and completeness of the above information. Any errors or omission " +
+        "are cause for disciplinary action and forfeiture of future tuition reimbursement benefits.",
+      "",
+      "Employee Signature: _______________________  Date: _______________",
+      "",
+      "CHECK REQUEST INFORMATION ([COMPANY NAME] HR/Payroll use only -- not part of what Employee signs above)",
+      "Requested by: [NAME]                      Date Requested: [DATE]",
+      "Amount Approved: [AMOUNT]",
+      "Account Number: [ACCOUNT NUMBER]          Department Number: [DEPARTMENT NUMBER]",
+      "Payment method and destination: [CHECK MAILED TO / DIRECT DEPOSIT]",
+      "Date payment issued: [DATE]",
+      "",
+      "[COMPANY NAME] Representative Signature (approval): _______________________  Date: _______________",
+      "",
+      "[This is a starting-point draft, not legal or tax advice. Confirm the current IRS Section 127 cap and " +
+        "your own program's terms with your accountant or counsel before relying on this form.]",
+    ].join("\n"),
+  },
+  {
+    name: "Educational Loan Agreement and Wage Assignment",
+    genre: "HR & Employment",
+    tier: "everyday",
+    desc: "Agreement for an employer that reimburses tuition as a forgivable loan rather than a no-strings-attached payment: forgiveness tied to continued employment, with a wage-assignment authorization to recover any unforgiven balance if employment ends.",
+    keywords: "educational loan wage assignment tuition advance forgivable payroll deduction satisfactory completion",
+    body: [
+      "EDUCATIONAL LOAN AGREEMENT AND WAGE ASSIGNMENT",
+      "",
+      "WHEN TO USE THIS: Use this when [COMPANY NAME] reimburses tuition, books, and fees as a conditional " +
+        "loan -- forgiven over continued employment, repayable if Employee leaves early or doesn't complete " +
+        "the course -- rather than a plain, no-strings reimbursement. Pair this with the Tuition Reimbursement " +
+        "Pre-Approval Request and Tuition Reimbursement Request if your program also tracks course-level " +
+        "approval and documentation separately from the loan itself.",
+      "",
+      "This Educational Loan Agreement and Wage Assignment (\"Agreement\") is entered into this ____ day of " +
+        "____________, 20__, by and between [EMPLOYER NAME] (\"Employer\"), on its own behalf and/or that of " +
+        "its subsidiary companies, and [EMPLOYEE NAME] (\"Employee\"), for the purpose of addressing issues " +
+        "related to reimbursement of educational expenses.",
+      "",
+      "Employee ID / Student ID: [EMPLOYEE ID / STUDENT ID]",
+      "",
+      "RECITALS",
+      "A. Employee is a full-time employee of Employer.",
+      "B. Employee is or will be enrolled in an educational course or program designed to improve Employee's " +
+        "knowledge and skill.",
+      "C. Employee has requested that Employer assist Employee with payment of certain educational expenses " +
+        "associated with said course or program, and Employer desires to do so pursuant to its Employee " +
+        "Assistance Program.",
+      "",
+      "THEREFORE, in consideration of the mutual promises set forth below, the receipt and sufficiency of " +
+        "which is hereby acknowledged, the parties agree as follows:",
+      "",
+      "AGREEMENT",
+      "",
+      "1. DEFINITIONS",
+      "1.1 Educational Expenses. Direct expenses incurred by Employee for the payment of tuition, principal " +
+        "text books, or fees required for a Course. Tuition and fees will be covered at " +
+        "[TUITION/FEES REIMBURSEMENT RATE, e.g., one hundred percent (100%)] and books at " +
+        "[BOOKS REIMBURSEMENT RATE, e.g., fifty percent (50%)]. Educational Expenses does not include amounts " +
+        "Employee receives through scholarships, grants, or other offsets of tuition, fees, or other expenses " +
+        "of any nature.",
+      "1.2 Course. Undergraduate college or graduate level courses approved in advance which, in Employer's " +
+        "sole discretion, are determined primarily to deal with subjects and topics directly applicable to " +
+        "Employee's current employment at Employer or any employment at Employer that Employee reasonably " +
+        "might be anticipated to obtain in the future.",
+      "1.3 Satisfactory Completion. Completion of a Course with a grade of [MINIMUM GRADE, e.g., \"C\"] or " +
+        "higher. For pass/fail courses, the pass grade is satisfactory.",
+      "",
+      "2. REIMBURSEMENT AND LOAN AGREEMENT",
+      "2.1 Reimbursement of Employee. Employer agrees to reimburse Employee an amount sufficient to cover all " +
+        "Educational Expenses incurred by Employee; provided, however, the amount of said reimbursement shall " +
+        "not exceed [ANNUAL REIMBURSEMENT CAP, e.g., Five Thousand Two Hundred Fifty Dollars ($5,250)] in a " +
+        "twelve (12) month calendar year. (As of this template's drafting, $5,250 per calendar year is the " +
+        "IRS Section 127 cap for tax-free employer-provided educational assistance -- confirm that figure is " +
+        "still current at IRS.gov, and that it's still the cap you want to use, before relying on it.)",
+      "2.2 Status as a Loan. All amounts reimbursed to Employee for Educational Expenses pursuant to Section " +
+        "2.1 are and shall be considered a loan to Employee (the \"Loan\").",
+      "",
+      "3. EMPLOYEE REPAYMENT OF LOAN",
+      "3.1 Forgiveness of Loan. The Loan for reimbursement of Educational Expenses set forth in Sections 2.1 " +
+        "and 2.2 shall be forgiven in its entirety if Employee remains an Employer employee at least " +
+        "[FORGIVENESS RATE, e.g., one (1) month for every Three Hundred Dollars ($300.00)] reimbursed to " +
+        "Employee pursuant to Section 2.1. Said term(s) shall commence on the first calendar day of the month " +
+        "following Satisfactory Completion of the Course.",
+      "3.2 Repayment of Reimbursement. Employee agrees that Employee automatically will become ineligible for " +
+        "reimbursement of Educational Expenses for a Course and shall be required to repay any Educational " +
+        "Expenses previously reimbursed to Employee upon the occurrence of: (1) Employee's failure to achieve " +
+        "Satisfactory Completion of the Course; and/or (2) voluntary or involuntary termination of Employee's " +
+        "employment with Employer at any time or for any reason prior to Employee's completion of the term of " +
+        "service required under Section 3.1.",
+      "3.3 Wage Assignment and Manner of Repayment. Employee authorizes Employer to effect any repayment " +
+        "authorized under Section 3.2 or otherwise by deducting from each of Employee's regular paychecks an " +
+        "amount not to exceed [MAXIMUM PAYCHECK DEDUCTION, e.g., ten (10) percent] of Employee's gross base " +
+        "earnings beginning with the first regular paycheck following reimbursement. Further, if Employee's " +
+        "employment with Employer ends for any reason and Employee has not completed the term of service " +
+        "required under Section 3.1, Employee authorizes Employer to withhold from any final paycheck any " +
+        "remainder of Employee's indebtedness up to and including the entire loan balance to the maximum " +
+        "extent permitted by law. If the unpaid loan balance exceeds the amount of such legally authorized " +
+        "deduction from Employee's final paycheck, then the remaining unpaid loan amount shall be due and " +
+        "owing to Employer on Employee's final day of employment, and Employee agrees that Employee is still " +
+        "obligated to repay Employer any remaining unpaid loan balance. This wage assignment is revocable at " +
+        "any time. However, Employee understands that the foregoing deductions shall be made unless Employee " +
+        "notifies Employer in writing that this wage deduction authorization and assignment provision is " +
+        "revoked, in which case this wage assignment and deduction authorization shall be revoked but " +
+        "Employee's obligations to repay the Loan shall continue.",
+      "",
+      "4. MISCELLANEOUS",
+      "4.1 No Employment Contract. Employee agrees and acknowledges that Employer employs Employee on an " +
+        "at-will basis and nothing contained within this Agreement alters or modifies that at-will status or " +
+        "the right of Employer to terminate Employee's employment with or without notice, for any reason or " +
+        "no reason.",
+      "4.2 Severability. The terms, provisions, and covenants of this Agreement and portions thereof shall be " +
+        "deemed separable and severable, and the invalidity or unenforceability of any of them shall in no " +
+        "manner affect or impair the validity or enforceability of the remaining provisions.",
+      "4.3 Waiver. No waiver by either party of any provision or condition of the Agreement shall be construed " +
+        "or deemed to be a waiver of any other provision or condition of this Agreement or waiver of a " +
+        "subsequent breach of the same provision or condition.",
+      "4.4 Governing Law. The validity, interpretation, and performance of this Agreement and the legal " +
+        "relations of the parties shall be governed by and construed in accordance with the laws of the State " +
+        "of [STATE].",
+      "4.5 Entire Agreement. This Agreement constitutes the entire agreement between the parties with respect " +
+        "to the matters addressed herein and supersedes all prior negotiations, representations, or agreements " +
+        "relating thereto, whether written or oral, except to the extent that they are expressly incorporated " +
+        "herein. Unless otherwise provided for herein, no amendments, changes, alterations, or modifications " +
+        "of this Agreement shall be effective unless in writing signed by both parties.",
+      "4.6 Attorneys' Fees. Should either party bring an action to enforce this Agreement and prevail, such " +
+        "prevailing party shall be entitled to recover reasonable attorneys' fees and costs incurred in the " +
+        "action from the other party.",
+      "",
+      "IN WITNESS WHEREOF, the parties have caused this Agreement to be executed by their duly authorized " +
+        "representative as of the date written below.",
+      "",
+      "Employee                                           [EMPLOYER NAME]",
+      "",
+      "/s/ _______________________                        By _______________________",
+      "Printed Name: _______________________               (Title) _______________________",
+      "Dated: _______________________                      Dated: _______________________",
+      "",
+      "Employee ID / Student ID: [EMPLOYEE ID / STUDENT ID]",
+      "Desired Degree: [DEGREE OR CERTIFICATE]",
+      "University Attending: [SCHOOL NAME]",
+      "",
+      "[This is a starting-point draft, not legal advice. Wage deduction and wage-assignment law varies " +
+        "significantly by state -- some states ban or tightly restrict deducting a loan balance from a final " +
+        "paycheck even with the employee's written authorization, and some require a separate, specifically " +
+        "worded wage-assignment form. Have counsel confirm this Agreement, especially Section 3, complies " +
+        "with your state's wage-and-hour law before using it.]",
+    ].join("\n"),
+  },
+  {
+    name: "Educational Loan Agreement and Wage Assignment (Generic Terms)",
+    genre: "HR & Employment",
+    tier: "everyday",
+    desc: "Same loan-and-wage-assignment structure as the standard Educational Loan Agreement, but with every rate, cap, and schedule left as an open blank instead of a suggested figure -- for a business that wants to write its own reimbursement, forgiveness, and repayment terms from scratch.",
+    keywords: "educational loan wage assignment tuition advance forgivable payroll deduction custom generic open terms",
+    body: [
+      "EDUCATIONAL LOAN AGREEMENT AND WAGE ASSIGNMENT (GENERIC TERMS)",
+      "",
+      "WHEN TO USE THIS: Use this instead of the standard Educational Loan Agreement and Wage Assignment when " +
+        "[COMPANY NAME] wants to write its own reimbursement rate, forgiveness schedule, and repayment terms " +
+        "from scratch, rather than start from a suggested figure. The legal structure (loan status, wage " +
+        "assignment, miscellaneous boilerplate) is the same either way -- only the business terms below are " +
+        "left blank instead of pre-filled with an example.",
+      "",
+      "This Educational Loan Agreement and Wage Assignment (\"Agreement\") is entered into this ____ day of " +
+        "____________, 20__, by and between [EMPLOYER NAME] (\"Employer\"), on its own behalf and/or that of " +
+        "its subsidiary companies, and [EMPLOYEE NAME] (\"Employee\"), for the purpose of addressing issues " +
+        "related to reimbursement of educational expenses.",
+      "",
+      "Employee ID / Student ID: [EMPLOYEE ID / STUDENT ID]",
+      "",
+      "RECITALS",
+      "A. Employee is a full-time employee of Employer.",
+      "B. Employee is or will be enrolled in an educational course or program designed to improve Employee's " +
+        "knowledge and skill.",
+      "C. Employee has requested that Employer assist Employee with payment of certain educational expenses " +
+        "associated with said course or program, and Employer desires to do so pursuant to its Employee " +
+        "Assistance Program.",
+      "",
+      "THEREFORE, in consideration of the mutual promises set forth below, the receipt and sufficiency of " +
+        "which is hereby acknowledged, the parties agree as follows:",
+      "",
+      "AGREEMENT",
+      "",
+      "1. DEFINITIONS",
+      "1.1 Educational Expenses. Direct expenses incurred by Employee for the payment of tuition, principal " +
+        "text books, or fees required for a Course. [DESCRIBE WHAT PORTION OF TUITION, BOOKS, AND FEES " +
+        "EMPLOYER WILL COVER -- e.g., a flat percentage of each, a flat dollar cap, or full coverage up to a " +
+        "cap.] Educational Expenses does not include amounts Employee receives through scholarships, grants, " +
+        "or other offsets of tuition, fees, or other expenses of any nature.",
+      "1.2 Course. Undergraduate college or graduate level courses approved in advance which, in Employer's " +
+        "sole discretion, are determined primarily to deal with subjects and topics directly applicable to " +
+        "Employee's current employment at Employer or any employment at Employer that Employee reasonably " +
+        "might be anticipated to obtain in the future.",
+      "1.3 Satisfactory Completion. [DESCRIBE THE MINIMUM GRADE OR OUTCOME REQUIRED, e.g., a letter grade, a " +
+        "pass/fail result, or a certificate of completion.]",
+      "",
+      "2. REIMBURSEMENT AND LOAN AGREEMENT",
+      "2.1 Reimbursement of Employee. Employer agrees to reimburse Employee an amount sufficient to cover all " +
+        "Educational Expenses incurred by Employee; provided, however, the amount of said reimbursement shall " +
+        "not exceed [DESCRIBE YOUR ANNUAL OR PER-COURSE REIMBURSEMENT CAP, IF ANY]. (If this program is meant " +
+        "to qualify for tax-free treatment under IRS Section 127, confirm the current annual cap and " +
+        "eligibility rules at IRS.gov before setting this figure.)",
+      "2.2 Status as a Loan. All amounts reimbursed to Employee for Educational Expenses pursuant to Section " +
+        "2.1 are and shall be considered a loan to Employee (the \"Loan\").",
+      "",
+      "3. EMPLOYEE REPAYMENT OF LOAN",
+      "3.1 Forgiveness of Loan. [DESCRIBE YOUR FORGIVENESS SCHEDULE IN FULL -- e.g., forgiven entirely after a " +
+        "flat period of continued employment, forgiven in installments over time, forgiven at a rate tied to " +
+        "the amount reimbursed, or not forgiven at all until a single fixed date. State clearly when the " +
+        "forgiveness period begins.]",
+      "3.2 Repayment of Reimbursement. Employee agrees that Employee automatically will become ineligible for " +
+        "reimbursement of Educational Expenses for a Course and shall be required to repay any Educational " +
+        "Expenses previously reimbursed to Employee upon the occurrence of: [DESCRIBE THE EVENTS THAT TRIGGER " +
+        "REPAYMENT -- e.g., failing to complete the course, voluntary resignation, or termination for cause, " +
+        "and whether each trigger applies the same way].",
+      "3.3 Wage Assignment and Manner of Repayment. Employee authorizes Employer to effect any repayment " +
+        "authorized under Section 3.2 or otherwise by deducting from each of Employee's regular paychecks an " +
+        "amount not to exceed [DESCRIBE YOUR MAXIMUM PER-PAYCHECK DEDUCTION, e.g., a flat dollar amount or a " +
+        "percentage of gross pay] beginning with [DESCRIBE WHEN DEDUCTIONS BEGIN]. Further, if Employee's " +
+        "employment with Employer ends for any reason and Employee has not completed the term of service " +
+        "required under Section 3.1, Employee authorizes Employer to withhold from any final paycheck any " +
+        "remainder of Employee's indebtedness up to and including the entire loan balance to the maximum " +
+        "extent permitted by law. If the unpaid loan balance exceeds the amount of such legally authorized " +
+        "deduction from Employee's final paycheck, then the remaining unpaid loan amount shall be due and " +
+        "owing to Employer on Employee's final day of employment, and Employee agrees that Employee is still " +
+        "obligated to repay Employer any remaining unpaid loan balance. This wage assignment is revocable at " +
+        "any time. However, Employee understands that the foregoing deductions shall be made unless Employee " +
+        "notifies Employer in writing that this wage deduction authorization and assignment provision is " +
+        "revoked, in which case this wage assignment and deduction authorization shall be revoked but " +
+        "Employee's obligations to repay the Loan shall continue.",
+      "",
+      "4. MISCELLANEOUS",
+      "4.1 No Employment Contract. Employee agrees and acknowledges that Employer employs Employee on an " +
+        "at-will basis and nothing contained within this Agreement alters or modifies that at-will status or " +
+        "the right of Employer to terminate Employee's employment with or without notice, for any reason or " +
+        "no reason.",
+      "4.2 Severability. The terms, provisions, and covenants of this Agreement and portions thereof shall be " +
+        "deemed separable and severable, and the invalidity or unenforceability of any of them shall in no " +
+        "manner affect or impair the validity or enforceability of the remaining provisions.",
+      "4.3 Waiver. No waiver by either party of any provision or condition of the Agreement shall be construed " +
+        "or deemed to be a waiver of any other provision or condition of this Agreement or waiver of a " +
+        "subsequent breach of the same provision or condition.",
+      "4.4 Governing Law. The validity, interpretation, and performance of this Agreement and the legal " +
+        "relations of the parties shall be governed by and construed in accordance with the laws of the State " +
+        "of [STATE].",
+      "4.5 Entire Agreement. This Agreement constitutes the entire agreement between the parties with respect " +
+        "to the matters addressed herein and supersedes all prior negotiations, representations, or agreements " +
+        "relating thereto, whether written or oral, except to the extent that they are expressly incorporated " +
+        "herein. Unless otherwise provided for herein, no amendments, changes, alterations, or modifications " +
+        "of this Agreement shall be effective unless in writing signed by both parties.",
+      "4.6 Attorneys' Fees. Should either party bring an action to enforce this Agreement and prevail, such " +
+        "prevailing party shall be entitled to recover reasonable attorneys' fees and costs incurred in the " +
+        "action from the other party.",
+      "",
+      "IN WITNESS WHEREOF, the parties have caused this Agreement to be executed by their duly authorized " +
+        "representative as of the date written below.",
+      "",
+      "Employee                                           [EMPLOYER NAME]",
+      "",
+      "/s/ _______________________                        By _______________________",
+      "Printed Name: _______________________               (Title) _______________________",
+      "Dated: _______________________                      Dated: _______________________",
+      "",
+      "Employee ID / Student ID: [EMPLOYEE ID / STUDENT ID]",
+      "Desired Degree: [DEGREE OR CERTIFICATE]",
+      "University Attending: [SCHOOL NAME]",
+      "",
+      "[This is a starting-point draft, not legal advice. Every bracketed term above is a business decision, " +
+        "not a legal one -- but once you've filled them in, especially Section 3's repayment and wage-" +
+        "deduction mechanics, have counsel confirm they comply with your state's wage-and-hour law. Wage " +
+        "deduction and wage-assignment law varies significantly by state, and some states ban or tightly " +
+        "restrict deducting a loan balance from a final paycheck even with the employee's written " +
+        "authorization.]",
+    ].join("\n"),
+  },
+
   // These two also happen to be the templates Pact itself uses to engage
   // its own contractors (see the Careers page) -- public library entries
   // like everything else here, not hidden from customers, since the
@@ -4231,6 +4771,12 @@ const TEMPLATE_CONTENT_UPDATES = [
   "Roommate Agreement",
 ];
 const TEMPLATE_CONTENT_ADDITIONS = [
+  "Tuition Reimbursement Pre-Approval Request",
+  "Tuition Reimbursement Pre-Approval Request (Generic Terms)",
+  "Tuition Reimbursement Request",
+  "Tuition Reimbursement Request (Generic Terms)",
+  "Educational Loan Agreement and Wage Assignment",
+  "Educational Loan Agreement and Wage Assignment (Generic Terms)",
   "Beat Lease Agreement",
   "Collaboration / Feature Agreement",
   "Model Release Agreement",

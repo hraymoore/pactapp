@@ -69,10 +69,28 @@ async function createPdfWriter() {
   return { doc, font, bold, writeLine, writeBrandHeader, spacer };
 }
 
-async function renderContractPdf({ contract, parties, audit }) {
-  const { doc, bold, writeLine, writeBrandHeader, spacer } = await createPdfWriter();
+// The Pact logo/wordmark belongs on documents Pact itself issues (the
+// Payment and Completion Certificates below, which attest to Pact's own
+// platform process -- same reasoning e-signature platforms brand their
+// own certificate of completion but don't stamp their logo onto the
+// customer's actual contract text). A contract or template a business or
+// freelancer creates and sends to their own counterparty is THEIR
+// document, not Pact's, so it gets no logo at all -- just this small,
+// easy-to-ignore footer line on every page, so a reader who's curious
+// can tell it came from Pact without Pact branding someone else's deal.
+const FOOTER_TEXT = "Generated with Pact \u00b7 pactappstore.com";
+async function addFooterToAllPages(doc, font) {
+  for (const page of doc.getPages()) {
+    const { width } = page.getSize();
+    const size = 7;
+    const textWidth = font.widthOfTextAtSize(FOOTER_TEXT, size);
+    page.drawText(FOOTER_TEXT, { x: width - MARGIN - textWidth, y: 24, size, font, color: MUTED });
+  }
+}
 
-  writeBrandHeader();
+async function renderContractPdf({ contract, parties, audit }) {
+  const { doc, font, bold, writeLine, spacer } = await createPdfWriter();
+
   writeLine(contract.name, { size: 16, f: bold, gap: 22 });
   writeLine(`Status: ${contract.status.toUpperCase()}  |  Exported: ${new Date().toISOString()}`, {
     size: 9,
@@ -115,6 +133,7 @@ async function renderContractPdf({ contract, parties, audit }) {
     gap: 13,
   });
 
+  await addFooterToAllPages(doc, font);
   return doc.save();
 }
 
@@ -122,9 +141,8 @@ async function renderContractPdf({ contract, parties, audit }) {
 // parties, no signature block and no audit trail — nothing to fill in or
 // sign, since that requires the $7.99 editable purchase or a subscription.
 async function renderBlankTemplatePdf(template) {
-  const { doc, bold, writeLine, writeBrandHeader, spacer } = await createPdfWriter();
+  const { doc, font, bold, writeLine, spacer } = await createPdfWriter();
 
-  writeBrandHeader();
   writeLine(template.name, { size: 16, f: bold, gap: 22 });
   writeLine(`Blank template  |  Genre: ${template.genre}  |  Exported: ${new Date().toISOString()}`, {
     size: 9,
@@ -147,6 +165,7 @@ async function renderBlankTemplatePdf(template) {
     gap: 13,
   });
 
+  await addFooterToAllPages(doc, font);
   return doc.save();
 }
 
